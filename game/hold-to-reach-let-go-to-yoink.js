@@ -85,7 +85,7 @@ function update(dt) {
 function hint() {
   const { run } = game; if (game.taught && !run.lessons || game.screen !== 'play') return '';
   if (run.golden) return '';
-  if (game.taught) return run.lessons === LESSONS && run.arm.phase === 'reach' && run.arm.load.length && dangerIn(run).soon < 1.2 ? 'wait' : '';
+  if (game.taught) return run.lessons === LESSONS && game.view.ring ? 'wait' : '';
   if (run.arm.phase === 'home' && run.arm.load.length === 0) return 'hold';
   return run.arm.phase === 'reach' && (run.arm.load.length >= 2 || dangerIn(run).soon < 1) ? 'let go' : '';
 }

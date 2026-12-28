@@ -108,7 +108,7 @@ const SOUNDS = {
     const coins = Math.min(9, 1 + count); for (let index = 0; index < coins; index += 1) note({ hz: pitch(CLIMB[Math.min(CLIMB.length - 1, index + (gold ? 3 : 0))], 660), at: at + 0.06 + index * 0.042, long: 0.18, loud: 0.13, shape: index % 2 ? 'triangle' : 'square', low: 4200 });
     if (close) for (const step of [0, 4, 7, 12]) note({ hz: pitch(step, 880), at: at + 0.1, long: 0.4, loud: 0.08, shape: 'sine' });
   },
-  near: ({ soon }) => { const close = 1 - soon; note({ hz: 1500 + 900 * close, to: 700, long: 0.045, loud: 0.1 + 0.2 * close, shape: 'square', low: 3600, soft: 0.001 }); breath({ hz: 4600, long: 0.035, loud: 0.12 + 0.24 * close, sharp: 1.4 }); },
+  count: ({ beat, times = 2, x }) => { const up = 2 ** (CLIMB[times - 2] / 12) * (beat === 3 ? 1 : 1.335); const ear = earOf(x); note({ hz: 1047 * up, to: 960 * up, long: 0.07, loud: 0.3, soft: 0.001, ear }); note({ hz: 2620 * up, long: 0.03, loud: 0.1, shape: 'sine', soft: 0.001, ear }); breath({ hz: 3400, long: 0.02, loud: 0.2, sharp: 2, ear }); }, // tock, tock, and then it is golden
   'gold-row': ({ lands }) => { hush(0.3, lands); for (let index = 0; index < 4; index += 1) for (const [times, loud] of [[1, 0.2], [2.76, 0.05]]) note({ hz: pitch([0, 4, 7, 12][index], 880) * times, at: index * 0.1, long: 0.5, loud, shape: 'sine' }); startRoll(lands); },
   jackpot: () => {
     hush(0.2, 0.5); breath({ hz: 7000, to: 3000, long: 0.8, loud: 0.3, kind: 'highpass', sharp: 0.5 }); note({ hz: 140, to: 48, long: 0.3, loud: 0.7, shape: 'sine' });

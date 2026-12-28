@@ -40,18 +40,22 @@ export function strikesOn(run) {
   return list;
 }
 
-/** If letting go this very moment would be a close call, what the arm would get away from; `left` goes from 1 to 0 while it lasts.
- * Of several dangers it is the one that leaves the least time to let go, and when that time is up, so is the golden moment. */
-export function goldenNow(run) {
+/** Of everything that is coming, what leaves the least time to let go: `left` is that time, counted in golden moments.
+ * Above 1 it is too soon, from 1 down to 0 it is golden, below 0 it is too late. */
+export function mostUrgent(run) {
   const { arm } = run; if (arm.phase !== 'reach' || !arm.load.length) return null;
-  let from = null;
+  let from = null; const golden = goldenSeconds(run);
   for (const strike of strikesOn(run)) {
-    const time = strike.soon - HAIR - Math.max(0, clearsIn(arm, strike.x) - strike.slips); // to let go in
-    if (time <= 0) return null; // too late
-    if (!(from?.time <= time)) from = { ...strike, time };
+    const left = (strike.soon - HAIR - Math.max(0, clearsIn(arm, strike.x) - strike.slips)) / golden;
+    if (!(from?.left <= left)) from = { ...strike, left };
   }
-  const golden = goldenSeconds(run); if (!from || from.time > golden || !run.golden && from.time < SEEN) return null;
-  return { ...from, left: from.time / golden };
+  return from;
+}
+
+/** If letting go this very moment would be a close call, what the arm would get away from. */
+export function goldenNow(run) {
+  const from = mostUrgent(run); if (!from || from.left > 1 || from.left <= 0) return null;
+  return run.golden || from.left * goldenSeconds(run) >= SEEN ? from : null;
 }
 
 /** The key is let go. `run.golden` is what was on the screen when the finger moved. */

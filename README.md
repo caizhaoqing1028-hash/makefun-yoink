@@ -38,10 +38,10 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 - Sushi is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every speed pays more than
   the last: at speed 5 everything is worth five times as much.
 - Every speed ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
-- The last moment before a bite is golden: a gold ring closes round the spot. Let go while it is there and the teeth shut
-  on air and the haul counts twice. Do it again on the next haul and it counts three times, then four, then five, and the
-  paw is on fire. The ring takes half a second to close at speed 1 and 0.30 at speed 5, the same every time, so the finger
-  can learn it. For somebody new the first two rings go by in slow motion.
+- The last moment before a bite is golden: a white ring closes on the spot, a beat at a time, and on the third beat it
+  turns gold. Let go while it is gold and the teeth shut on air and the haul counts twice. Do it again on the next haul and
+  it counts three times, then four, then five, and the paw is on fire. The gold lasts half a second at speed 1 and 0.30 at
+  speed 5, the same every time, so the finger can learn it. For somebody new the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND.
 

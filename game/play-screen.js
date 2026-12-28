@@ -3,7 +3,7 @@ import { ARM_Y, BELT_LEFT, BELT_RIGHT, BELT_WIDE, beltX, BIG, HIGH, PAW_HOME, WI
 import { atStake, paceOf } from './a-60-second-run.js';
 import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
-import { nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
+import { mostUrgent, nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
 import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
 import { drawSnapper } from './danger-1-snapper-bites.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish-charges.js';
@@ -39,9 +39,9 @@ const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', c
 /** `best` is the score to beat, 0 if there is none yet. */
 export function newView(best = 0) {
   return {
-    best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, side: 1,
+    best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
-    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], chatter: 0, night: NIGHTS[0], before: null, change: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
+    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], night: NIGHTS[0], before: null, change: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
 }
 
@@ -72,13 +72,24 @@ function heatGlow(pen, hot, view) {
   }
 }
 
-/** A gold ring round the spot closes for as long as it is time to let go. When it is shut, so are the teeth. */
-function drawGoldenRing(pen, run, hot, view) {
-  const spot = hot.find((one) => one.golden); if (!spot) return;
-  const since = run.moved - view.goldSince; const size = 42 + 56 * spot.left + 40 * Math.max(0, 1 - since / 0.07);
-  pen.save(); pen.translate(spot.x, armHeightAt(view.line, spot.x)); pen.lineCap = 'round';
-  for (const [color, width] of [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); }
+/** A ring closes on the spot that is about to be bitten, a beat for each of its sizes. */
+const RING = { beats: 3, shut: 44, beat: 50 };
+const ringOf = (left) => RING.shut + RING.beat * left;
+/** White, it says wait; it closes on a thin circle, and when it gets there it is gold: let go. When it is shut, so are the
+ * teeth. Beside it stands what the close call will multiply the haul by. */
+function drawRing(pen, run, view) {
+  const { ring: now } = view; if (!now) return;
+  const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x);
+  const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); } };
+  pen.save(); pen.translate(now.x, y);
+  if (golden) circle(ringOf(now.left) + 34 * pop, [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]);
+  else {
+    pen.globalAlpha = Math.min(1, (RING.beats - now.left) * 2.2);
+    circle(ringOf(1), [['rgba(40,14,90,0.5)', 8], ['rgba(255,207,56,0.85)', 3]]);
+    circle(ringOf(now.left), [['rgba(40,14,90,0.5)', 15], ['#ffffff', 7]]);
+  }
   pen.restore();
+  if (!view.lesson) shout(pen, `×${nextTimes(run)}`, Math.min(1190, Math.max(62, now.x)), y + now.side * (ringOf(1) + 42), golden ? 74 : 54, { ...(golden ? { face: '#ffe36a', side: '#b85a00' } : { face: '#ffffff', side: '#3a22d8' }), grow: 1 + 0.5 * pop, turn: -0.05, alpha: Math.min(1, (RING.beats - now.left) * 2.2) });
 }
 
 /** The first time, everything else goes dark and the words stand right next to it. */
@@ -123,7 +134,9 @@ function feelEvent(view, run, event) {
       for (const rider of run.belts.keys()) { burst(feel, 'star', beltX(rider), ARM_Y, 9, { speed: 620, up: 260, life: 0.8 }); ring(feel, beltX(rider), ARM_Y, '#ffe36a', 190); }
       break;
     }
-    case 'let-go': view.tilt.kick(2.6); view.squash.kick(-2.4); view.wave = Math.min(16, 5 + event.count * 2); break;
+    case 'let-go':
+      if (view.ring && !view.golden && view.ring.left < 2 && event.count > 1) word(feel, 'TOO SOON', view.ring.x, ARM_Y + view.ring.side * 130, 46, { within: OVER_BELTS, face: '#dfe4ff', side: '#3a22d8', turn: -0.04, life: 0.6, rise: 0 });
+      view.tilt.kick(2.6); view.squash.kick(-2.4); view.wave = Math.min(16, 5 + event.count * 2); break;
     case 'eat': {
       const { count, paid, close, pieces } = event;
       // the haul flies off the paw into an open mouth, and only then does the cat get to chew
@@ -199,8 +212,9 @@ export function stepView(view, run, dt, hear = () => {}) {
   const away = Math.hypot(goal[0] - CAT_AT[0], goal[1] - CAT_AT[1]) || 1; const wish = [((goal[0] - CAT_AT[0]) / away) * 0.95, ((goal[1] - CAT_AT[1]) / away) * 0.9];
   for (const axis of [0, 1]) view.look[axis] += (wish[axis] - view.look[axis]) * Math.min(1, dt * 14);
   view.danger = danger;
-  // teeth chatter faster and faster as they close in on an arm
-  view.chatter -= dt; if (armIsOut(run.arm) && danger.soon < 1 && view.chatter <= 0 && !run.over && run.freeze <= 0) { view.chatter = 0.055 + 0.15 * danger.soon; hear({ type: 'near', soon: danger.soon }); }
+  // the ring that closes, and the beat it closes to: tock, tock, and on the third it turns gold
+  const next = mostUrgent(run); const beat = next && next.left > 0 ? Math.ceil(next.left) : 9; if (beat < view.beat && (beat === 2 || beat === 3)) hear({ type: 'count', beat, x: next.at[0], times: nextTimes(run) }); view.beat = beat;
+  view.ring = beat <= RING.beats ? { x: next.at[0], left: next.left, side: next.danger === 'snapper' ? run.belts[next.rider.belt].way : next.danger === 'swordfish' ? 1 : -1 } : null;
   view.line = armLine(run.arm.paw, { sag: Math.min(16, run.arm.load.length * 2.4), wave: view.wave, time: view.time, lift: run.arm.phase === 'home' ? Math.sin(view.time * 3.2) * 5 : 0 });
 }
 
@@ -284,15 +298,6 @@ function drawHaul(pen, run, view) {
     if (GLOWS[piece.kind]) shine(pen, x, height, 100, GLOWS[piece.kind]);
     put(pen, pictureFor(piece), x, height - 2, Math.sin(piece.stuckAt * 40) * 0.09, 0.8 * BIG * pop, 0.8 * BIG * (2 - pop));
   }
-}
-
-/** Every piece multiplies the whole haul: the number grows at the paw as the arm fills up, on the side nothing comes from. */
-function drawTimes(pen, run, view) {
-  const count = run.arm.load.length; if (count < 2 || !armIsOut(run.arm)) return;
-  const [x, y] = view.line[view.line.length - 1]; const high = 56 + Math.min(10, count) * 4;
-  const text = `×${count}`; const half = measure(text, high, 0.27) / 2 + high * 0.24;
-  const side = run.belts[run.belts.length - 1].way; view.side += (side - view.side) * 0.2;
-  shout(pen, text, Math.max(half + 6, x + 4), y + (80 + high / 2) * view.side, high, { face: '#ffe36a', side: '#8a3a00', turn: -0.05, grow: 0.7 + 0.3 * view.stake.at });
 }
 
 /** As tall as wished, but never wider than the space above the cat. */
@@ -381,8 +386,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
   drawLesson(pen, hot, view);
-  drawGoldenRing(pen, run, hot, view);
-  if (!view.lesson) drawTimes(pen, run, view);
+  drawRing(pen, run, view);
   if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
   drawCounter(pen, view.night);
   drawPlate(pen, view);
