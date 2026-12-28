@@ -132,6 +132,8 @@ const SOUNDS = {
   },
   'sword-warns': ({ belt }) => { for (const at of [0, 0.18, 0.36, 0.54, 0.7]) note({ hz: 1180, to: 900, at, long: 0.09, loud: 0.12, shape: 'square', low: 3000, ear: earOf(beltX(belt)) }); },
   'sword-goes': ({ belt }) => { const ear = earOf(beltX(belt)); breath({ hz: 5200, to: 500, long: 0.32, loud: 0.42, ear }); note({ hz: 900, to: 160, long: 0.24, loud: 0.14, shape: 'sawtooth', low: 2600, ear }); },
+  'turn-soon': ({ belt }) => { const ear = earOf(beltX(belt)); for (let index = 0; index < 9; index += 1) { const at = 1.12 * (index / 9) ** 0.8; breath({ hz: 2400 + index * 160, long: 0.03, loud: 0.3, sharp: 6, at, ear }); note({ hz: 300 + index * 34, to: 240, at, long: 0.05, loud: 0.12, shape: 'square', low: 1800, ear }); } }, // a ratchet
+  turn: ({ belt }) => { const ear = earOf(beltX(belt)); note({ hz: 160, to: 52, long: 0.22, loud: 0.42, shape: 'sine', ear }); breath({ hz: 1300, to: 380, long: 0.12, loud: 0.34, ear }); },
   'octopus-comes': ({ x }) => { const ear = earOf(x); note({ hz: 110, to: 240, long: 0.22, loud: 0.16, shape: 'sine', ear }); note({ hz: 240, to: 130, at: 0.18, long: 0.2, loud: 0.14, shape: 'sine', ear }); },
   'octopus-winds': ({ turn, x }) => { const ear = earOf(x); note({ hz: 200 + turn * 120, to: 420 + turn * 190, long: 0.16, loud: 0.26, shape: 'sine', ear }); breath({ hz: 700, to: 1700, long: 0.12, loud: 0.12, ear }); },
   'chef-warns': () => { for (let index = 0; index < 14; index += 1) note({ hz: 130, to: 70, at: index * 0.088, long: 0.08, loud: 0.1 + index * 0.015, shape: 'triangle' });

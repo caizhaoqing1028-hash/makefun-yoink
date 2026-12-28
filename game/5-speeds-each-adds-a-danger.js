@@ -15,9 +15,11 @@ export const speedAt = (clock) => Math.min(SPEEDS.length - 1, Math.floor(clock /
 
 /** Two things on one belt never ride closer than this. */
 export const ROOM = 152;
+/** A belt that is about to turn round shows it this long before. */
+export const TURN_WARNS = 1.2;
 
 export function newBelts() {
-  return Array.from({ length: BELTS }, (_, index) => ({ way: 1, moved: 0, room: 60 + index * 40, want: 60 + index * 55, queue: [] }));
+  return Array.from({ length: BELTS }, (_, index) => ({ way: 1, turning: 0, moved: 0, room: 60 + index * 40, want: 60 + index * 55, queue: [] }));
 }
 
 const entry = (way) => (way > 0 ? TOP_EDGE : LOW_EDGE);
@@ -42,16 +44,16 @@ export function layTheTable(run) {
 /** Nobody else gets on this belt for now. A life that was next in line will be back. */
 export function sendAway(run, line) { if (line.queue.includes('life')) lifeWaits(run); line.queue.length = 0; }
 
-/** A belt turns round: what lay behind the arm comes back at it. */
+/** A belt turns round and what lay behind the arm comes back at it. Teeth that have only just gone by have had their go. */
 function turnBelt(run, belt) {
   const line = run.belts[belt];
-  line.way = -line.way;
+  line.way = -line.way; line.turning = 0;
   sendAway(run, line);
   let nearest = Math.abs(LOW_EDGE - TOP_EDGE);
   for (const rider of run.riders) {
     if (rider.belt !== belt) continue;
     nearest = Math.min(nearest, Math.abs(rider.y - entry(line.way)));
-    if ((ARM_Y - rider.y) * line.way > 0) rider.done = false;
+    if ((ARM_Y - rider.y) * line.way > TURN_WARNS * SPEEDS[run.speed].belt) rider.done = false;
   }
   line.room = nearest;
   run.events.push({ type: 'turn', belt });
@@ -68,11 +70,12 @@ function chooseBelts(run, count) {
 }
 
 export function runBelts(run, dt) {
-  const speed = SPEEDS[run.speed];
+  const speed = SPEEDS[run.speed]; const next = SPEEDS[speedAt(run.clock + TURN_WARNS)];
   for (let belt = 0; belt < BELTS; belt += 1) {
     const line = run.belts[belt];
     const way = speed.up.includes(belt) ? -1 : 1;
     if (line.way !== way) turnBelt(run, belt);
+    else if (next.up.includes(belt) !== speed.up.includes(belt)) { if (!line.turning) run.events.push({ type: 'turn-soon', belt }); line.turning = Math.min(1, line.turning + dt / TURN_WARNS); }
     line.moved += speed.belt * line.way * dt;
     line.room += speed.belt * dt;
   }

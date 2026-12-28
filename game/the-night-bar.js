@@ -64,11 +64,12 @@ export function drawBelts(pen, belts, night, { dim = night.dark, time = 0, arrow
   pen.save();
   pen.beginPath(); pen.rect(BELT_LEFT, 0, BELT_WIDE * BELTS, COUNTER_Y); pen.clip();
   for (let belt = 0; belt < BELTS; belt += 1) {
-    const x = beltX(belt); const { moved, way } = belts[belt]; const shift = ((moved % high) + high) % high;
+    const x = beltX(belt); const { moved, way, turning = 0 } = belts[belt]; const shift = ((moved % high) + high) % high;
     for (let y = shift - high; y < HIGH; y += high) pen.drawImage(tile, x - BELT_WIDE / 2, y, BELT_WIDE, high + 0.5);
     const arrows = high * 2; const slide = ((moved % arrows) + arrows) % arrows;
-    pen.save(); pen.globalAlpha = 0.32 * marks;
-    for (let y = slide - arrows + (belt % 2) * high; y < HIGH; y += arrows) put(pen, 'bar-arrow', x, y, way > 0 ? 0 : Math.PI, BIG);
+    const round = turning * turning * (3 - 2 * turning); // an arrow that swings round: this belt is about to
+    pen.save(); pen.globalAlpha = (0.32 + 0.68 * Math.min(1, turning * 5)) * marks;
+    for (let y = slide - arrows + (belt % 2) * high; y < HIGH; y += arrows) put(pen, 'bar-arrow', x, y, (way > 0 ? 0 : Math.PI) + round * Math.PI, BIG * (1 + 0.5 * Math.sin(Math.PI * Math.min(1, turning * 1.2))));
     pen.restore();
   }
   // darkness at both ends, so that things ride in out of the night

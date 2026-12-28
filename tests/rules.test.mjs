@@ -122,6 +122,17 @@ test('the row can be had by anyone at full stretch who lets go at once, and it b
   }
 });
 
+test('belts say that they will turn, and for a second after that nothing comes back to bite', () => {
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const run = newRun(seed); let said = 0; let turned = 0;
+    for (let t = 0; !run.over && (!turned || run.clock < turned + 1.1); t += STEP) {
+      stepRun(run, STEP, run.clock > 35.5); // an arm that lies there all the time
+      for (const event of run.events) { if (event.type === 'turn-soon') said ||= run.clock; if (event.type === 'turn') turned ||= run.clock; if (event.type === 'bite' && turned && event.danger === 'snapper') assert.ok(run.belts.every((line, belt) => line.way > 0 || beltX(belt) !== event.x), `seed ${seed}: bitten ${run.clock - turned} s after the turn`); } run.events.length = 0;
+    }
+    assert.ok(turned - said > 1.1, `${turned} ${said}`);
+  }
+});
+
 test('no teeth pass so shortly before a row that an arm could not be at full stretch when it lands', () => {
   const full = quiet(); full.rows = 99; until(full, true, (r) => r.arm.paw <= beltX(BELTS - 1) + 40); const stretch = full.arm.outFor; assert.ok(stretch < CLEAR_SECONDS - 0.1, `${stretch} s to the far belt`);
   for (let seed = 1; seed <= 120; seed += 1) {
