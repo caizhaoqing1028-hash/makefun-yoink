@@ -1,5 +1,6 @@
 """blender -b --factory-startup -P art/render.py -- [--scale 1.5] [--samples 64] [--to folder] name name ...
-Models the named pictures and saves each one as a see-through WebP. Without names it lists them."""
+Models the named pictures and saves each one as a see-through WebP. Without names it lists them; `all` makes every one
+and writes frames.json, the list of pictures and their places that the game loads."""
 import json
 import os
 import sys
@@ -23,6 +24,10 @@ while args:
         names.append(word)
 if not names:
     print('\n'.join(SCENES))
+everything = names == ['all']
+if everything:
+    names = list(SCENES)
+frames = {}
 os.makedirs(folder, exist_ok=True)
 for name in names:
     start = time.time()
@@ -36,6 +41,11 @@ for name in names:
     build()
     made = time.time()
     shoot(os.path.join(folder, name + '.webp'), more.get('quality', 92))
-    with open(os.path.join(folder, name + '.frame'), 'w') as note:
-        note.write(json.dumps([round(left * 100), round(-top * 100), round(wide), round(high)]))
+    frames[name] = [round(left * 100), round(-top * 100), round(wide), round(high)]
+    if not everything:
+        with open(os.path.join(folder, name + '.frame'), 'w') as note:
+            note.write(json.dumps(frames[name]))
     print(f'MADE {name} {round(wide)}x{round(high)} model {made - start:.1f}s render {time.time() - made:.1f}s {os.path.getsize(os.path.join(folder, name + ".webp")) // 1024} KB', flush=True)
+if everything:
+    with open(os.path.join(folder, 'frames.json'), 'w') as note:
+        note.write('{\n' + ',\n'.join(f'{json.dumps(name)}: {json.dumps(frames[name])}' for name in sorted(frames)) + '\n}\n')

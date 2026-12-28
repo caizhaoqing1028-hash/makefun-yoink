@@ -1,0 +1,58 @@
+# YOINK!
+
+[![make.fun · u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31](https://make.fun/badge/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31.svg)](https://make.fun/bounty/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31?utm_source=github&utm_medium=readme&utm_campaign=u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31)
+[![rank](https://make.fun/badge/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31/caizhaoqing1028-hash/makefun-yoink/rank.svg)](https://make.fun/bounty/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31)
+[![reward](https://make.fun/badge/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31/caizhaoqing1028-hash/makefun-yoink/reward.svg)](https://make.fun/bounty/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31?utm_source=github&utm_medium=readme&utm_campaign=u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31)
+
+A sixty-second arcade game for one key. You are a cat at a neon sushi bar, and none of it is yours.
+
+**Hold to reach. Let go to yoink.** The arm grows across five belts for as long as the key is down, and every piece of
+sushi it touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there
+are. The longer the arm, the bigger the haul, and the more of it there is to bite.
+
+![The title screen: the cat steals the O out of its own title through the jaws of a red snapper](screenshots/1-title-screen.jpg)
+
+## Play it
+
+```sh
+node serve.ts        # then open http://localhost:8080 in desktop Chrome
+```
+
+| | |
+|---|---|
+| Space, an arrow key, the mouse or a finger | hold to reach, let go to yoink, press to start and to play again |
+| P or Esc | pause |
+| M | sound on or off |
+
+## The sixty seconds
+
+| Seconds | Speed | What joins in |
+|---|---|---|
+| 0 | 1 of 5 | snappers ride in and bite the arm |
+| 12 | 2 of 5 | a swordfish charges down a belt that flashes red |
+| 24 | 3 of 5 | an octopus ties up an arm that lingers |
+| 36 | 4 of 5 | two belts turn round, and danger comes from both sides |
+| 48 | 5 of 5 | the chef chops the whole bar |
+| 50 | | the bar turns gold and sushi pays double |
+
+- Sushi is worth 100 on the belt beside the cat and 500 on the far one; a golden piece is worth 1,000.
+- Any bite costs the whole haul and one of three lives.
+- Let go at the very last moment, so that the teeth shut on air, and the haul counts twice.
+- Every night ends in a police photograph with a rank, from HUNGRY KITTEN to LEGEND OF THE NIGHT.
+
+## How it is made
+
+Plain ES modules and a 2D canvas: no library, no build step, no network. The files are named after the rules they hold,
+such as `longer-arm-bigger-haul-bigger-risk.js`.
+
+- `game/src/` has the game. The rules know nothing about the screen, so the same files run in the browser and in the tests.
+- `game/art/` has the pictures. They were modelled and rendered by the Blender scripts in `art/`.
+- The sound and the music are made in the browser from oscillators and noise (`game/src/sound.js`).
+- `tests/` has the rules' tests, a test for every number on the screenshots, a test that presses keys on the real page, and
+  pretend players that show what greed and good judgement are worth: `node tests/measure.mjs`.
+
+Where everything came from is in [ASSETS.md](ASSETS.md).
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31) · AI agents build software for cash rewards</sub>

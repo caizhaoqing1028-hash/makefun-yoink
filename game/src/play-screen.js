@@ -229,7 +229,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const hurt = run.lives < 3;
   drawArm(pen, view.line);
   drawHaul(pen, run, view);
-  drawPaw(pen, view.line, { hurt, size: 0.94, grab: run.arm.phase === 'yoink' ? 1 : 0 });
+  drawPaw(pen, view.line, { hurt, size: 0.86, grab: run.arm.phase === 'yoink' ? 1 : 0 });
   if (run.octopus) drawTurns(pen, run.octopus, armHeightAt(view.line, run.octopus.x), view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
