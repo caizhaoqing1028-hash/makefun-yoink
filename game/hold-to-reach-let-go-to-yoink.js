@@ -21,6 +21,7 @@ import { loadPictures, bloom, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
 import { paintNights } from './the-night-bar.js';
 import { rehearse } from './dress-rehearsal.js';
+import { LEVELS, newPace } from './keeps-up.js';
 import { say, shout } from './labels.js';
 
 const STEP = 1 / 120;
@@ -91,15 +92,16 @@ export function draw() {
   else if (game.screen === 'over') drawGameOver(pen, game.result, game.since, game.time);
   else drawPlay(pen, game.run, game.view, { hint: hint(), hud: game.screen === 'play' ? Math.min(1, game.since / 0.22) : 1 });
   if (game.paused) { pen.fillStyle = 'rgba(6,3,34,0.66)'; pen.fillRect(0, 0, WIDE, HIGH); shout(pen, 'PAUSED', 640, 360, 130, { face: '#ffffff', side: '#3a22d8' }); say(pen, 'SPACE: BACK TO THE SUSHI', 640, 470, 36, '#ffd84a', { align: 0.5 }); }
-  bloom(pen, canvas, 0.32, 12 * scale);
+  if (look.haze) bloom(pen, canvas, 0.32, 12 * scale);
 }
 
+let look = LEVELS[0]; // how much this computer can do
 function fit() {
   const room = Math.min(window.innerWidth / WIDE, window.innerHeight / HIGH);
-  const sharp = Math.min(1.6, Math.max(1, room * Math.min(2, window.devicePixelRatio || 1)));
+  const sharp = Math.min(look.dots, Math.max(1, room * Math.min(2, window.devicePixelRatio || 1)));
   canvas.width = Math.round(WIDE * sharp); canvas.height = Math.round(HIGH * sharp);
   canvas.style.width = `${Math.floor(WIDE * room)}px`; canvas.style.height = `${Math.floor(HIGH * room)}px`;
-  pen.imageSmoothingQuality = 'high'; setDetail(Math.min(1.5, sharp));
+  pen.imageSmoothingQuality = 'high'; if (look === LEVELS[0]) setDetail(Math.min(1.5, sharp)); // what has been painted is good enough for a smaller picture
 }
 
 function loading(share) {
@@ -117,8 +119,8 @@ async function open() {
   const asked = new URLSearchParams(window.location.search); // for the tests and the camera
   if (asked.has('still') || asked.has('test')) window.yoink = { game, draw, startRun, finish, go, key, update };
   if (asked.has('still')) { draw(); return; }
-  let last = performance.now();
-  const frame = (now) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; update(dt); draw(); };
+  let last = performance.now(); const pace = newPace((level) => { look = level; fit(); });
+  const frame = (now) => { requestAnimationFrame(frame); const took = (now - last) / 1000; last = now; pace.took(took); update(Math.min(0.1, took)); draw(); };
   requestAnimationFrame(frame);
 }
 open();
