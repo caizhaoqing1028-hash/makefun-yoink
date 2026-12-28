@@ -50,7 +50,7 @@ function finish() {
   const { run } = game; const record = run.score > game.best;
   if (record) { game.best = run.score; keepBest(run.score); }
   game.result = { score: run.score, best: game.best, record, eaten: run.eaten, bestHaul: run.bestHaul, bestCount: run.bestCount, how: run.over, by: run.by };
-  go('over'); hear({ type: 'photo', how: run.over, record });
+  go('over'); hear({ type: 'photo', how: run.over, record }); playMusic('later');
   tell(`Game over. Score ${run.score}. Best ${game.best}. Press Space to play again.`);
 }
 
@@ -112,7 +112,7 @@ async function open() {
   await loadPictures('./art/', (share) => loading(share * 0.4));
   paintNights(); openSound(); await rehearse(pen, (share) => loading(0.4 + share * 0.6));
   tell('YOINK! Hold Space to reach, let go to yoink. Press Space to start.');
-  document.addEventListener('visibilitychange', () => { if (document.hidden && game.screen === 'play') { game.paused = true; playMusic('off'); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { playMusic('off'); if (game.screen === 'play') game.paused = true; } else if (game.screen === 'over') playMusic('later'); });
   window.__ready = true;
   const asked = new URLSearchParams(window.location.search); // for the tests and the camera
   if (asked.has('still') || asked.has('test')) window.yoink = { game, draw, startRun, finish, go, key, update };
