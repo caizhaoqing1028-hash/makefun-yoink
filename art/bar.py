@@ -42,8 +42,9 @@ def wall():
 
 
 def counter():
+    """Black lacquer that has the whole street in it."""
     root = empty('counter')
-    top = stuff('top', '#3d2fd0', rough=0.18, coat=1.0, edge='#8fa0ff', edge_power=1.0, edge_from=0.5)
+    top = stuff('top', '#140c58', rough=0.16, coat=1.0, edge='#8fa0ff', edge_power=0.8, edge_from=0.6)
     solid('board', lambda w: slab_mesh(w, 6.9, -1.0, 0.4, -0.75, -0.02, 0.12), top, root)
     tube('light', [[(-7, -1.02, -0.05), (7, -1.02, -0.05)]], 0.028, lamp_stuff('counter light', '#a9b8ff', 3), root)
     return root

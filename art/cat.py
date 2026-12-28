@@ -109,14 +109,23 @@ def mouth(kind):
             line = smooth_line([(0, 0, -0.86), (s * 0.2, 0, -1.06), (s * 0.52, 0, -1.06), (s * (0.82 if s < 0 else 1.0), 0, -0.82 if s < 0 else -0.7)], steps=10)
             tube('lip', [[(p.x, face(p.x, p.z) - 0.02, p.z) for p in line]], 0.075, paint('cat light'), root, thin=lambda t: 1 - 0.35 * t)
         solid('fang', lambda w: horn(w, (0.5, face(0.5, -1.06) - 0.04, -1.08), (0.47, face(0.5, -1.3) - 0.06, -1.4), 0.12, 0.02), paint('white'), root)
-    elif kind == 'teeth':  # oh dear
-        shape = round_outline([(-1.16, -0.94), (-0.58, -1.2), (0, -1.05), (0.58, -1.2), (1.16, -0.94), (1.06, -1.5), (0.54, -1.78), (0, -1.64), (-0.54, -1.78), (-1.06, -1.5)])
-        ring(shape, face, 0.12, 'lips', paint('ink'), root, 0.0, 0.08)
-        patch('teeth', shape, face, paint('white'), 0.07, 0.08, parent=root, dome=0.06)
-        for x in (-0.78, -0.39, 0, 0.39, 0.78):
-            tube('gap', [[(x, face(x, z) - 0.19, z) for z in [-1.02 - 0.16 * math.sin(abs(x) * 2.6) - 0.62 * j / 6 for j in range(7)]]], 0.026, paint('stripe'), root)
-        line = smooth_line([(-1.1, 0, -1.24), (-0.55, 0, -1.5), (0, 0, -1.34), (0.55, 0, -1.5), (1.1, 0, -1.24)], steps=8)
-        tube('bite', [[(p.x, face(p.x, p.z) - 0.19, p.z) for p in line]], 0.026, paint('stripe'), root)
+    elif kind == 'teeth':  # oh dear: two rows of real teeth, clenched
+        def skin(x, z, miss=0.0):  # as round as the muzzle, but without its bumps
+            return face(0, -1.36) - 0.1 + 0.2 * x * x
+        wave = lambda x: 0.12 * math.cos(x * 5.2) + 0.13 * x * x
+        top, mid, low = (lambda x: -1.12 + wave(x)), (lambda x: -1.42 + wave(x) * 0.8), (lambda x: -1.74 + wave(x) * 0.75)
+        xs = [-1.12 + 2.24 * k / 40 for k in range(41)]
+        outline = [(x, top(x) + 0.0) for x in xs] + [(1.24, -1.24)] + [(x, low(x)) for x in reversed(xs)] + [(-1.24, -1.24)]
+        ring(outline, skin, 0.1, 'lips', paint('ink'), root, 0.0, 0.1)
+        cuts = [-1.17, -0.76, -0.38, 0.0, 0.38, 0.76, 1.17]
+        for up, down in ((top, mid), (mid, low)):
+            for a0, a1 in zip(cuts, cuts[1:]):
+                g, n, soft = 0.014, 8, 0.045
+                pts = []
+                span = [a0 + g + (a1 - a0 - 2 * g) * k / n for k in range(n + 1)]
+                squash = lambda x: soft * max(0, 1 - (min(x - a0, a1 - x) - g) / 0.07) ** 2  # round shoulders
+                pts += [(x, up(x) - g - squash(x)) for x in span] + [(x, down(x) + g + squash(x)) for x in reversed(span)]
+                patch('tooth', pts, skin, paint('white'), 0.06, 0.05, 0.04, parent=root, dome=0.055)
     elif kind in ('greedy', 'scream', 'happy'):
         shape = {
             'greedy': [(-1.05, -0.86), (-0.5, -1.0), (0, -0.94), (0.5, -1.0), (1.05, -0.86), (0.86, -1.5), (0, -1.86), (-0.86, -1.5)],
@@ -161,10 +170,11 @@ def body():
     # a napkin round its neck: it came here to eat
     front = skin_of(bpy.data.objects['body.001'] if 'body.001' in bpy.data.objects else [o for o in bpy.data.objects if o.name.startswith('body') and o.type == 'MESH'][0])
     bib = [(-1.02, -1.86), (-0.5, -2.02), (0, -2.06), (0.5, -2.02), (1.02, -1.86), (0.98, -2.7), (0.62, -3.42), (0, -3.86), (-0.62, -3.42), (-0.98, -2.7)]
-    patch('napkin', round_outline(bib, 6), front, paint('cloth'), 0.05, 0.05, parent=root, dome=0.03)
+    chest = lambda x, z, miss=0.0: front(0, -2.6) - 0.16 + 0.22 * x * x
+    patch('napkin', round_outline(bib, 8), chest, paint('cloth'), 0.05, 0.05, 0.05, parent=root, dome=0.05)
     fish = [(-0.42, -2.78), (-0.1, -2.56), (0.24, -2.66), (0.46, -2.56), (0.4, -2.8), (0.46, -3.02), (0.24, -2.92), (-0.1, -3.0)]
     line = smooth_line([(a, 0, b) for a, b in fish], True, 8)
-    tube('fish', [[(p.x, front(p.x, p.z) - 0.13, p.z) for p in line + [line[0]]]], 0.035, paint('napkin print'), root)
+    tube('fish', [[(p.x, chest(p.x, p.z) - 0.13, p.z) for p in line + [line[0]]]], 0.035, paint('napkin print'), root)
     return root
 
 

@@ -196,15 +196,15 @@ export function walk(points, gap = 6) {
   return even;
 }
 
-/** A soft round light added to whatever is there. */
-export function shine(pen, x, y, radius, color, strength = 1, tall = 1) {
+/** A soft round light added to whatever is there; with `how` 'source-over' and a dark colour, a soft shade. */
+export function shine(pen, x, y, radius, color, strength = 1, tall = 1, how = 'lighter') {
   const light = pen.createRadialGradient(0, 0, 0, 0, 0, radius);
   light.addColorStop(0, color);
   light.addColorStop(1, 'rgba(0,0,0,0)');
   pen.save();
   pen.translate(x, y);
   pen.scale(1, tall);
-  pen.globalCompositeOperation = 'lighter';
+  pen.globalCompositeOperation = how;
   pen.globalAlpha = strength;
   pen.fillStyle = light;
   pen.fillRect(-radius, -radius, radius * 2, radius * 2);

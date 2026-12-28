@@ -99,8 +99,9 @@ function chase(pen, x, time, way) {
 
 export function neonRail(pen, x, color, strength = 1) {
   pen.save();
-  pen.globalCompositeOperation = 'lighter'; pen.strokeStyle = color;
-  for (const [width, alpha] of [[22, 0.08], [12, 0.14]]) { pen.globalAlpha = alpha * strength; pen.lineWidth = width; pen.beginPath(); pen.moveTo(x, 0); pen.lineTo(x, COUNTER_Y); pen.stroke(); }
+  pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = 0.34 * strength;
+  const glow = pen.createLinearGradient(x - 26, 0, x + 26, 0); for (const [at, bright] of [[0, 0], [0.2, 0.08], [0.36, 0.34], [0.5, 1], [0.64, 0.34], [0.8, 0.08], [1, 0]]) glow.addColorStop(at, `${color}${Math.round(bright * 255).toString(16).padStart(2, '0')}`);
+  pen.fillStyle = glow; pen.fillRect(x - 26, 0, 52, COUNTER_Y); pen.strokeStyle = color;
   pen.globalCompositeOperation = 'source-over';
   pen.globalAlpha = 0.95 * strength; pen.lineWidth = 4.5; pen.beginPath(); pen.moveTo(x, 0); pen.lineTo(x, COUNTER_Y); pen.stroke();
   pen.restore();
@@ -109,7 +110,12 @@ export function neonRail(pen, x, color, strength = 1) {
 /** The counter's front edge, with the price of each belt on it. */
 export function drawCounter(pen, night, { prices = 1, lit = 0, pay = 1 } = {}) {
   put(pen, 'bar-counter', 640, COUNTER_Y - 2, 0, 1, 1);
-  pen.save(); pen.globalCompositeOperation = 'color'; pen.globalAlpha = 0.45; pen.fillStyle = night.wash; pen.fillRect(0, COUNTER_Y, WIDE, HIGH - COUNTER_Y); pen.restore();
+  pen.save(); pen.globalCompositeOperation = 'color'; pen.globalAlpha = 0.5; pen.fillStyle = night.wash; pen.fillRect(0, COUNTER_Y, WIDE, HIGH - COUNTER_Y); pen.restore();
+  // what the lacquer mirrors: the rails, and the light the cat gives off
+  pen.save(); pen.beginPath(); pen.rect(0, COUNTER_Y + 5, WIDE, HIGH); pen.clip();
+  for (let edge = 0; edge <= BELTS; edge += 1) shine(pen, BELT_LEFT + edge * BELT_WIDE, COUNTER_Y + 6, 54, night.rail, 0.5, 0.9);
+  shine(pen, 1010, COUNTER_Y + 4, 260, '#2ee6ff', 0.42, 0.24); shine(pen, 1200, COUNTER_Y + 10, 130, '#ff5ad8', 0.3, 0.4);
+  pen.restore();
   if (prices > 0) {
     pen.save(); pen.globalAlpha = prices;
     for (let belt = 0; belt < BELTS; belt += 1) say(pen, String(beltWorth(belt) * pay), beltX(belt), COUNTER_Y + 14, 30, belt < lit ? '#ffd84a' : '#c9cfff', { align: 0.5 });

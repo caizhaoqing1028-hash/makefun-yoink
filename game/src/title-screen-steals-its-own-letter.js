@@ -17,7 +17,7 @@ const O_AT = [336, 258];
 const SLOT = [352, 164];
 const REACH_LINE = [[930, 830], [904, 700], [858, 606], [782, 552], [676, 520], [566, 488], [478, 424], [420, 346]];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
-const SNAPPER_AT = [668, 492];
+const SNAPPER_AT = [652, 492];
 
 const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -37,7 +37,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, feel, sound =
   const night = NIGHTS[0]; const go = clamp(gone / START_SECONDS); const left = gone > 0 ? 1 - ease(clamp(gone / 0.5)) : 1; const waiting = gone < 0;
   drawRoom(pen, night);
   drawBelts(pen, belts, night, { dim: 0.6 * left });
-  if (left > 0) drawFarSushi(pen, belts, left);
+  if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 620, 470, 'rgba(5,2,34,0.9)', left, 0.5, 'source-over'); }
   if (left > 0) { pen.save(); pen.globalAlpha = left; put(pen, 'bar-no-cats', 1184, 116 - (1 - left) * 260, 0.06 * Math.sin(time * 1.3) + 0.05, 0.92); pen.restore(); }
   const tremble = waiting ? 1 : 0;
   // where the O belongs
@@ -52,14 +52,14 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, feel, sound =
   }
   const mood = waiting ? 'alarmed' : gone < 0.24 ? 'terror' : 'full';
   const glance = waiting ? Math.sin(time * 0.9) : -1; const look = glance > 0.55 ? [-0.98, -0.62] : [-0.95, 0.12];
-  drawCat(pen, CAT_AT[0], CAT_AT[1], CAT_SIZE, { ...FEELINGS[mood], look, neat: true }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
+  drawCat(pen, CAT_AT[0], CAT_AT[1], CAT_SIZE, { ...FEELINGS[mood], look }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
   // the arm, through the teeth
   const strain = REACH_LINE.map(([x, y], index) => [x + Math.sin(time * 31 + index) * 1.2 * tremble, y + Math.cos(time * 27 + index * 2) * 1.6 * tremble]);
   let line = walk(strain, 4); const pulled = ease(clamp(gone / 0.22));
   if (pulled > 0) line = line.slice(0, Math.max(60, Math.round(line.length * (1 - pulled * 0.72))));
   if (gone > 0.22) line = armLine(PAW_HOME + 60 * (1 - clamp((gone - 0.22) / 0.2)));
   const bites = gone > 0.16; const sink = Math.max(0, gone - 0.3); const [sx, sy] = [SNAPPER_AT[0] + Math.sin(time * 47) * 2.4 * tremble, SNAPPER_AT[1] + sink * sink * 2600]; const push = Math.sin(time * 3.1) * 0.012;
-  const snap = bites ? 1 - clamp((gone - 0.16) / 0.16) : 0; const big = 0.9;
+  const snap = bites ? 1 - clamp((gone - 0.16) / 0.16) : 0; const big = 0.87;
   if (sy < 1100) { shine(pen, sx, sy, 300, 'rgba(255,50,20,0.6)'); put(pen, bites ? (gone > 0.34 ? 'snapper-sulks' : 'snapper-0') : 'snapper-3', sx, sy, 0.03, big * (1 + push + snap * 0.14), big * (1 - push - snap * 0.12)); }
   drawArm(pen, line);
   const [px, py] = line[line.length - 1];
@@ -76,8 +76,8 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, feel, sound =
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9;
     say(pen, 'HOLD TO REACH.', 56 + slide, 518, 42, '#ffffff', { weight: 0.21 }); say(pen, 'LET GO TO YOINK!', 56 + slide, 580, 42, '#ffd84a', { weight: 0.21 });
     shine(pen, 174 + slide, 684, 180, 'rgba(255,170,30,0.4)', 1, 0.5); put(pen, 'key', 174 + slide, 680 + press, 0, 0.98); say(pen, 'SPACE', 174 + slide, 662 + press, 36, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-    say(pen, best ? `BEST ${commas(best)}` : `${RUN_SECONDS} SECONDS`, 332 + slide, 667, 30, best ? '#ffd84a' : '#d5dcff', { weight: 0.2 });
-    if (!sound) say(pen, 'MUTED (M)', 332 + slide, 706, 20, '#8f9be0');
+    say(pen, `${RUN_SECONDS} SECONDS`, 332 + slide, best ? 648 : 667, 30, '#d5dcff', { weight: 0.2 }); if (best) say(pen, `BEST ${commas(best)}`, 332 + slide, 692, 26, '#ffd84a', { weight: 0.2 });
+    if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
   if (feel) drawBits(pen, feel);
   return go;

@@ -37,7 +37,7 @@ export function drawArm(pen, line, wide = 1) {
   // light spilling off the neon edge
   pen.globalCompositeOperation = 'lighter'; pen.lineCap = 'round'; pen.lineJoin = 'round';
   pen.beginPath(); line.forEach(([x, y], index) => (index ? pen.lineTo(x, y) : pen.moveTo(x, y)));
-  for (const [width, alpha] of [[104, 0.05], [90, 0.07], [78, 0.1]]) { pen.strokeStyle = `rgba(40,190,255,${alpha})`; pen.lineWidth = width * wide; pen.stroke(); }
+  for (let step = 0; step < 12; step += 1) { pen.strokeStyle = `rgba(40,190,255,${0.008 + step * 0.0028})`; pen.lineWidth = (112 - step * 4.4) * wide; pen.stroke(); }
   pen.restore();
   for (const [x, y, angle] of line) {
     pen.save(); pen.translate(x, y); pen.rotate(angle + Math.PI);

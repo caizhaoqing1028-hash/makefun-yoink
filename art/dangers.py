@@ -18,14 +18,14 @@ def snapper(gape=1.0, mood='angry', part='all'):
                 horn(w, (s * 1.5, 0, 0.0), (s * 2.42, 0, 0.5), 0.42, 0.08, 0.35)
                 horn(w, (s * 1.5, 0, -0.3), (s * 2.5, 0, -0.22), 0.42, 0.08, 0.35)
                 horn(w, (s * 0.5, 0, -1.5), (s * 0.95, -0.1, -2.02), 0.36, 0.1, 0.5)
-        blob('fins', fins, skin, root, 0.045, 5)
+        blob('fins', fins, skin, root, 0.024, 9)
         face = solid('fish', lambda w: ball(w, (0, 0, 0), (1.82, 1.5, 1.72), rings=48), skin, root)
         if gape > 0.04:
-            hole = solid('hole', lambda w: ball(w, (0, -1.3, mid), (wide, 1.35, tall), rings=36), paint('gum'), root)
+            hole = solid('hole', lambda w: ball(w, (0, -1.3, mid), (wide, 1.35, tall), rings=36), paint('throat'), root)
             cut = face.modifiers.new('mouth', 'BOOLEAN')
-            cut.object, cut.operation = hole, 'DIFFERENCE'
+            cut.object, cut.operation, cut.material_mode = hole, 'DIFFERENCE', 'TRANSFER'
             hole.hide_render = True
-            solid('throat', lambda w: ball(w, (0, 0.1, mid), (wide * 0.98, 0.5, tall * 0.98), rings=32), paint('gum'), root)
+            solid('throat', lambda w: ball(w, (0, 0.1, mid), (wide * 0.98, 0.5, tall * 0.98), rings=32), paint('throat'), root)
             solid('tongue', lambda w: ball(w, (0, -0.8, mid - tall * 0.72), (0.74, 0.5, 0.34 * (0.3 + 0.7 * gape))), paint('pink'), root)
         rim = [(math.cos(a) * wide, math.sin(a) * tall + mid) for a in [TAU * i / 72 for i in range(73)]]
         tube('lip', [[(x, lip_y(x, z) - 0.02, z) for x, z in rim]], 0.14, skin, root)
@@ -46,13 +46,13 @@ def snapper(gape=1.0, mood='angry', part='all'):
                 x = t * wide * 0.84
                 z = tall * math.sqrt(max(0, 1 - (x / wide) ** 2)) + mid
                 long = (0.56 - abs(t) * 0.16) * (0.5 + 0.5 * gape)
-                horn(w, (x, lip_y(x, z) - 0.12, z + 0.03), (x * 0.95, lip_y(x, z) - 0.34, z - long), 0.185, 0.02, 1.0, 16)
+                horn(w, (x, lip_y(x, z) - 0.12, z + 0.03), (x * 0.95, lip_y(x, z) - 0.34, z - long), 0.185, 0.02, 1.0, 44)
             for i in range(6):
                 t = (i - 2.5) / 2.5
                 x = t * wide * 0.74
                 z = -tall * math.sqrt(max(0, 1 - (x / wide) ** 2)) + mid
                 long = (0.5 - abs(t) * 0.12) * (0.5 + 0.5 * gape)
-                horn(w, (x, lip_y(x, z) - 0.12, z - 0.03), (x * 0.95, lip_y(x, z) - 0.34, z + long), 0.175, 0.02, 1.0, 16)
+                horn(w, (x, lip_y(x, z) - 0.12, z - 0.03), (x * 0.95, lip_y(x, z) - 0.34, z + long), 0.175, 0.02, 1.0, 44)
         solid('teeth', teeth, paint('white'), root)
     if gape <= 0.04 and part == 'all':  # jaws shut: a zigzag of teeth
         def row(w):

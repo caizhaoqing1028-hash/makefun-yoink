@@ -14,7 +14,7 @@ function neonLine(pen, path, width, color, strength = 1) {
   pen.save();
   pen.lineCap = 'round'; pen.lineJoin = 'round';
   pen.globalCompositeOperation = 'lighter';
-  pen.strokeStyle = color; for (const [wide, alpha] of [[3.6, 0.07], [2.8, 0.08], [2.0, 0.12], [1.5, 0.16]]) { pen.globalAlpha = alpha * strength; pen.lineWidth = width * wide; pen.stroke(path); }
+  pen.strokeStyle = color; for (let step = 0; step < 12; step += 1) { pen.globalAlpha = (0.012 + step * 0.0055) * strength; pen.lineWidth = width * (4.4 - step * 0.28); pen.stroke(path); }
   pen.globalCompositeOperation = 'source-over';
   pen.globalAlpha = 1; pen.lineWidth = width; pen.stroke(path);
   pen.globalAlpha = 0.85; pen.strokeStyle = '#ffffff'; pen.lineWidth = width * 0.34; pen.stroke(path);
@@ -83,7 +83,6 @@ export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, ta
   if (face.sweat > 0) {
     const slide = (time * 1.3) % 1;
     drop(pen, -262 - slide * 12, -96 + slide * 46, 0.9 * Math.min(1, face.sweat * 1.4), -0.5); drop(pen, 236 + slide * 10, -150 + slide * 50, 1.0 * Math.min(1, face.sweat * 1.4), 0.5);
-    if (face.sweat > 0.6 && !face.neat) drop(pen, 16, -262 - Math.sin(slide * 3.14) * 16, 0.8, 0.1);
   }
   pen.restore();
 }
