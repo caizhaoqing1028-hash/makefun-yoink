@@ -7,7 +7,7 @@ import { stepSnappers } from './danger-1-snapper-bites.js';
 import { stepSwordfish } from './danger-2-swordfish-charges.js';
 import { stepOctopus } from './danger-3-octopus-ties-the-arm.js';
 import { stepChef } from './danger-4-chef-chops-it-all.js';
-import { goldenNow, homeAgain, letGo, nextTimes, shutOnAir } from './a-close-call-doubles-the-haul.js';
+import { goldenNow, homeAgain, lessonRate, letGo, nextTimes, shutOnAir } from './a-close-call-doubles-the-haul.js';
 import { lifeHome, lifeLost } from './lose-a-life-steal-it-back.js';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 
@@ -17,7 +17,8 @@ const EAT_FREEZE = 0.05;
 const SLOW_RATE = 0.28;
 const HURT_SECONDS = 0.6;
 
-export function newRun(seed) {
+/** `lessons`: how many golden moments still go slowly, for somebody who has never let go in one. */
+export function newRun(seed, lessons = 0) {
   const run = {
     seed, random: createRandom(seed),
     clock: 0, // seconds on the wall
@@ -28,12 +29,15 @@ export function newRun(seed) {
     nextWave: 0.6, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
     row: null, rows: 0, calm: false, hush: false, lastCall: false, // the rows of gold
     owed: 0, lifeDue: 0, chances: 0, // lives that will ride by
-    golden: null, dares: 0, // what a close call would be with right now, and how many there have been in a row
+    golden: null, dares: 0, lessons, // what a close call would be with right now, and how many there have been in a row
     events: [],
   };
   layTheTable(run);
   return run;
 }
+
+/** How fast the bar moves: not at all in a freeze, a little in slow motion. */
+export const paceOf = (run) => (run.freeze > 0 ? 0 : run.slow > 0 ? SLOW_RATE : lessonRate(run));
 
 /** What letting go now would pay. */
 export const atStake = (run) => haulWorth(run.arm.load) * payRate(run) * (run.arm.close || (run.golden ? nextTimes(run) : 1));
@@ -79,8 +83,8 @@ export function stepRun(run, seconds, held) {
   const left = secondsLeft(run);
   if (left <= LAST_SECONDS && before > LAST_SECONDS) run.events.push({ type: 'last-rush' });
   if (Math.ceil(left) !== Math.ceil(before) && left > 0 && left <= LAST_SECONDS) run.events.push({ type: 'tick', left: Math.ceil(left) });
-  let dt = seconds;
-  if (run.freeze > 0) { run.freeze -= seconds; dt = 0; } else if (run.slow > 0) { run.slow -= seconds; dt *= SLOW_RATE; }
+  const dt = seconds * paceOf(run);
+  if (run.freeze > 0) run.freeze -= seconds; else if (run.slow > 0) run.slow -= seconds;
   if (dt > 0) {
     run.moved += dt;
     const speed = speedAt(run.clock);

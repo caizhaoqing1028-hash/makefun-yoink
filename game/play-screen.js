@@ -1,6 +1,6 @@
 // Draws a run while it is being played, and turns what happens in it into faces, jolts, words and sound.
-import { ARM_Y, BELT_LEFT, BELT_RIGHT, BELT_WIDE, BIG, PAW_HOME, beltX } from './sushi-bar.js';
-import { atStake } from './a-60-second-run.js';
+import { ARM_Y, BELT_LEFT, BELT_RIGHT, BELT_WIDE, beltX, BIG, HIGH, PAW_HOME, WIDE } from './sushi-bar.js';
+import { atStake, paceOf } from './a-60-second-run.js';
 import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
@@ -39,7 +39,7 @@ const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', c
 /** `best` is the score to beat, 0 if there is none yet. */
 export function newView(best = 0) {
   return {
-    best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, paw: PAW_HOME, drift: 0, side: 1,
+    best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, side: 1,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
     tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], chatter: 0, night: NIGHTS[0], before: null, change: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
@@ -79,6 +79,15 @@ function drawGoldenRing(pen, run, hot, view) {
   pen.save(); pen.translate(spot.x, armHeightAt(view.line, spot.x)); pen.lineCap = 'round';
   for (const [color, width] of [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); }
   pen.restore();
+}
+
+/** The first time, everything else goes dark and the words stand right next to it. */
+function drawLesson(pen, hot, view) {
+  const spot = hot.find((one) => one.golden); if (!spot || !view.lesson) return;
+  const above = view.golden.at[1] < ARM_Y - 4; const x = Math.min(1000, Math.max(400, spot.x));
+  const dark = pen.createRadialGradient(spot.x, ARM_Y, 110, spot.x, ARM_Y, 620); dark.addColorStop(0, 'rgba(8,2,40,0)'); dark.addColorStop(0.4, 'rgba(8,2,40,0.5)'); dark.addColorStop(1, 'rgba(8,2,40,0.72)');
+  pen.save(); pen.globalAlpha = view.lesson; pen.fillStyle = dark; pen.fillRect(0, 0, WIDE, HIGH); pen.restore();
+  shout(pen, 'LET GO!', x, ARM_Y + (above ? 168 : -168), 100, { face: '#ffe36a', side: '#b85a00', grow: 1 + 0.06 * Math.sin(view.time * 16), turn: -0.03, alpha: view.lesson });
 }
 
 function setMood(view, mood, seconds) { view.mood = mood; view.moodUntil = view.time + seconds; }
@@ -169,7 +178,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.hear = hear;
   for (const event of run.events) { feelEvent(view, run, event); hear(event, run); }
   run.events.length = 0;
-  view.time += dt; stepFeel(view.feel, dt * (run.freeze > 0 ? 0.04 : run.slow > 0 ? 0.35 : 1), dt);
+  view.time += dt; stepFeel(view.feel, dt * Math.max(0.04, paceOf(run)), dt);
   view.tilt.step(dt); view.squash.step(dt); view.lean.step(dt); view.stake.step(dt);
   view.change = Math.min(1, view.change + dt * 2.4); view.wave *= Math.exp(-dt * 9); view.lost = Math.max(0, view.lost - dt * 1.6); view.healed = Math.max(0, view.healed - dt * 2.2);
   for (let index = 0; index < view.later.length; index += 1) if (view.time >= view.later[index].at) { view.later.splice(index, 1)[0].act(); index -= 1; }
@@ -185,7 +194,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.fat += (fatness(run.eaten) - view.fat) * Math.min(1, dt * 5);
   // blinking and looking
   view.nextBlink -= dt; if (view.nextBlink < 0) { view.blink = 0.14; view.nextBlink = 1.6 + Math.abs(Math.sin(view.time * 9.1)) * 2.4; } view.blink = Math.max(0, view.blink - dt);
-  const { golden } = run; if (golden && !view.golden) { view.goldSince = run.moved; view.stake.kick(9); hear({ type: 'golden', x: golden.at[0], times: nextTimes(run) }); } view.golden = golden;
+  const { golden } = run; if (golden && !view.golden) { view.goldSince = run.moved; view.stake.kick(9); hear({ type: 'golden', x: golden.at[0], times: nextTimes(run), lesson: run.lessons }); } view.golden = golden; view.lesson = golden && run.lessons ? Math.min(1, view.lesson + dt * 9) : 0;
   const danger = dangerIn(run); const goal = danger.at && danger.soon < 1.6 ? danger.at : [run.arm.paw, ARM_Y];
   const away = Math.hypot(goal[0] - CAT_AT[0], goal[1] - CAT_AT[1]) || 1; const wish = [((goal[0] - CAT_AT[0]) / away) * 0.95, ((goal[1] - CAT_AT[1]) / away) * 0.9];
   for (const axis of [0, 1]) view.look[axis] += (wish[axis] - view.look[axis]) * Math.min(1, dt * 14);
@@ -344,7 +353,7 @@ function drawPlate(pen, view) {
   pen.restore();
 }
 
-/** `hint` is 'hold', 'let go', 'wait', 'now' or nothing. */
+/** `hint` is 'hold', 'let go', 'wait' or nothing. */
 export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}) {
   const { feel } = view; const [dx, dy] = shaken(feel);
   pen.save(); pen.translate(dx, dy);
@@ -371,8 +380,9 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.octopus) drawTurns(pen, run.octopus, armHeightAt(view.line, run.octopus.x), view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
+  drawLesson(pen, hot, view);
   drawGoldenRing(pen, run, hot, view);
-  drawTimes(pen, run, view);
+  if (!view.lesson) drawTimes(pen, run, view);
   if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
   drawCounter(pen, view.night);
   drawPlate(pen, view);
@@ -394,5 +404,5 @@ function drawHint(pen, hint, time) {
     const down = Math.sin(time * 5) > -0.3 ? 5 : 0;
     put(pen, 'key', PRICE_X, 226 + down, 0, 1); say(pen, 'SPACE', PRICE_X, 208 + down, 36, '#3a1238', { align: 0.5, thicker: 0, weight: 0.24 }); say(pen, 'HOLD', PRICE_X, 134, 46, '#ffffff', { align: 0.5, weight: 0.22 });
   } else if (hint === 'wait') shout(pen, 'WAIT FOR GOLD', PRICE_X - 12, 750, 38, { face: '#ffffff', side: '#3a22d8', grow: 1 + 0.03 * Math.sin(time * 12), turn: -0.03 });
-  else shout(pen, hint === 'now' ? 'NOW!' : 'LET GO!', PRICE_X - 4, 744, 66, { face: '#ffe36a', side: '#b85a00', grow: 1 + 0.08 * Math.sin(time * 14), turn: -0.03 });
+  else shout(pen, 'LET GO!', PRICE_X - 4, 744, 66, { face: '#ffe36a', side: '#b85a00', grow: 1 + 0.08 * Math.sin(time * 14), turn: -0.03 });
 }

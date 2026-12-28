@@ -5,7 +5,7 @@ import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
 import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/5-speeds-each-adds-a-danger.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
-import { MOST_TIMES, goldenSeconds, nextTimes } from '../game/a-close-call-doubles-the-haul.js';
+import { LESSONS, MOST_TIMES, goldenSeconds, nextTimes } from '../game/a-close-call-doubles-the-haul.js';
 import { LIFE_FROM, SECOND_CHANCES } from '../game/lose-a-life-steal-it-back.js';
 import { GOLD_WORTH, armIsOut, beltWorth, haulWorth } from '../game/longer-arm-bigger-haul-bigger-risk.js';
 import { ARM_Y, BELTS, BELT_RIGHT, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
@@ -78,7 +78,14 @@ test('gold tells the truth: let go while it is gold and nothing bites, and the h
   assert.ok(tried > 400, `${tried}`); assert.deepEqual(Object.keys(by).sort(), ['chef', 'octopus', 'snapper', 'swordfish'], JSON.stringify(by));
 });
 
-test('the golden moment gets shorter with every speed', () => { const run = quiet(); const long = SPEEDS.map((_, speed) => { run.speed = speed; return goldenSeconds(run); }); for (let index = 1; index < long.length; index += 1) assert.ok(long[index] < long[index - 1]); assert.ok(long[0] > 0.38 && long[4] > 0.23 && long[4] < 0.27, `${long}`); });
+test('the golden moment gets shorter with every speed, from half a second to 0.30, and at one speed it is always the same', () => {
+  const run = quiet(); const long = SPEEDS.map((_, speed) => { run.speed = speed; return goldenSeconds(run); }); for (let index = 1; index < long.length; index += 1) assert.ok(long[index] < long[index - 1]);
+  assert.equal(long[0], 0.5); assert.ok(long[4] > 0.29 && long[4] < 0.31, `${long}`);
+  for (let belt = 0; belt < BELTS; belt += 1) { // a snapper on any belt: gold for half a second, and then it bites
+    const night = quiet(); night.clock = 1; night.rows = 99; night.riders.push({ kind: 'sushi', belt: 0, y: meets(0), worth: 100, look: 0, id: 1 }, { kind: 'snapper', belt, y: ARM_Y - 330, worth: 0, look: 0, id: 2 });
+    let gold = 0; let last = 1; until(night, true, (now) => { if (now.golden) { gold += STEP; assert.ok(now.golden.left <= last, 'it only closes'); last = now.golden.left; } return now.lives < LIVES; }); assert.ok(Math.abs(gold - 0.5) < 0.02, `belt ${belt}: ${gold}`); assert.ok(last < 0.05, `belt ${belt}: ${last} left`);
+  }
+});
 
 /** One piece from the third belt with teeth right behind it, let go `spare` seconds before they shut. Returns the points. */
 function dare(run, spare, behind = 210) {
@@ -91,7 +98,7 @@ function dare(run, spare, behind = 210) {
 }
 
 test('letting go at the very last moment slips the arm out from between the teeth, and a moment later is too late', () => {
-  for (const [spare, lives, paid] of [[0.05, 3, 600], [-0.05, 2, 0]]) { const run = quiet(); assert.equal(dare(run, spare), paid, `let go ${spare} seconds before`); assert.equal(run.lives, lives); }
+  for (const [spare, lives, paid] of [[0.07, 3, 600], [-0.05, 2, 0]]) { const run = quiet(); assert.equal(dare(run, spare), paid, `let go ${spare} seconds before`); assert.equal(run.lives, lives); }
 });
 
 test('close call after close call pays 2, 3, 4, 5 times and never more; one safe haul or one bite and it starts again at 2', () => {
@@ -99,6 +106,14 @@ test('close call after close call pays 2, 3, 4, 5 times and never more; one safe
   assert.deepEqual([1, 2, 3, 4, 5].map(() => dare(run, 0.17) / 300), [2, 3, 4, 5, 5]);
   assert.equal(dare(run, 0.75, 330), 300, 'this one was safe'); assert.equal(dare(run, 0.17), 600); assert.equal(dare(run, 0.17), 900);
   assert.equal(dare(run, -1), 0, 'this one was bitten'); assert.equal(run.lives, 2); assert.equal(dare(run, 0.17), 600);
+});
+
+test('for somebody new the first golden moments go by slowly: long enough for anybody, until it has worked twice', () => {
+  const goldenFor = (lessons) => { // seconds on the wall from the first gold to the bite, when nobody lets go
+    const run = quiet(); run.lessons = lessons; run.clock = 1; run.rows = 99; run.riders.push({ kind: 'sushi', belt: 2, y: meets(2), worth: 300, look: 0, id: 1 }, { kind: 'snapper', belt: 2, y: ARM_Y - 210, worth: 0, look: 0, id: 2 });
+    let gold = 0; for (let t = 0; t < 4 && run.lives === LIVES; t += STEP) { if (run.golden) gold += STEP; stepRun(run, STEP, true); } assert.equal(run.lives, LIVES - 1); return gold; };
+  const [never, once, twice] = [0, 1, 2].map(goldenFor); assert.ok(never < 0.55 && once > never * 1.9 && twice > never * 3.2, `${never} ${once} ${twice}`);
+  const run = quiet(); run.lessons = LESSONS; for (const left of [1, 0, 0]) { assert.equal(dare(run, 0.17) > 0, true); assert.equal(run.lessons, left); }
 });
 
 test('a lost life rides by on a far belt with teeth behind it; home it counts, and there are two of them in a run', () => {

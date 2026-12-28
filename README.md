@@ -40,7 +40,8 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 - Every speed ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
 - The last moment before a bite is golden: a gold ring closes round the spot. Let go while it is there and the teeth shut
   on air and the haul counts twice. Do it again on the next haul and it counts three times, then four, then five, and the
-  paw is on fire. At speed 1 there is time to see the ring and let go; at speed 5 you have to see it coming.
+  paw is on fire. The ring takes half a second to close at speed 1 and 0.30 at speed 5, the same every time, so the finger
+  can learn it. For somebody new the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND.
 

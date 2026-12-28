@@ -9,15 +9,20 @@ import { stabsIn } from './danger-2-swordfish-charges.js';
 import { tiesIn } from './danger-3-octopus-ties-the-arm.js';
 import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef-chops-it-all.js';
 
-/** How near the teeth are when it turns gold. The belts get faster, so the moment gets shorter: 0.40 seconds at speed 1, which is
- * time enough to see it and let go, and 0.24 at speed 5, where it takes seeing it coming. */
-const GOLDEN_GAP = 64;
+/** The way the belts go while it is gold. They get faster, so the moment gets shorter: half a second at speed 1, which is time
+ * enough to see it and let go, and 0.30 at speed 5, where it takes seeing it coming. At one speed it is the same every time,
+ * for every danger and on every belt, so that the finger can learn it. */
+const GOLDEN_GAP = 80;
 export const MOST_TIMES = 5;
 const SLOW_SECONDS = 0.22;
 const HAIR = 0.02; // seconds: nobody is told that it is not too late when it nearly is
-/** Out of a snapper's mouth an arm can still slip at the very end. From the others it cannot, so they give a little more time. */
-const NO_SLIPPING = 0.08;
-export const goldenSeconds = (run, slips = 1) => GOLDEN_GAP / SPEEDS[run.speed].belt + (slips ? 0 : NO_SLIPPING);
+const SEEN = 0.12; // a moment that would be over before anybody saw it does not turn gold: that arm reached into a closing mouth
+/** Somebody new to the bar gets two lessons: the first golden moments go by in slow motion, until the trick has worked twice. */
+export const LESSONS = 2;
+const LESSON_RATES = [1, 0.5, 0.3];
+export const lessonRate = (run) => (run.golden ? LESSON_RATES[run.lessons] : 1);
+
+export const goldenSeconds = (run) => GOLDEN_GAP / SPEEDS[run.speed].belt;
 
 /** What the next close call would multiply the haul by. */
 export const nextTimes = (run) => Math.min(MOST_TIMES, 2 + run.dares);
@@ -35,22 +40,24 @@ export function strikesOn(run) {
   return list;
 }
 
-/** If letting go this very moment would be a close call, what the arm would get away from; `left` goes from 1 to 0 while it lasts. */
+/** If letting go this very moment would be a close call, what the arm would get away from; `left` goes from 1 to 0 while it lasts.
+ * Of several dangers it is the one that leaves the least time to let go, and when that time is up, so is the golden moment. */
 export function goldenNow(run) {
   const { arm } = run; if (arm.phase !== 'reach' || !arm.load.length) return null;
   let from = null;
   for (const strike of strikesOn(run)) {
-    const spare = strike.soon - clearsIn(arm, strike.x); const golden = goldenSeconds(run, strike.slips);
-    if (spare <= HAIR - strike.slips) return null; // too late for this one
-    if (spare <= golden && !(from?.soon < strike.soon)) from = { ...strike, left: Math.max(0, spare / golden) };
+    const time = strike.soon - HAIR - Math.max(0, clearsIn(arm, strike.x) - strike.slips); // to let go in
+    if (time <= 0) return null; // too late
+    if (!(from?.time <= time)) from = { ...strike, time };
   }
-  return from;
+  const golden = goldenSeconds(run); if (!from || from.time > golden || !run.golden && from.time < SEEN) return null;
+  return { ...from, left: from.time / golden };
 }
 
 /** The key is let go. `run.golden` is what was on the screen when the finger moved. */
 export function letGo(run) {
   const from = run.golden ?? goldenNow(run); if (!from) return;
-  run.arm.close = nextTimes(run); run.arm.flees = from; run.dares += 1; run.closeCalls += 1;
+  run.arm.close = nextTimes(run); run.arm.flees = from; run.dares += 1; run.closeCalls += 1; run.lessons = Math.max(0, run.lessons - 1);
 }
 
 /** It shut on the place where the arm was, and time holds its breath. */

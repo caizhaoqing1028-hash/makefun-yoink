@@ -116,7 +116,8 @@ const SOUNDS = {
     for (let index = 0; index < 11; index += 1) note({ hz: pitch([12, 16, 19, 24][index % 4] + 12 * Math.floor(index / 8), 440), at: 0.06 + index * 0.05, long: 0.14, loud: 0.12, shape: 'square', low: 5200 });
   },
   life: () => { [0, 4, 7, 12, 16].forEach((step, index) => { note({ hz: pitch(step, 587), at: 0.05 + index * 0.07, long: index === 4 ? 0.6 : 0.2, loud: 0.2, shape: 'triangle' }); note({ hz: pitch(step + 12, 587), at: 0.05 + index * 0.07, long: index === 4 ? 0.5 : 0.14, loud: 0.06, shape: 'sine' }); }); },
-  golden: ({ times = 2, x }) => { const up = 2 ** (CLIMB[times - 2] / 12); const ear = earOf(x); note({ hz: 2093 * up, long: 0.2, loud: 0.3, shape: 'sine', soft: 0.001, ear }); note({ hz: 3136 * up, at: 0.03, long: 0.16, loud: 0.14, shape: 'sine', soft: 0.001, ear }); }, // ting: now
+  golden: ({ times = 2, x, lesson = 0 }) => { if (lesson) { hush(0.4, 0.3); note({ hz: 330, to: 82, long: 0.55, loud: 0.3, shape: 'sine' }); breath({ hz: 2600, to: 260, long: 0.6, loud: 0.26, soft: 0.03 }); } // time slows down
+    const up = 2 ** (CLIMB[times - 2] / 12); const ear = earOf(x); note({ hz: 2093 * up, long: 0.2, loud: 0.3, shape: 'sine', soft: 0.001, ear }); note({ hz: 3136 * up, at: 0.03, long: 0.16, loud: 0.14, shape: 'sine', soft: 0.001, ear }); }, // ting: now
   cooled: () => { breath({ hz: 1500, to: 260, long: 0.3, loud: 0.12 }); },
   burp: ({ count }) => burp(count),
   plate: ({ record }) => { (record ? [0, 7, 12, 16, 19, 24] : [7, 12, 19]).forEach((step, index, all) => note({ hz: pitch(step, 440), at: index * 0.075, long: index === all.length - 1 ? 0.45 : 0.14, loud: 0.17, shape: 'triangle' })); },

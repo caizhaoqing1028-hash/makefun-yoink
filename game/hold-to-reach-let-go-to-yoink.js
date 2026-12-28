@@ -13,6 +13,7 @@ import './hit-stop-squash-flying-rice.js';
 // and what this file needs to run them:
 import { START_SECONDS, drawTitle } from './title-steals-its-own-letter.js';
 import { newRun, stepRun } from './a-60-second-run.js';
+import { LESSONS } from './a-close-call-doubles-the-haul.js';
 import { dangerIn, drawPlay, newView, ringTheBell, stepView } from './play-screen.js';
 import { drawGameOver } from './game-over-police-photo-and-rank.js';
 import { listen } from './one-key.js';
@@ -33,7 +34,7 @@ const pen = canvas.getContext('2d', { alpha: false });
 const said = document.getElementById('said');
 const key = listen(canvas);
 
-const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, dared: false, belts: newBelts(), best: readBest(), result: null };
+const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, lessons: readBest() ? 0 : LESSONS, belts: newBelts(), best: readBest(), result: null };
 
 function readBest() { try { return Number(window.localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } }
 function keepBest(score) { try { window.localStorage.setItem(BEST_KEY, String(score)); } catch { /* then it lasts until the page closes */ } }
@@ -44,7 +45,7 @@ function go(screen) { game.screen = screen; game.since = 0; }
 const anySeed = () => Math.floor(Math.random() * 4294967296);
 
 export function startRun(seed) {
-  game.run = game.next && seed === undefined ? game.next : newRun(seed ?? anySeed()); game.next = null; game.view = newView(game.best); game.spare = 0;
+  game.run = game.next && seed === undefined ? game.next : newRun(seed ?? anySeed(), seed === undefined ? game.lessons : 0); game.next = null; game.view = newView(game.best); game.spare = 0;
   go('play'); tell('Go! 60 seconds, 3 lives.');
 }
 
@@ -64,7 +65,7 @@ function update(dt) {
   game.time += dt; game.since += dt;
   if (game.screen === 'title') {
     for (const belt of game.belts) belt.moved += 60 * dt;
-    if (pressed) { game.next = newRun(anySeed()); go('starting'); hear({ type: 'first-yoink' }); }
+    if (pressed) { game.next = newRun(anySeed(), game.lessons); go('starting'); hear({ type: 'first-yoink' }); }
   } else if (game.screen === 'starting') {
     if (game.since >= START_SECONDS) { startRun(); playMusic('on', true); }
   } else if (game.screen === 'play') {
@@ -72,7 +73,7 @@ function update(dt) {
     while (game.spare >= STEP) { stepRun(game.run, STEP, key.held); game.spare -= STEP; if (game.run.over) break; }
     stepView(game.view, game.run, dt, hear);
     if (game.run.hauls > 0) game.taught = true;
-    if (game.run.closeCalls > 0) game.dared = true;
+    game.lessons = Math.min(game.lessons, game.run.lessons);
     if (game.run.over) { go('ending'); playMusic('off'); if (game.run.over === 'time') ringTheBell(game.view); }
   } else if (game.screen === 'ending') {
     game.run.freeze = Math.max(0, game.run.freeze - dt); stepView(game.view, game.run, dt, hear);
@@ -80,11 +81,11 @@ function update(dt) {
   } else if (game.screen === 'over' && pressed && game.since > 0.4) { startRun(); game.view.feel.flash = 0.7; playMusic('on', true); }
 }
 
-/** What a newcomer is told, once: hold, let go, and then the trick that pays. */
+/** What a newcomer is told: hold, let go, and then the trick that pays. */
 function hint() {
-  if (game.taught && game.dared || game.screen !== 'play') return '';
-  const { run } = game;
-  if (game.taught) return run.arm.phase !== 'reach' || !run.arm.load.length ? '' : run.golden ? 'now' : dangerIn(run).soon < 1.2 ? 'wait' : '';
+  const { run } = game; if (game.taught && !run.lessons || game.screen !== 'play') return '';
+  if (run.golden) return '';
+  if (game.taught) return run.lessons === LESSONS && run.arm.phase === 'reach' && run.arm.load.length && dangerIn(run).soon < 1.2 ? 'wait' : '';
   if (run.arm.phase === 'home' && run.arm.load.length === 0) return 'hold';
   return run.arm.phase === 'reach' && (run.arm.load.length >= 2 || dangerIn(run).soon < 1) ? 'let go' : '';
 }
