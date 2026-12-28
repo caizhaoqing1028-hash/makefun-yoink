@@ -2,7 +2,7 @@
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
-import { friedOnArrival, isToy, toyDue, toySetsOut } from './4-toys-ice-bubble-magnet-wasabi.js';
+import { TOY_FROM_BELT, friedOnArrival, isToy, toyDue, toySetsOut } from './4-toys-ice-bubble-magnet-wasabi.js';
 
 export const LEVEL_SECONDS = 12;
 export const LEVELS = [
@@ -67,7 +67,7 @@ function chooseBelts(run, count) {
   const early = run.clock < 7;
   const free = run.belts.map((_, belt) => belt).filter((belt) => (!early || belt > 0) && belt !== run.lastWave && !run.belts[belt].queue.length);
   const chosen = []; const take = (from) => { const belt = from[Math.floor(run.random.next() * from.length)]; chosen.push(belt); free.splice(free.indexOf(belt), 1); };
-  const far = free.filter((belt) => belt >= LIFE_FROM); if (far.length && (lifeIsDue(run) || toyDue(run))) take(far); // there is something to chase
+  const from = lifeIsDue(run) ? LIFE_FROM : toyDue(run) ? TOY_FROM_BELT : BELTS; const far = free.filter((belt) => belt >= from); if (far.length) take(far); // there is something to chase
   while (chosen.length < count && free.length) take(free);
   return chosen;
 }
@@ -92,7 +92,7 @@ export function runBelts(run, dt) {
   }
   if (run.hush) return;
   // teeth come in waves, and between the waves there is time to be greedy
-  if (run.nextWave > 0.2 && breathed(run) && toyDue(run) && !lifeIsDue(run) && run.belts.some((line, belt) => belt >= LIFE_FROM && belt !== run.lastWave && !line.queue.length)) run.nextWave = 0.2; // a toy does not wait long for its teeth
+  if (run.nextWave > 0.2 && breathed(run) && toyDue(run) && !lifeIsDue(run) && run.belts.some((line, belt) => belt >= TOY_FROM_BELT && belt !== run.lastWave && !line.queue.length)) run.nextWave = 0.2; // a toy does not wait long for its teeth
   run.nextWave -= dt;
   if (run.nextWave <= 0 && !run.calm) {
     run.nextWave = level.wave * run.random.between(0.82, 1.16); run.waved = run.clock;

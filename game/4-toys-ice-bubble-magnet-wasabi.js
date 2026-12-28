@@ -18,7 +18,7 @@ export const isToy = (kind) => kind in TOYS;
 export const newToys = () => ({ on: '', left: 0, bubble: false, home: [] });
 
 /** It never rides on the belt beside the cat, and not before the level has shown its new danger. */
-const TOY_FROM_BELT = 1; const TOY_AFTER = 1.1;
+export const TOY_FROM_BELT = 1; const TOY_AFTER = 1.1;
 /** What a fried snapper is worth. */
 export const FRIED_WORTH = 500;
 /** After the ice has melted nothing bites for this long. */

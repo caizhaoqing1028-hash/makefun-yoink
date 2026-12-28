@@ -52,7 +52,7 @@ export function newView(best = 0) {
   return {
     best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
-    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES[0], before: null, lift: 1, since: 0, lights: 1, cold: 0, film: 0, pull: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
+    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES[0], before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
 }
 
@@ -154,7 +154,7 @@ function feelEvent(view, run, event) {
       break;
     }
     case 'let-go':
-      if (view.ring && !view.golden && view.ring.left < 2 && event.count > 1) word(feel, 'TOO SOON', view.ring.x, ARM_Y + view.ring.side * 130, 46, { within: OVER_BELTS, face: '#dfe4ff', side: '#3a22d8', turn: -0.04, life: 0.6, rise: 0 });
+      if (view.ring && !view.golden && view.ring.left < 2 && event.count > 1 && !run.row && (view.hinted += 1) <= 3) word(feel, 'TOO SOON', view.ring.x, ARM_Y + view.ring.side * 130, 46, { within: OVER_BELTS, face: '#dfe4ff', side: '#3a22d8', turn: -0.04, life: 0.6, rise: 0 });
       view.tilt.kick(2.6); view.squash.kick(-2.4); view.wave = Math.min(16, 5 + event.count * 2); break;
     case 'eat': {
       const { count, paid, close, pieces } = event;
