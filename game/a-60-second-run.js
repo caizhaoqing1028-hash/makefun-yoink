@@ -7,7 +7,7 @@ import { stepSnappers } from './danger-1-snapper-bites.js';
 import { stepSwordfish } from './danger-2-swordfish-charges.js';
 import { stepOctopus } from './danger-3-octopus-ties-the-arm.js';
 import { stepChef } from './danger-4-chef-chops-it-all.js';
-import { closeCall } from './a-close-call-doubles-the-haul.js';
+import { closeCall, coolDown, playedSafe } from './a-close-call-doubles-the-haul.js';
 import { lifeHome, lifeLost } from './lose-a-life-steal-it-back.js';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 
@@ -28,6 +28,7 @@ export function newRun(seed) {
     nextWave: 1.2, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
     row: null, rows: 0, hush: false, // the rows of gold
     lifeDue: 0, chances: 0,
+    dares: 0, cools: 0, // close calls in a row
     events: [],
   };
   layTheTable(run);
@@ -35,7 +36,7 @@ export function newRun(seed) {
 }
 
 /** What letting go now would pay. */
-export const atStake = (run) => haulWorth(run.arm.load) * payRate(run) * (run.arm.close ? 2 : 1);
+export const atStake = (run) => haulWorth(run.arm.load) * payRate(run) * (run.arm.close || 1);
 
 function eat(run) {
   const { arm } = run;
@@ -44,11 +45,11 @@ function eat(run) {
     const paid = atStake(run);
     run.score += paid; run.eaten += count - lifeHome(run, LIVES); run.hauls += 1;
     if (paid > run.bestHaul) { run.bestHaul = paid; run.bestCount = count; }
-    run.lastHaul = { paid, count, at: run.moved, close: Boolean(arm.close) };
+    run.lastHaul = { paid, count, at: run.moved, close: arm.close }; playedSafe(run);
     run.freeze = count >= 3 ? EAT_FREEZE : 0;
-    run.events.push({ type: 'eat', count, paid, close: Boolean(arm.close), gold: arm.load.some((piece) => piece.kind === 'gold'), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
+    run.events.push({ type: 'eat', count, paid, close: arm.close, gold: arm.load.some((piece) => piece.kind === 'gold'), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
   } else run.events.push({ type: 'empty' });
-  arm.load = []; arm.close = false;
+  arm.load = []; arm.close = 0;
 }
 
 /** After a bite the others have had their fun: the bar is safe for as long as it takes to get over it. */
@@ -65,7 +66,7 @@ function strike(run, danger, x, hit, armLeftAt) {
   if (!hit) { run.events.push({ type: 'miss', danger, x }); closeCall(run, danger, x, armLeftAt); return; }
   const { arm } = run;
   run.events.push({ type: 'bite', danger, x, lost: atStake(run), dropped: arm.load.map((piece) => ({ ...piece })) });
-  arm.load = []; arm.close = false; arm.phase = 'hurt'; arm.hurt = HURT_SECONDS;
+  arm.load = []; arm.close = 0; run.dares = run.cools = 0; arm.phase = 'hurt'; arm.hurt = HURT_SECONDS;
   run.lives -= 1; run.freeze = BITE_FREEZE; run.slow = 0; run.by = danger;
   everyoneBacksOff(run, danger); lifeLost(run);
   if (run.lives <= 0) { run.over = 'caught'; run.events.push({ type: 'over', how: 'caught', by: danger }); }
@@ -89,6 +90,7 @@ export function stepRun(run, seconds, held) {
     const home = stepArm(run, dt, held);
     stickToArm(run, goldRowCaught);
     if (home) eat(run);
+    coolDown(run);
     stepSnappers(run, strike);
     if (!run.over) stepSwordfish(run, dt, strike);
     if (!run.over) stepOctopus(run, dt, strike);

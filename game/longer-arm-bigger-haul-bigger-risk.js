@@ -22,7 +22,7 @@ const WORTH = [100, 200, 300, 500];
 export const beltWorth = (belt) => WORTH[belt];
 
 export function newArm() {
-  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9), lastAway: -9 };
+  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], close: 0, hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9), lastAway: -9 };
 }
 
 export const armIsOut = (arm) => arm.phase === 'reach' || arm.phase === 'yoink';

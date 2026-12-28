@@ -7,7 +7,7 @@ import { SPEEDS } from '../game/5-speeds-each-adds-a-danger.js';
 import { commas } from '../game/labels.js';
 import { beltWorth } from '../game/longer-arm-bigger-haul-bigger-risk.js';
 import { payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
-import { RANKS, rankOf } from '../game/game-over-police-photo-and-rank.js';
+import { RANKS, rankOf } from '../game/ranks.js';
 
 test('the gameplay picture tells the truth', () => {
   const run = newNight(); playNight(run, thief(), NIGHT.shutter);

@@ -99,11 +99,14 @@ const SOUNDS = {
     for (let index = 0; index < 11; index += 1) note({ hz: pitch([12, 16, 19, 24][index % 4] + 12 * Math.floor(index / 8), 440), at: 0.06 + index * 0.05, long: 0.14, loud: 0.12, shape: 'square', low: 5200 });
   },
   life: () => { [0, 4, 7, 12, 16].forEach((step, index) => { note({ hz: pitch(step, 587), at: 0.05 + index * 0.07, long: index === 4 ? 0.6 : 0.2, loud: 0.2, shape: 'triangle' }); note({ hz: pitch(step + 12, 587), at: 0.05 + index * 0.07, long: index === 4 ? 0.5 : 0.14, loud: 0.06, shape: 'sine' }); }); },
+  cooled: () => { breath({ hz: 1500, to: 260, long: 0.3, loud: 0.12 }); },
   burp: ({ count }) => burp(count),
   plate: ({ record }) => { (record ? [0, 7, 12, 16, 19, 24] : [7, 12, 19]).forEach((step, index, all) => note({ hz: pitch(step, 440), at: index * 0.075, long: index === all.length - 1 ? 0.45 : 0.14, loud: 0.17, shape: 'triangle' })); },
   empty: () => { stopStretch(); note({ hz: 220, to: 150, long: 0.12, loud: 0.1 }); },
   miss: ({ danger }) => { if (danger === 'snapper') { breath({ hz: 2600, to: 700, long: 0.06, loud: 0.4 }); note({ hz: 420, to: 150, long: 0.07, loud: 0.22, shape: 'square', low: 1800 }); } },
-  close: () => { hush(0.15, 0.32); note({ hz: 1320, to: 2640, long: 0.35, loud: 0.24, shape: 'sine' }); note({ hz: 660, to: 1320, long: 0.35, loud: 0.14 }); breath({ hz: 6000, to: 900, long: 0.4, loud: 0.3, soft: 0.02 }); note({ hz: 90, to: 50, long: 0.3, loud: 0.4, shape: 'sine' }); },
+  close: ({ times = 2 }) => { const up = 2 ** (CLIMB[times - 2] / 12); hush(0.15, 0.32); note({ hz: 1320 * up, to: 2640 * up, long: 0.35, loud: 0.24, shape: 'sine' }); note({ hz: 660 * up, to: 1320 * up, long: 0.35, loud: 0.14 }); breath({ hz: 6000, to: 900, long: 0.4, loud: 0.3, soft: 0.02 });
+    for (let index = 0; index < times - 2; index += 1) note({ hz: pitch(CLIMB[times - 2 + index], 1320), at: 0.1 + index * 0.05, long: 0.22, loud: 0.12, shape: 'square', low: 5000 }); // hotter and hotter
+    note({ hz: 90, to: 50, long: 0.3, loud: 0.4, shape: 'sine' }); },
   bite: ({ danger }) => {
     stopStretch(); hush(0, 0.62); breath({ hz: 3000, to: 200, long: 0.16, loud: 0.6 }); note({ hz: 150, to: 38, long: 0.3, loud: 0.8, shape: 'sine' }); note({ hz: 90, to: 45, long: 0.25, loud: 0.3, shape: 'square', low: 700 });
     // the cat has something to say about it

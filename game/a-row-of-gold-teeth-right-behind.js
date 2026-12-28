@@ -36,7 +36,9 @@ export function stepGoldRow(run, dt) {
   if (row.moved >= FAR + BEHIND) { run.row = null; run.rows += 1; for (const rider of run.riders) rider.row = false; } // what was missed is plain gold now
 }
 
-/** One more piece of the row is on the arm. All four of them at once is a jackpot. */
+const JACKPOT_FREEZE = 0.1;
+/** One more piece of the row is on the arm. All four of them at once is a jackpot, and the bar stops to look. */
 export function goldRowCaught(run) {
-  run.row.caught += 1; if (run.row.caught === BELTS) run.events.push({ type: 'jackpot' });
+  run.row.caught += 1; if (run.row.caught < BELTS) return;
+  run.freeze = JACKPOT_FREEZE; run.events.push({ type: 'jackpot' });
 }

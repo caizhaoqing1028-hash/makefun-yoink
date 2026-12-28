@@ -23,7 +23,8 @@ export function burst(feel, kind, x, y, count, { speed = 420, up = 160, size = 1
     feel.bits.push({ kind, x, y, vx: Math.cos(angle) * fast, vy: Math.sin(angle) * fast - up, turn: dice.next() * TAU, spin: (dice.next() - 0.5) * 14, size: size * (0.7 + 0.6 * dice.next()), age: 0, life: life * (0.7 + 0.6 * dice.next()), picture });
   }
 }
-export function word(feel, text, x, y, size, options = {}) { feel.words.push({ text, x, y, size, age: 0, life: 0.9, rise: 60, ...options }); }
+/** `within` is how far to the left and to the right a word may go. */
+export function word(feel, text, x, y, size, options = {}) { feel.words.push({ text, x, y, size, age: 0, life: 0.9, rise: 60, within: [6, 1274], ...options }); }
 export function ring(feel, x, y, color, size = 220) { feel.rings.push({ x, y, color, size, age: 0, life: 0.38 }); }
 export function fly(feel, picture, from, to, { delay = 0, time = 0.2, size = 1, small = 0.4 } = {}) { feel.flyers.push({ picture, from, to, age: -delay, life: time, size, small, turn: (dice.next() - 0.5) * 1.2 }); }
 export function jolt(feel, amount, flash = 0, color = '#ffffff') { feel.shake = Math.max(feel.shake, amount); if (flash) { feel.flash = flash; feel.flashColor = color; } }

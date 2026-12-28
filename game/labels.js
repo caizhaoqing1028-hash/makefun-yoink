@@ -24,9 +24,10 @@ export function shout(pen, text, x, y, size, { face = '#ffffff', side = '#4a1fd0
 
 /** Every shout that is still in the air. */
 export function drawWords(pen, feel) {
-  for (const { text, x, y, size, age, life, rise, face, side, turn = 0 } of feel.words) {
+  for (const { text, x, y, size, age, life, rise, face, side, turn = 0, within: [from, to] } of feel.words) {
     const t = age / life; const grow = age < 0.09 ? 0.4 + (age / 0.09) * 0.85 : 1 + 0.25 * Math.max(0, 1 - (age - 0.09) / 0.12);
-    shout(pen, text, x, y - rise * t, size, { face, side, turn, grow, alpha: Math.min(1, (1 - t) * 4) });
+    const half = (measure(text, size, 0.27) / 2 + size * 0.2) * grow; const at = to - from > half * 2 ? Math.min(to - half, Math.max(from + half, x)) : (from + to) / 2;
+    shout(pen, text, at, y - rise * t, size, { face, side, turn, grow, alpha: Math.min(1, (1 - t) * 4) });
   }
 }
 

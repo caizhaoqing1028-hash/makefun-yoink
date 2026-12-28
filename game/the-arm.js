@@ -1,6 +1,6 @@
 // The long arm: one slice of the modelled arm, laid along a bending line hundreds of times.
 import { ARM_Y, BELT_RIGHT, PAW_HOME } from './sushi-bar.js';
-import { frameOf, newSheet, pictureOf, put, shine, walk } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, put, shine, smooth, walk } from './neon-ink.js';
 
 let slice = null;
 /** The colours across the arm, one picture column wide. */
@@ -71,5 +71,22 @@ export function drawPaw(pen, line, { grab = 0, hurt = false, size = 1 } = {}) {
   const [x, y] = line[line.length - 1]; const [bx, by] = line[Math.max(0, line.length - 8)];
   const turn = Math.atan2(by - y, bx - x);
   put(pen, hurt ? 'cat-paw-hurt' : 'cat-paw-left', x - 8, y, turn * 0.8, size * (1 - grab * 0.14), size * (1 + grab * 0.06));
+}
+/** Gold fire round the paw for as long as close call follows close call: every one more makes it taller. `drift` is how far it is blown aside. */
+export function drawFire(pen, line, heat, time, drift = 0) {
+  if (heat < 0.03) return;
+  const [x, y] = line[line.length - 1]; const tall = 34 + 30 * heat; const TONGUES = 9;
+  pen.save(); pen.translate(x - 8, y); pen.globalAlpha *= Math.min(1, heat * 1.6);
+  shine(pen, 0, -30, 170 + 26 * heat, 'rgba(255,186,40,0.85)');
+  for (const [color, size, late] of [['#ff9a12', 1, 0], ['#ffcf38', 0.86, 1.7], ['#fff6c4', 0.7, 3.1]]) {
+    const edge = [];
+    for (let index = 0; index < TONGUES * 2; index += 1) {
+      const angle = Math.PI / 2 + (index * Math.PI) / TONGUES; const up = Math.max(0, -Math.sin(angle) + 0.25); const flick = 0.62 + 0.38 * Math.sin(time * (15 + (index % 5) * 2.3) + index * 2.4 + late);
+      const far = (index % 2 ? 112 + tall * up * 1.7 * flick : 104 - 6 * up) * size; const blown = drift * (0.5 + up) + Math.sin(time * 9 + index * 1.3 + late) * 10 * up;
+      edge.push(index % 2 ? [Math.cos(angle) * far * 0.94 + blown, Math.sin(angle) * far, 1] : [Math.cos(angle) * far, Math.sin(angle) * far]);
+    }
+    pen.fillStyle = color; pen.fill(smooth(edge, true));
+  }
+  pen.restore();
 }
 export { PAW_HOME };
