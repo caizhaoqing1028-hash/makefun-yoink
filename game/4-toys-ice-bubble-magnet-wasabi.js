@@ -33,7 +33,7 @@ export const isSafe = (run) => run.toys.on === 'ice' || run.toys.on === 'wasabi'
 export function toyDue(run) {
   const kind = Object.keys(TOYS).find((name) => TOYS[name].level === run.level);
   const since = run.clock - run.level * LEVEL_SECONDS; const ride = (ARM_Y - TOP_EDGE) / LEVELS[run.level].belt; // it must be there before the level is over
-  if (!kind || run.toys.home.includes(kind) || since < TOY_AFTER || since > LEVEL_SECONDS - ride - 1) return '';
+  if (!kind || run.lastCall || run.calm || run.toys.home.includes(kind) || since < TOY_AFTER || since > LEVEL_SECONDS - ride - 1) return '';
   const coming = run.riders.some((rider) => isToy(rider.kind) && (rider.y - ARM_Y) * run.belts[rider.belt].way < 60) || run.arm.load.some((piece) => piece.kind === kind) || run.belts.some((line) => line.queue.includes(kind));
   return coming ? '' : kind;
 }

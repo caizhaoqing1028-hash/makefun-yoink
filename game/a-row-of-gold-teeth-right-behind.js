@@ -1,7 +1,7 @@
 // Every level ends on a row of gold: one piece on every belt, all at the arm in the same instant, and teeth right behind
 // them. Nothing else dares to move while it rides in. Be at full stretch when it lands, and gone before the teeth do.
 import { ARM_Y, BELTS, TOP_EDGE } from './sushi-bar.js';
-import { ROOM, LEVELS, put, sendAway } from './5-levels-each-faster-with-a-new-danger.js';
+import { ROOM, LEVELS, breathed, put, sendAway } from './5-levels-each-faster-with-a-new-danger.js';
 
 /** The second at which each row reaches the arm: near the end of its level, and the last one just before the bell. */
 export const GOLD_ROWS = [10.4, 22.4, 34.4, 46.4, 58.6];
@@ -22,8 +22,8 @@ const FAR = ARM_Y - TOP_EDGE;
 export function stepGoldRow(run, dt) {
   const { belt: pace } = LEVELS[run.level];
   if (!run.row) {
-    const due = GOLD_ROWS[run.rows]; const clears = due - FAR / pace - CLEAR_SECONDS; run.calm = run.clock > clears; run.lastCall = !run.calm && run.clock > clears - LAST_CALL;
-    if (run.lastCall && run.nextWave < DUE_SOON) run.nextWave = 0;
+    const due = GOLD_ROWS[run.rows]; const clears = due - FAR / pace - CLEAR_SECONDS; const called = run.lastCall; run.calm = run.clock > clears; run.lastCall = !run.calm && run.clock > clears - LAST_CALL;
+    if (run.lastCall && !called && run.nextWave < DUE_SOON && breathed(run)) run.nextWave = 0;
     if (due === undefined || run.clock < due - (FAR + ROOM) / pace) return;
     run.row = { moved: -ROOM, caught: 0, laid: false, bitten: false }; run.hush = true;
     for (const line of run.belts) sendAway(run, line);

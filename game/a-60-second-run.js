@@ -27,7 +27,7 @@ export function newRun(seed, lessons = 0) {
     freeze: 0, slow: 0, level: 0, over: '', by: '',
     score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0,
     arm: newArm(), belts: newBelts(), riders: [], made: 0,
-    nextWave: 0.6, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
+    nextWave: 0.6, lastWave: -1, waved: -9, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
     row: null, rows: 0, calm: false, hush: false, lastCall: false, // the rows of gold
     owed: 0, lifeDue: 0, chances: 0, // lives that will ride by
     toys: newToys(), // which toy is on, and for how much longer

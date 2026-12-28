@@ -6,11 +6,11 @@ import { friedOnArrival, isToy, toyDue, toySetsOut } from './4-toys-ice-bubble-m
 
 export const LEVEL_SECONDS = 12;
 export const LEVELS = [
-  { adds: 'SNAPPERS BITE', belt: 160, wave: 2.0, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
-  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 2.05, fish: [1, 1, 2], sword: 3.8, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
-  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 2.05, fish: [1, 2], sword: 4.2, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
-  { adds: 'BELTS TURN', belt: 240, wave: 2.0, fish: [1, 2, 2], sword: 3.6, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
-  { adds: 'THE CHEF CHOPS', belt: 264, wave: 2.0, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
+  { adds: 'SNAPPERS BITE', belt: 160, wave: 1.9, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
+  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 1.85, fish: [1, 1, 2], sword: 3.8, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
+  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 1.85, fish: [1, 2], sword: 4.2, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
+  { adds: 'BELTS TURN', belt: 240, wave: 1.8, fish: [1, 2, 2], sword: 3.6, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
+  { adds: 'THE CHEF CHOPS', belt: 264, wave: 1.75, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
 ];
 export const levelAt = (clock) => Math.min(LEVELS.length - 1, Math.floor(clock / LEVEL_SECONDS));
 
@@ -72,6 +72,9 @@ function chooseBelts(run, count) {
   return chosen;
 }
 
+/** A wave may be called early, but never on the heels of the one before. */
+export const breathed = (run) => run.clock - run.waved > 1;
+
 export function runBelts(run, dt) {
   const level = LEVELS[run.level]; const next = LEVELS[levelAt(run.clock + TURN_WARNS)];
   for (let belt = 0; belt < BELTS; belt += 1) {
@@ -89,10 +92,10 @@ export function runBelts(run, dt) {
   }
   if (run.hush) return;
   // teeth come in waves, and between the waves there is time to be greedy
-  if (run.nextWave > 0.2 && toyDue(run) && run.belts.some((line, belt) => belt >= LIFE_FROM && belt !== run.lastWave && !line.queue.length)) run.nextWave = 0.2; // a toy does not wait long for its teeth
+  if (run.nextWave > 0.2 && breathed(run) && toyDue(run) && !lifeIsDue(run) && run.belts.some((line, belt) => belt >= LIFE_FROM && belt !== run.lastWave && !line.queue.length)) run.nextWave = 0.2; // a toy does not wait long for its teeth
   run.nextWave -= dt;
   if (run.nextWave <= 0 && !run.calm) {
-    run.nextWave = level.wave * run.random.between(0.82, 1.16);
+    run.nextWave = level.wave * run.random.between(0.82, 1.16); run.waved = run.clock;
     const chosen = chooseBelts(run, run.random.pick(level.fish));
     for (const belt of chosen) {
       // gold rides just in front of a snapper: worth it, if you dare

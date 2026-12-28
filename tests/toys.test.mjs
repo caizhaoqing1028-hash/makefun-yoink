@@ -60,6 +60,14 @@ test('wasabi: the snappers are food, dearer than anything but gold, for as long 
   until(run, false, (now) => !isSafe(now), 6); run.riders.push(snapper(1, 300, run)); until(run, true, (now) => now.lives < LIVES); assert.equal(run.lives, LIVES - 1, 'the next ones bite');
 });
 
+test('a toy brings its teeth along, not a crowd: never more than four snappers set out within a second', () => {
+  for (let seed = 1; seed <= 120; seed += 1) {
+    const run = newRun(seed); const born = []; let last = run.made;
+    while (!run.over) { stepRun(run, STEP, false); run.events.length = 0; if (run.made === last) continue; for (const rider of run.riders) if (rider.id > last && rider.kind === 'snapper' && !run.row) born.push(run.clock); last = run.made; }
+    for (const from of born) assert.ok(born.filter((at) => at >= from && at < from + 1).length <= 4, `seed ${seed} at ${from.toFixed(1)}`);
+  }
+});
+
 test('a row of gold is never free: the ice has melted and the fire is out before it lands, and its teeth are teeth', () => {
   for (const [level, kind] of [[1, 'ice'], [4, 'wasabi']]) for (let seed = 1; seed <= 12; seed += 1) {
     const run = newRun(seed); run.log = []; let laid = false; let landed = 0; let was = null;
@@ -78,5 +86,5 @@ test('teeth that close on a toy keep it, and it comes again', () => {
 test('a night with toys is worth more than one without, and nobody is hurt by one', () => {
   let toys = 0; for (let seed = 1; seed <= 40; seed += 1) {
     const run = play(watchful({ spare: 0.2, shaky: 0.12, seed }), seed, STEP, (now) => { if (isSafe(now)) assert.equal(now.events.some((event) => event.type === 'bite'), false, `seed ${seed} at ${now.clock}`); }); toys += run.toys.home.length;
-  } assert.ok(toys / 40 > 2.3, `${toys / 40} a night`);
+  } assert.ok(toys / 40 > 2, `${toys / 40} a night`);
 });
