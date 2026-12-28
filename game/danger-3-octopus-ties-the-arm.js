@@ -13,7 +13,7 @@ const STAYS = 5;
 export function stepOctopus(run, dt, strike) {
   const every = SPEEDS[run.speed].octopus;
   if (!run.octopus) {
-    if (!every) return;
+    if (!every || run.row) return;
     run.nextOctopus -= dt;
     if (run.nextOctopus > 0) return;
     let rail = Math.floor(run.random.next() * (BELTS - 1));
@@ -26,7 +26,7 @@ export function stepOctopus(run, dt, strike) {
   }
   const { octopus } = run;
   octopus.age += dt;
-  if (octopus.age > STAYS && octopus.tied === 0 || !every) octopus.leaving = true;
+  if ((octopus.age > STAYS || run.row) && octopus.tied === 0 || !every) octopus.leaving = true;
   if (octopus.leaving) { octopus.tied = Math.max(0, octopus.tied - dt * 4); octopus.gone += dt; if (octopus.gone > 0.45) run.octopus = null; return; }
   if (octopus.age < CLIMBS) return;
   const before = Math.ceil(octopus.tied * TURNS);

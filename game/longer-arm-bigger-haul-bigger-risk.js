@@ -75,7 +75,7 @@ export function stepArm(run, dt, held) {
 }
 
 /** Everything edible that the arm touches now sticks to it. */
-export function stickToArm(run) {
+export function stickToArm(run, rowCaught = () => {}) {
   const { arm } = run;
   if (!armIsOut(arm)) return;
   for (let index = run.riders.length - 1; index >= 0; index -= 1) {
@@ -86,6 +86,7 @@ export function stickToArm(run) {
     run.riders.splice(index, 1);
     const crowd = arm.load.filter((other) => other.belt === piece.belt).length;
     arm.load.push({ kind: piece.kind, look: piece.look, worth: piece.worth, belt: piece.belt, x: x + [0, 48, -48, 24, -24, 70, -70][crowd % 7], y: piece.y, stuckAt: run.moved });
-    run.events.push({ type: 'stick', kind: piece.kind, belt: piece.belt, x, count: arm.load.length, worth: haulWorth(arm.load) });
+    run.events.push({ type: 'stick', kind: piece.kind, belt: piece.belt, x, count: arm.load.length, worth: haulWorth(arm.load), row: Boolean(piece.row) });
+    if (piece.row) rowCaught(run);
   }
 }

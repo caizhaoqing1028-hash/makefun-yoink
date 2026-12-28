@@ -66,6 +66,7 @@ MIX = {
     'hot steel': lambda: stuff('hot steel', '#ff9a90', rough=0.2, coat=0.6, metal=0.55, edge='#ff3a1e', edge_power=3.0, edge_from=0.35, glow=0.28, glow_color='#ff3a2a'),
     'gold': lambda: stuff('gold', '#ffcf24', rough=0.2, coat=0.9, edge='#fff2a8', edge_power=1.2, edge_from=0.55, second=('#ff8408', 0.7, -0.95), glow=0.52, glow_color='#ffae00'),
     'treasure': lambda: stuff('treasure', '#ffd23a', rough=0.14, coat=0.6, metal=0.9, edge='#fffbd0', edge_power=2.0, edge_from=0.5, glow=0.35, glow_color='#ffa400'),
+    'life': lambda: stuff('life', '#3df0ff', rough=0.1, coat=1.0, edge='#e8ffff', edge_power=1.3, edge_from=0.5, second=('#0a62e8', 0.45, -0.62), glow=0.5, glow_color='#22ccff'),
     'rice': lambda: stuff('rice', '#fdfcff', rough=0.42, coat=0.25, soft=0.2, soft_color='#ffe6c8', glow=0.2, glow_color='#dfe4ff'),
     'nori': lambda: stuff('nori', '#0d5243', rough=0.42, coat=0.35, edge='#4dffc0', edge_power=1.6, edge_from=0.6),
     'plate': lambda: stuff('plate', '#2a2a96', rough=0.2, coat=0.8, edge='#7f8cff', edge_power=1.3, edge_from=0.62),

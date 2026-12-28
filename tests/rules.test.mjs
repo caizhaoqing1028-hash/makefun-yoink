@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
 import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/5-speeds-each-adds-a-danger.js';
+import { GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { GOLD_WORTH, armIsOut, beltWorth, haulWorth } from '../game/longer-arm-bigger-haul-bigger-risk.js';
 import { ARM_Y, BELTS, BELT_RIGHT, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
 import { holdsForever, masher, play, timid, watchful } from './players.mjs';
@@ -59,9 +60,35 @@ test('a close call doubles the haul', () => {
   assert.equal(run.lives, 3); assert.equal(run.closeCalls, 1); assert.equal(run.score, 600);
 });
 
-test('in the last 10 seconds everything pays double, and the bell pays what is on the arm', () => {
-  assert.equal(LAST_SECONDS, 10); const run = quiet(); run.clock = 49.9; assert.equal(payRate(run), 1); run.clock = 50.1; assert.equal(payRate(run), 2);
-  run.clock = 59.5; run.arm.phase = 'reach'; run.arm.paw = 400; run.arm.load.push({ kind: 'gold', belt: 1, x: 528, y: ARM_Y, worth: GOLD_WORTH, look: 0, stuckAt: 0 }); until(run, true, (r) => r.over); assert.equal(run.over, 'time'); assert.equal(run.score, 2000); assert.equal(secondsLeft(run), 0);
+test('speed 1 pays once, speed 5 five times, and the last 10 seconds double that; the bell pays what is on the arm', () => {
+  assert.equal(LAST_SECONDS, 10); const run = quiet();
+  for (let speed = 0; speed < SPEEDS.length; speed += 1) { run.speed = speed; run.clock = Math.min(49, speed * SPEED_SECONDS + 1); assert.equal(payRate(run), speed + 1); }
+  run.clock = 50.1; assert.equal(payRate(run), 10);
+  run.clock = 59.5; run.arm.phase = 'reach'; run.arm.paw = 400; run.arm.load.push({ kind: 'gold', belt: 1, x: 528, y: ARM_Y, worth: GOLD_WORTH, look: 0, stuckAt: 0 }); until(run, true, (r) => r.over); assert.equal(run.over, 'time'); assert.equal(run.score, GOLD_WORTH * 10); assert.equal(secondsLeft(run), 0);
+});
+
+test('every speed ends on a row of gold: four pieces at the arm in one instant, teeth behind them, nothing else', () => {
+  GOLD_ROWS.forEach((lands, index) => assert.equal(speedAt(lands), index));
+  for (let seed = 1; seed <= 12; seed += 1) {
+    const run = newRun(seed); const rows = [];
+    while (!run.over) {
+      stepRun(run, STEP, false); const row = run.riders.filter((rider) => rider.row);
+      if (row.length === BELTS && Math.abs(row[0].y - ARM_Y) < 1.5 && rows.length <= run.rows) { rows.push(run.clock); for (const piece of row) assert.ok(Math.abs(piece.y - ARM_Y) < 1.6, 'all in one instant'); assert.ok(!run.sword && !run.chef, 'the others wait'); }
+    }
+    assert.equal(rows.length, GOLD_ROWS.length); rows.forEach((at, index) => assert.ok(Math.abs(at - GOLD_ROWS[index]) < 0.12, `row ${index + 1} landed at ${at}`));
+  }
+});
+
+test('the row can be had by anyone at full stretch who lets go at once, and it bites whoever stays', () => {
+  for (const [stay, lives] of [[0.05, 3], [3, 2]]) {
+    const run = newRun(5); let landed = 0; let jackpot = false;
+    while (run.rows < 1 && run.lives === 3) { const near = run.row?.laid && run.row.moved > 120; if (run.row?.caught) landed ||= run.clock; stepRun(run, STEP, Boolean(near && (!landed || run.clock - landed < stay))); jackpot ||= run.events.some((event) => event.type === 'jackpot'); }
+    assert.ok(jackpot); assert.equal(run.lives, lives); if (lives === 3) assert.ok(run.score >= GOLD_WORTH * BELTS * BELTS, `four gold pieces, times four: ${run.score}`);
+  }
+});
+
+test('after a bite nothing bites for a second and a half, however the key is held', () => {
+  for (let seed = 1; seed <= 80; seed += 1) { const run = play(holdsForever(), seed); const bites = run.log.filter((event) => event.type === 'bite').map((event) => event.at); for (let index = 1; index < bites.length; index += 1) assert.ok(bites[index] - bites[index - 1] > 1.5, `seed ${seed}: ${bites}`); }
 });
 
 test('every danger gives warning, and an arm that stays home is never touched', () => {

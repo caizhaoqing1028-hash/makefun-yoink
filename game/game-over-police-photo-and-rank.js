@@ -1,15 +1,11 @@
 // The end of a run. Caught: a police photograph, with whoever did it wearing the cap. Not caught in 60 seconds: gold
 // light and falling sushi. Either way: score, best, what got you, best yoink, rank, how far to the next, and one key.
 import { WIDE, HIGH } from './sushi-bar.js';
-import { FEELINGS, drawCat } from './cat.js';
+import { FEELINGS, drawCat, fatness } from './cat.js';
 import { put, putDanger, gradient, roundGradient, shine } from './neon-ink.js';
 import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
+import { RANKS, rankOf } from './ranks.js';
 
-export const RANKS = [
-  [0, 'HUNGRY KITTEN'], [15000, 'CRUMB THIEF'], [40000, 'SNACK SNATCHER'], [80000, 'SUSHI BURGLAR'],
-  [150000, 'CAT BURGLAR'], [250000, 'MASTER THIEF'], [380000, 'MOST WANTED'], [550000, 'SUSHI LEGEND'],
-];
-export const rankOf = (score) => RANKS.reduce((found, rank, index) => (score >= rank[0] ? index : found), 0);
 const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF' };
 
 const PHOTO_X = 876;
@@ -56,7 +52,7 @@ export function drawGameOver(pen, result, age, time) {
   const { score, best, record, eaten, bestHaul, bestCount, how, by } = result; const caught = how === 'caught';
   if (caught) station(pen, time); else getaway(pen, time);
   const drop = (1 - settle(age / 0.34)) * 240;
-  drawCat(pen, PHOTO_X, 392 + drop, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035 });
+  drawCat(pen, PHOTO_X, 392 + drop, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035, fat: fatness(eaten) });
   if (!caught) put(pen, 'shades', PHOTO_X, 378 + drop, Math.sin(time * 1.6) * 0.035, 1.05);
   // the board in its paws: who it is and what it did
   const by_ = 668 + drop * 1.4; const rank = rankOf(score); const name = RANKS[rank][1];

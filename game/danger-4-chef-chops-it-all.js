@@ -10,7 +10,7 @@ const CHEF_RESTS = 0.45;
 export function stepChef(run, dt, strike) {
   const every = SPEEDS[run.speed].chef;
   if (!run.chef) {
-    if (!every) return;
+    if (!every || run.row) return;
     run.nextChef -= dt;
     if (run.nextChef <= 0) { run.chef = { warn: 0, down: 0 }; run.nextChef = every - CHEF_WARNS - CHEF_RESTS; run.events.push({ type: 'chef-warns' }); }
     return;

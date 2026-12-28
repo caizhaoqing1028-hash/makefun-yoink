@@ -1,6 +1,7 @@
 // Every 12 seconds the bar runs faster and something new joins in.
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
+import { lifeSetsOut } from './lose-a-life-steal-it-back.js';
 
 export const SPEED_SECONDS = 12;
 export const SPEEDS = [
@@ -13,7 +14,7 @@ export const SPEEDS = [
 export const speedAt = (clock) => Math.min(SPEEDS.length - 1, Math.floor(clock / SPEED_SECONDS));
 
 /** Two things on one belt never ride closer than this. */
-const ROOM = 152;
+export const ROOM = 152;
 
 export function newBelts() {
   return Array.from({ length: BELTS }, (_, index) => ({ way: 1, moved: 0, room: 60 + index * 40, want: 60 + index * 55, queue: [] }));
@@ -21,11 +22,12 @@ export function newBelts() {
 
 const entry = (way) => (way > 0 ? TOP_EDGE : LOW_EDGE);
 
-function put(run, belt, kind) {
+export function put(run, belt, kind) {
   const line = run.belts[belt];
   const worth = kind === 'gold' ? GOLD_WORTH : kind === 'sushi' ? beltWorth(belt) : 0;
-  run.riders.push({ kind, belt, y: entry(line.way), worth, look: Math.floor(run.random.next() * 3), done: false, id: (run.made += 1) });
-  line.room = 0;
+  const rider = { kind, belt, y: entry(line.way), worth, look: Math.floor(run.random.next() * 3), done: false, id: (run.made += 1) };
+  run.riders.push(rider); line.room = 0;
+  return rider;
 }
 
 /** The bar has been open for a while: there is something to grab from the very first second. */
@@ -75,6 +77,7 @@ export function runBelts(run, dt) {
     rider.y += speed.belt * run.belts[rider.belt].way * dt;
     if (rider.y < TOP_EDGE - 90 || rider.y > LOW_EDGE + 90) run.riders.splice(index, 1);
   }
+  if (run.hush) return;
   // teeth come in waves, and between the waves there is time to be greedy
   run.nextWave -= dt;
   if (run.nextWave <= 0) {
@@ -82,7 +85,8 @@ export function runBelts(run, dt) {
     const chosen = chooseBelts(run, run.random.pick(speed.fish));
     for (const belt of chosen) {
       // gold rides just in front of a snapper: worth it, if you dare
-      if (belt >= 2 && run.random.chance(speed.gold)) run.belts[belt].queue.push('gold');
+      const gold = belt >= 2 && run.random.chance(speed.gold);
+      if (lifeSetsOut(run, belt)) run.belts[belt].queue.push('life'); else if (gold) run.belts[belt].queue.push('gold');
       run.belts[belt].queue.push('snapper');
       run.lastWave = belt;
     }

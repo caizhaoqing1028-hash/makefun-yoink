@@ -10,7 +10,7 @@ export const SWORD_LONG = 300;
 
 export function stepSwordfish(run, dt, strike) {
   const every = SPEEDS[run.speed].sword;
-  if (every && !run.sword) {
+  if (every && !run.sword && !run.row) {
     run.nextSword -= dt;
     if (run.nextSword <= 0) {
       const belt = Math.floor(run.random.next() * BELTS);

@@ -2,11 +2,13 @@
 import { createRandom } from './random.js';
 import { haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
 import { layTheTable, newBelts, runBelts, speedAt } from './5-speeds-each-adds-a-danger.js';
+import { goldRowCaught, stepGoldRow } from './a-row-of-gold-teeth-right-behind.js';
 import { stepSnappers } from './danger-1-snapper-bites.js';
 import { stepSwordfish } from './danger-2-swordfish-charges.js';
 import { stepOctopus } from './danger-3-octopus-ties-the-arm.js';
 import { stepChef } from './danger-4-chef-chops-it-all.js';
 import { closeCall } from './a-close-call-doubles-the-haul.js';
+import { lifeHome, lifeLost } from './lose-a-life-steal-it-back.js';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 
 export const LIVES = 3;
@@ -24,6 +26,8 @@ export function newRun(seed) {
     score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0, lastHaul: null,
     arm: newArm(), belts: newBelts(), riders: [], made: 0,
     nextWave: 1.2, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
+    row: null, rows: 0, hush: false, // the rows of gold
+    lifeDue: 0, chances: 0,
     events: [],
   };
   layTheTable(run);
@@ -38,13 +42,22 @@ function eat(run) {
   const count = arm.load.length;
   if (count) {
     const paid = atStake(run);
-    run.score += paid; run.eaten += count; run.hauls += 1;
+    run.score += paid; run.eaten += count - lifeHome(run, LIVES); run.hauls += 1;
     if (paid > run.bestHaul) { run.bestHaul = paid; run.bestCount = count; }
     run.lastHaul = { paid, count, at: run.moved, close: Boolean(arm.close) };
     run.freeze = count >= 3 ? EAT_FREEZE : 0;
     run.events.push({ type: 'eat', count, paid, close: Boolean(arm.close), gold: arm.load.some((piece) => piece.kind === 'gold'), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
   } else run.events.push({ type: 'empty' });
   arm.load = []; arm.close = false;
+}
+
+/** After a bite the others have had their fun: the bar is safe for as long as it takes to get over it. */
+function everyoneBacksOff(run, danger) {
+  for (const rider of run.riders) if (rider.kind === 'snapper' && !rider.done) { rider.done = true; rider.doneAt = run.moved; }
+  if (run.sword && danger !== 'swordfish') run.sword = null;
+  if (run.chef && danger !== 'chef') run.chef = null;
+  if (run.octopus) run.octopus.leaving = true;
+  run.nextWave = Math.max(run.nextWave, 0.8); run.nextSword = Math.max(run.nextSword, 2.2); run.nextChef = Math.max(run.nextChef, 1.6); run.nextOctopus = Math.max(run.nextOctopus, 1.6);
 }
 
 /** A danger has struck: on the arm, or on the air where the arm may just have been. */
@@ -54,6 +67,7 @@ function strike(run, danger, x, hit, armLeftAt) {
   run.events.push({ type: 'bite', danger, x, lost: atStake(run), dropped: arm.load.map((piece) => ({ ...piece })) });
   arm.load = []; arm.close = false; arm.phase = 'hurt'; arm.hurt = HURT_SECONDS;
   run.lives -= 1; run.freeze = BITE_FREEZE; run.slow = 0; run.by = danger;
+  everyoneBacksOff(run, danger); lifeLost(run);
   if (run.lives <= 0) { run.over = 'caught'; run.events.push({ type: 'over', how: 'caught', by: danger }); }
 }
 
@@ -71,8 +85,9 @@ export function stepRun(run, seconds, held) {
     const speed = speedAt(run.clock);
     if (speed !== run.speed) { run.speed = speed; run.events.push({ type: 'speed', speed }); }
     runBelts(run, dt);
+    stepGoldRow(run, dt);
     const home = stepArm(run, dt, held);
-    stickToArm(run);
+    stickToArm(run, goldRowCaught);
     if (home) eat(run);
     stepSnappers(run, strike);
     if (!run.over) stepSwordfish(run, dt, strike);

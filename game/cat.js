@@ -1,5 +1,5 @@
 // The thief, put together from its modelled parts: any ears, any eyes, any mouth, and pupils that go where they are told.
-import { put, smooth } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, put, smooth } from './neon-ink.js';
 
 const TAU = Math.PI * 2;
 export const CAT_LIGHT = '#41f3ff';
@@ -49,10 +49,10 @@ function drawBrow(pen, side, face) {
   neonLine(pen, line, 14, CAT_LIGHT);
 }
 
-function drawWhiskers(pen, face, time) {
+function drawWhiskers(pen, face, time, fat) {
   for (const out of [-1, 1]) for (let index = 0; index < 3; index += 1) {
     const y = 60 + index * 22; const drop = [-26, 4, 36][index] + Math.sin(time * 7 + index + out) * 3 - face.brow * 6;
-    const line = new Path2D(); line.moveTo(out * 150, y); line.quadraticCurveTo(out * 236, y + drop * 0.35, out * 312, y + drop);
+    const far = fat * 84; const line = new Path2D(); line.moveTo(out * (150 + far), y); line.quadraticCurveTo(out * (236 + far), y + drop * 0.35, out * (312 + far), y + drop);
     pen.save(); pen.lineCap = 'round'; pen.strokeStyle = CAT_LIGHT; pen.globalAlpha = 0.95; pen.lineWidth = 4.5; pen.stroke(line); pen.restore();
   }
 }
@@ -67,15 +67,31 @@ export function drop(pen, x, y, size, turn = 0) {
   pen.restore();
 }
 
+const FATTEST = 1.4; const fatHeads = new Map();
+/** The head with its cheeks filled out: row by row, the lower the wider. Ears and eyes stay what they were. */
+function putHead(pen, name, fat) {
+  const level = Math.round(fat * 40); if (!level) { put(pen, name); return; }
+  const image = pictureOf(name); const [left, top, width, height] = frameOf(name); const dots = image.height / height;
+  let head = fatHeads.get(name); if (!head) { head = { level: 0, sheet: newSheet(image.width * FATTEST, image.height) }; fatHeads.set(name, head); }
+  if (head.level !== level) { // painted anew only when it has put on weight
+    head.level = level; const brush = head.sheet.getContext('2d'); brush.clearRect(0, 0, head.sheet.width, head.sheet.height); brush.imageSmoothingQuality = 'high';
+    for (let row = 0; row < image.height; row += 1) {
+      const t = Math.min(1, Math.max(0, (top + row / dots + 150) / 230)); const wide = image.width * (1 + (FATTEST - 1) * (level / 40) * t * t * (3 - 2 * t));
+      brush.drawImage(image, 0, row, image.width, 1, (head.sheet.width - wide) / 2, row, wide, 1);
+    }
+  }
+  pen.drawImage(head.sheet, (left + width / 2) - (width * FATTEST) / 2, top, width * FATTEST, height);
+}
+
 /** Head and body. (x, y) is the middle of the head; size 1 is a head about 480 wide. */
-export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, tall = 1, body = true, lean = 0 } = {}) {
+export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, tall = 1, body = true, lean = 0, fat = 0 } = {}) {
   const face = { ...CALM, ...feeling };
   pen.save();
   pen.translate(x, y); pen.scale(size, size);
-  if (body) put(pen, 'cat-body', 0, 0, 0, 1 + (1 - tall) * 0.3 + face.cheeks * 0.05, 1);
+  if (body) put(pen, 'cat-body', 0, 0, 0, 1 + (1 - tall) * 0.3 + face.cheeks * 0.05 + fat * 0.62, 1 + fat * 0.06);
   pen.translate(lean, 130); pen.rotate(tilt); pen.scale(wide, tall); pen.translate(0, -130);
-  drawWhiskers(pen, face, time);
-  put(pen, `cat-head-${face.ears}`);
+  drawWhiskers(pen, face, time, fat);
+  putHead(pen, `cat-head-${face.ears}`, fat);
   if (face.mouth) put(pen, `cat-mouth-${face.mouth}`);
   drawEye(pen, 0, face, time); drawEye(pen, 1, face, time);
   if (face.eyes !== 'joy') { drawBrow(pen, 0, face); drawBrow(pen, 1, face); }
@@ -86,6 +102,9 @@ export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, ta
   }
   pen.restore();
 }
+
+/** All that sushi has to go somewhere: 0 is a hungry cat, 1 a round one. */
+export const fatness = (eaten) => 1 - Math.exp(-eaten / 60);
 
 /** Ready-made feelings. */
 export const FEELINGS = {
@@ -99,5 +118,6 @@ export const FEELINGS = {
   happy: { mouth: 'happy', eyes: 'joy' },
   star: { mouth: 'happy', eyes: 'star', brow: 0.6 },
   dizzy: { ears: 'limp', eyes: 'dizzy', mouth: 'sad', brow: 0.3, browTilt: 0.9 },
+  burp: { mouth: 'oh', eyes: 'joy', cheeks: 0.6 },
   relief: { mouth: 'oh', lid: 0.4, lidTilt: 0.35, pupil: 1.0, brow: 0.2, browTilt: 0.7, sweat: 0.5 },
 };

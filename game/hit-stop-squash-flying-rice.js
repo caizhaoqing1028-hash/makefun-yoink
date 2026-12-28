@@ -33,7 +33,7 @@ const alive = (list, dt) => { for (let index = list.length - 1; index >= 0; inde
 /** Food and sparks keep the time of the bar and hang still in a freeze; `real` drives words, light and shaking. */
 export function stepFeel(feel, dt, real = dt) {
   feel.time += real;
-  for (const bit of feel.bits) { bit.vy += (bit.kind === 'spark' ? 300 : 1500) * dt; bit.x += bit.vx * dt; bit.y += bit.vy * dt; bit.vx *= 1 - 1.6 * dt; bit.turn += bit.spin * dt; }
+  for (const bit of feel.bits) { bit.vy += (bit.kind === 'spark' || bit.kind === 'gleam' ? 300 : 1500) * dt; bit.x += bit.vx * dt; bit.y += bit.vy * dt; bit.vx *= 1 - 1.6 * dt; bit.turn += bit.spin * dt; }
   alive(feel.bits, dt); alive(feel.flyers, Math.max(dt, real * 0.6)); alive(feel.words, real); alive(feel.rings, real);
   feel.shake = Math.max(0, feel.shake - real * (18 + feel.shake * 5));
   feel.flash = Math.max(0, feel.flash - real * 4.5);
@@ -49,7 +49,7 @@ export function drawBits(pen, feel) {
       pen.fillStyle = '#8f9bf0'; pen.beginPath(); pen.ellipse(1.5, 2, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill(); pen.fillStyle = '#ffffff'; pen.beginPath(); pen.ellipse(0, 0, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill();
     } else if (bit.kind === 'star') {
       pen.fillStyle = '#fff3a0'; pen.beginPath(); for (let point = 0; point < 8; point += 1) { const r = (point % 2 ? 4 : 15) * bit.size * (0.4 + 0.6 * left); pen.lineTo(Math.cos((point * TAU) / 8) * r, Math.sin((point * TAU) / 8) * r); } pen.closePath(); pen.fill();
-    } else { pen.globalCompositeOperation = 'lighter'; pen.fillStyle = bit.kind === 'ember' ? '#ff5a30' : '#ffd84a'; pen.beginPath(); pen.arc(0, 0, 6 * bit.size * left, 0, TAU); pen.fill(); }
+    } else { pen.globalCompositeOperation = 'lighter'; pen.fillStyle = bit.kind === 'ember' ? '#ff5a30' : bit.kind === 'gleam' ? '#7df4ff' : '#ffd84a'; pen.beginPath(); pen.arc(0, 0, 6 * bit.size * left, 0, TAU); pen.fill(); }
     pen.restore();
   }
   for (const flyer of feel.flyers) {

@@ -8,6 +8,8 @@ import { gradient, shine, smooth } from './neon-ink.js';
 
 const TAU = Math.PI * 2;
 const CLOCK_AT = [582, 74];
+/** The first heart, and how far it is to the next. */
+export const HEARTS_AT = [1072, 58, 80];
 
 export function heart(pen, x, y, size, full, beat = 0) {
   const shape = smooth([[0, 27, 1], [-28, 1], [-27, -18], [-13, -25], [0, -13, 1], [13, -25], [27, -18], [28, 1]], true);
@@ -52,20 +54,24 @@ export function drawClock(pen, x, y, size, left, { rush = false } = {}) {
   pen.restore();
 }
 
-export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0 } = {}) {
+export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0, healed = 0, lives = run.lives, record = false } = {}) {
   const left = secondsLeft(run); const rush = isLastRush(run);
   pen.save();
   pen.fillStyle = gradient(pen, 0, 0, 0, 124, '#0b0636', '#120a4c'); pen.fillRect(0, 0, WIDE, 122);
   pen.fillStyle = gradient(pen, 0, 123, 0, 152, 'rgba(6,3,30,0.75)', 'rgba(6,3,30,0)'); pen.fillRect(0, 123, WIDE, 30);
   drawFuse(pen, left, rush);
-  say(pen, 'SCORE', 34, 10, 22, '#9fb0ff', { weight: 0.19, space: 0.24 });
-  say(pen, commas(shown), 34, 40 - hop * 3, 62 + hop * 6, hop > 0.15 ? '#ffe36a' : '#ffffff', { weight: 0.22, space: 0.16 });
+  say(pen, record ? 'NEW BEST!' : 'SCORE', 34, 10, 22, record ? '#ffd84a' : '#9fb0ff', { weight: 0.19, space: 0.24 });
+  say(pen, commas(shown), 34, 40 - hop * 3, 62 + hop * 6, hop > 0.15 || record ? '#ffe36a' : '#ffffff', { weight: 0.22, space: 0.16 });
   // the seconds, the biggest thing up here after the score
   const beat = rush ? Math.max(0, 1 - (1 - (left % 1)) * 3) * 0.16 : 0;
   drawClock(pen, CLOCK_AT[0], CLOCK_AT[1], 1 + beat, left, { rush });
   drawSpark(pen, left, time);
   speedLamps(pen, 702, 16, run.speed, 50, 24);
   say(pen, `SPEED ${run.speed + 1} OF ${SPEEDS.length}`, 700, 58, 36, '#ffd84a', { weight: 0.22 });
-  for (let index = 0; index < LIVES; index += 1) heart(pen, 1072 + index * 80, 58, 1.24, index < run.lives, index === run.lives && lost > 0 ? lost * 0.6 : 0.03 * Math.sin(time * 6 + index));
+  const [first, high, step] = HEARTS_AT; const alarm = lives === 1 ? 0.1 * Math.max(0, Math.sin(time * 9)) ** 2 : 0; // the last one beats harder
+  for (let index = 0; index < LIVES; index += 1) {
+    const beat = index === lives && lost > 0 ? lost * 0.6 : index === lives - 1 && healed > 0 ? Math.sin(healed * Math.PI) * 0.5 : alarm + 0.03 * Math.sin(time * 6 + index);
+    heart(pen, first + index * step, high, 1.24, index < lives, beat);
+  }
   pen.restore();
 }

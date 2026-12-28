@@ -76,6 +76,21 @@ def corn():
     return root
 
 
+def life():
+    """One of the cat's own lives, on a plate: a fat glass heart, the only cyan thing that ever rides a belt."""
+    root = empty('life')
+
+    def lobes(w):
+        for s in (-1, 1):
+            ball(w, (s * 0.26, 0, 0.18), (0.36, 0.3, 0.34), rings=30)
+            horn(w, (s * 0.27, 0, 0.1), (0, 0, -0.56), 0.33, 0.07, 0.86, 40)
+        ball(w, (0, 0, -0.02), (0.3, 0.28, 0.24), rings=24)
+    blob('heart', lobes, paint('life'), root, 0.018, 9)
+    solid('spark', lambda w: (ball(w, (-0.32, -0.29, 0.31), (0.1, 0.03, 0.055), turn=0.6), ball(w, (-0.44, -0.24, 0.16), (0.04, 0.03, 0.04))), paint('spark'), root)
+    root.rotation_euler = (0.16, 0, -0.08)
+    return root
+
+
 def plate():
     root = empty('plate')
     solid('plate', lambda w: ball(w, (0, 0.2, 0), (0.7, 0.2, 0.7), rings=40), paint('plate'), root)

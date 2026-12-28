@@ -42,7 +42,7 @@ function go(screen) { game.screen = screen; game.since = 0; }
 const anySeed = () => Math.floor(Math.random() * 4294967296);
 
 export function startRun(seed) {
-  game.run = game.next && seed === undefined ? game.next : newRun(seed ?? anySeed()); game.next = null; game.view = newView(); game.spare = 0;
+  game.run = game.next && seed === undefined ? game.next : newRun(seed ?? anySeed()); game.next = null; game.view = newView(game.best); game.spare = 0;
   go('play'); tell('Go! 60 seconds, 3 lives.');
 }
 
