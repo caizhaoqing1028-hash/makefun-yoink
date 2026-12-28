@@ -1,18 +1,15 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Hands in YOINK!, a sixty-second arcade game for one key (Node 22, standard library only).
+// A cat sits at a neon sushi bar. HOLD the key and its arm grows across five belts, and every piece of sushi it touches
+// sticks to it. LET GO and it yoinks the lot home: the pieces' worth, times how many there are. The longer the arm, the
+// bigger the haul and the more there is to bite. Three bites and the night ends in a police photograph.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// The game is the folder game/: plain static files, no library, no network. This program copies game/ and screenshots/
+// to /output, makes sure no picture is missing, and writes /output/dossier.json with make.fun's own library.
+//
+// Play it:  node serve.ts   then open http://localhost:8080
+// Run this outside the grader:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +23,13 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+
+// Everything on the screen is a picture from game/art, listed with its place in frames.json: a listed picture that is not
+// there would be a hole in the game, so an incomplete copy is never handed in.
+const artFolder = join(here, 'game', 'art');
+const listed = Object.keys(JSON.parse(readFileSync(join(artFolder, 'frames.json'), 'utf8')) as Record<string, number[]>);
+const missing = listed.filter((name) => !existsSync(join(artFolder, `${name}.webp`)));
+if (missing.length > 0) throw new Error(`main.ts: game/art has no ${missing.map((name) => `${name}.webp`).join(', ')}`);
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game

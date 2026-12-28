@@ -22,6 +22,17 @@ def rounded(root, name, paths, radius, mat, shift=(0, 0, 0), fine=12):
     return thing
 
 
+def melted(root, name, paths, radius, mat, shift=(0, 0, 0), grain=0.036, smooth=46):
+    """The same strokes run together like warm egg: no seam where two of them meet."""
+    def build(w):
+        for path in paths:
+            for p in path:
+                ball(w, p, (radius,) * 3, rings=16)
+    thing = blob(name, build, mat, root, grain, smooth)
+    thing.location = shift
+    return thing
+
+
 def strokes(letter, high):
     lines, width = SHAPES[letter]
     s = high / 100
@@ -52,7 +63,7 @@ def sushi_letter(letter, high=1.7, fat=0.43, band=None):
     root = empty(letter)
     exact, _ = strokes(letter, high)
     paths = [smooth_corners(path, 0.045) for path in exact]
-    rounded(root, 'slab', paths, fat, paint('gold'), (0, -0.42, 0.06))
+    melted(root, 'slab', paths, fat * 1.03, paint('gold'), (0, -0.42, 0.06))
     rounded(root, 'bed', paths, fat * 1.02, paint('rice'), (0.04, 0.22, -0.2))
     dice = random.Random(ord(letter))
     places = []
