@@ -1,17 +1,17 @@
-// Every 12 seconds the bar runs faster and something new joins in.
+// Every 12 seconds the lift goes up a level: the belts run faster and something new wants to bite.
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
 
-export const SPEED_SECONDS = 12;
-export const SPEEDS = [
+export const LEVEL_SECONDS = 12;
+export const LEVELS = [
   { adds: 'SNAPPERS BITE', belt: 160, wave: 2.2, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
   { adds: 'SWORDFISH CHARGE', belt: 190, wave: 2.4, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
   { adds: 'THE OCTOPUS TIES', belt: 216, wave: 2.4, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
   { adds: 'BELTS TURN', belt: 240, wave: 2.3, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
   { adds: 'THE CHEF CHOPS', belt: 264, wave: 2.0, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
 ];
-export const speedAt = (clock) => Math.min(SPEEDS.length - 1, Math.floor(clock / SPEED_SECONDS));
+export const levelAt = (clock) => Math.min(LEVELS.length - 1, Math.floor(clock / LEVEL_SECONDS));
 
 /** Two things on one belt never ride closer than this. */
 export const ROOM = 152;
@@ -36,8 +36,8 @@ export function put(run, belt, kind) {
 export function layTheTable(run) {
   for (let belt = 0; belt < BELTS; belt += 1) {
     const line = run.belts[belt]; let y = LOW_EDGE - run.random.between(20, 200);
-    while (y > TOP_EDGE + 40) { put(run, belt, 'sushi'); run.riders[run.riders.length - 1].y = y; line.room = y - TOP_EDGE; y -= run.random.between(...SPEEDS[0].sushi); }
-    line.want = run.random.between(...SPEEDS[0].sushi);
+    while (y > TOP_EDGE + 40) { put(run, belt, 'sushi'); run.riders[run.riders.length - 1].y = y; line.room = y - TOP_EDGE; y -= run.random.between(...LEVELS[0].sushi); }
+    line.want = run.random.between(...LEVELS[0].sushi);
   }
 }
 
@@ -53,7 +53,7 @@ function turnBelt(run, belt) {
   for (const rider of run.riders) {
     if (rider.belt !== belt) continue;
     nearest = Math.min(nearest, Math.abs(rider.y - entry(line.way)));
-    if ((ARM_Y - rider.y) * line.way > TURN_WARNS * SPEEDS[run.speed].belt) rider.done = false;
+    if ((ARM_Y - rider.y) * line.way > TURN_WARNS * LEVELS[run.level].belt) rider.done = false;
   }
   line.room = nearest;
   run.events.push({ type: 'turn', belt });
@@ -70,29 +70,29 @@ function chooseBelts(run, count) {
 }
 
 export function runBelts(run, dt) {
-  const speed = SPEEDS[run.speed]; const next = SPEEDS[speedAt(run.clock + TURN_WARNS)];
+  const level = LEVELS[run.level]; const next = LEVELS[levelAt(run.clock + TURN_WARNS)];
   for (let belt = 0; belt < BELTS; belt += 1) {
     const line = run.belts[belt];
-    const way = speed.up.includes(belt) ? -1 : 1;
+    const way = level.up.includes(belt) ? -1 : 1;
     if (line.way !== way) turnBelt(run, belt);
-    else if (next.up.includes(belt) !== speed.up.includes(belt)) { if (!line.turning) run.events.push({ type: 'turn-soon', belt }); line.turning = Math.min(1, line.turning + dt / TURN_WARNS); }
-    line.moved += speed.belt * line.way * dt;
-    line.room += speed.belt * dt;
+    else if (next.up.includes(belt) !== level.up.includes(belt)) { if (!line.turning) run.events.push({ type: 'turn-soon', belt }); line.turning = Math.min(1, line.turning + dt / TURN_WARNS); }
+    line.moved += level.belt * line.way * dt;
+    line.room += level.belt * dt;
   }
   for (let index = run.riders.length - 1; index >= 0; index -= 1) {
     const rider = run.riders[index];
-    rider.y += speed.belt * run.belts[rider.belt].way * dt;
+    rider.y += level.belt * run.belts[rider.belt].way * dt;
     if (rider.y < TOP_EDGE - 90 || rider.y > LOW_EDGE + 90) run.riders.splice(index, 1);
   }
   if (run.hush) return;
   // teeth come in waves, and between the waves there is time to be greedy
   run.nextWave -= dt;
   if (run.nextWave <= 0 && !run.calm) {
-    run.nextWave = speed.wave * run.random.between(0.82, 1.16);
-    const chosen = chooseBelts(run, run.random.pick(speed.fish));
+    run.nextWave = level.wave * run.random.between(0.82, 1.16);
+    const chosen = chooseBelts(run, run.random.pick(level.fish));
     for (const belt of chosen) {
       // gold rides just in front of a snapper: worth it, if you dare
-      const gold = belt >= 2 && run.random.chance(speed.gold) && !run.lastCall;
+      const gold = belt >= 2 && run.random.chance(level.gold) && !run.lastCall;
       if (!run.lastCall && lifeSetsOut(run, belt)) run.belts[belt].queue.push('life'); else if (gold) run.belts[belt].queue.push('gold');
       run.belts[belt].queue.push('snapper');
       run.lastWave = belt;
@@ -101,10 +101,10 @@ export function runBelts(run, dt) {
   for (let belt = 0; belt < BELTS; belt += 1) {
     const line = run.belts[belt]; if (run.calm) sendAway(run, line);
     if (line.queue.length) {
-      if (line.room >= ROOM) { put(run, belt, line.queue.shift()); line.want = run.random.between(...speed.sushi); }
+      if (line.room >= ROOM) { put(run, belt, line.queue.shift()); line.want = run.random.between(...level.sushi); }
     } else if (line.room >= line.want) {
       put(run, belt, 'sushi');
-      line.want = run.random.between(...speed.sushi);
+      line.want = run.random.between(...level.sushi);
     }
   }
 }

@@ -3,7 +3,7 @@
 import './longer-arm-bigger-haul-bigger-risk.js';
 import './a-close-call-doubles-the-haul.js';
 import './last-10-seconds-pay-double.js';
-import './5-speeds-each-adds-a-danger.js';
+import './5-levels-each-faster-with-a-new-danger.js';
 import './a-row-of-gold-teeth-right-behind.js';
 import './danger-1-snapper-bites.js';
 import './danger-2-swordfish-charges.js';
@@ -17,11 +17,11 @@ import { LESSONS } from './a-close-call-doubles-the-haul.js';
 import { dangerIn, drawPlay, newView, ringTheBell, stepView } from './play-screen.js';
 import { drawGameOver } from './game-over-police-photo-and-rank.js';
 import { listen } from './one-key.js';
-import { newBelts } from './5-speeds-each-adds-a-danger.js';
+import { newBelts } from './5-levels-each-faster-with-a-new-danger.js';
 import { HIGH, WIDE } from './sushi-bar.js';
 import { loadPictures, bloom, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
-import { paintNights } from './the-night-bar.js';
+import { paintPlaces } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { rehearse } from './dress-rehearsal.js';
 import { LEVELS, newPace } from './keeps-up.js';
 import { say, shout } from './labels.js';
@@ -117,7 +117,7 @@ function loading(share) {
 async function open() {
   fit(); window.addEventListener('resize', fit);
   await loadPictures('./art/', (share) => loading(share * 0.4));
-  paintNights(); openSound(); await rehearse(pen, (share) => loading(0.4 + share * 0.6));
+  paintPlaces(); openSound(); await rehearse(pen, (share) => loading(0.4 + share * 0.6));
   tell('YOINK! Hold Space to reach, let go to yoink. Press Space to start.');
   document.addEventListener('visibilitychange', () => { if (document.hidden) { playMusic('off'); if (game.screen === 'play') game.paused = true; } else if (game.screen === 'over') playMusic('later'); });
   window.__ready = true;

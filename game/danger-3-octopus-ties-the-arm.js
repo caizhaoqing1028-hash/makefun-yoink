@@ -2,7 +2,7 @@
 // that stays too long. Be quick past it.
 import { ARM_Y, BELTS, BELT_WIDE, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
+import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { putDanger, shine } from './neon-ink.js';
 
 export const OCTOPUS_PATIENCE = 0.85; // seconds of arm until the third turn is tight
@@ -13,7 +13,7 @@ const STAYS = 5;
 export const tiesIn = (octopus) => (1 - octopus.tied) * OCTOPUS_PATIENCE + Math.max(0, CLIMBS - octopus.age);
 
 export function stepOctopus(run, dt, strike) {
-  const every = SPEEDS[run.speed].octopus;
+  const every = LEVELS[run.level].octopus;
   if (!run.octopus) {
     if (!every || run.row) return;
     run.nextOctopus -= dt;

@@ -4,18 +4,18 @@ import { atStake, paceOf } from './a-60-second-run.js';
 import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { mostUrgent, nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
-import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
+import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { drawSnapper } from './danger-1-snapper-bites.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish-charges.js';
 import { drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
 import { drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { armHeightAt, armLine, drawArm, drawFire, drawPaw } from './the-arm.js';
-import { NIGHTS, RUSH, drawBelts, drawCounter, drawCountdown, drawPrices, drawRoom } from './the-night-bar.js';
+import { LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
 import { RANKS, rankOf } from './ranks.js';
 import { gradient, put, shine } from './neon-ink.js';
 import { INK, commas, drawWords, gold, goldWidth, measure, say, shout } from './labels.js';
-import { HEARTS_AT, drawHud } from './hud-score-clock-speed-lives.js';
+import { HEARTS_AT, drawHud } from './hud-score-clock-level-lives.js';
 import { burst, drawBits, drawFlash, fly, jolt, newFeel, ring, shaken, spring, stepFeel, word } from './hit-stop-squash-flying-rice.js';
 
 export const CAT_AT = [1098, 562];
@@ -32,6 +32,8 @@ export const pictureFor = (piece) => (piece.kind === 'gold' ? 'sushi-gold' : pie
 /** What a piece glows with, if it is something special. */
 const GLOWS = { gold: 'rgba(255,190,40,0.75)', life: 'rgba(40,225,255,0.85)' };
 const TRAILS = { snapper: '255,84,50', gold: '255,214,90', life: '110,240,255', sushi: '130,170,255' };
+/** How long the lift takes to the next level. */
+const LIFT_SECONDS = 1.05;
 /** From the paw coming home to the first bite. */
 const CHEW_AT = 0.17;
 const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', chef: 'CHOPPED!' };
@@ -41,11 +43,9 @@ export function newView(best = 0) {
   return {
     best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
-    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], night: NIGHTS[0], before: null, change: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
+    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES[0], before: null, lift: 1, since: 0, lights: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
 }
-
-const nightOf = (run) => (isLastRush(run) ? RUSH : NIGHTS[run.speed]);
 
 /** What is closest to biting the arm: in how many seconds, and where to look for it. */
 export function dangerIn(run) {
@@ -171,8 +171,8 @@ function feelEvent(view, run, event) {
       setMood(view, 'scream', 0.95);
       break;
     }
-    case 'speed': view.fresh = 1; view.before = view.night; view.night = nightOf(run); view.change = 0; view.banner = { big: `SPEED ${event.speed + 1}`, small: SPEEDS[event.speed].adds, age: 0 }; break;
-    case 'last-rush': view.fresh = 1; view.before = view.night; view.night = RUSH; view.change = 0; view.banner = { big: 'LAST 10!', small: 'SUSHI PAYS DOUBLE', age: 0, gold: true }; jolt(feel, 8, 0.4, '#ffd84a'); break;
+    case 'level': view.fresh = 1; view.before = view.place; view.place = PLACES[event.level]; view.lift = 0; view.since = 0; view.banner = { big: `LEVEL ${event.level + 1}`, small: LEVELS[event.level].adds, age: 0 }; jolt(feel, 5); break;
+    case 'last-rush': view.fresh = 1; view.place = LIT_VAULT; view.lights = 0; view.banner = { big: 'LAST 10!', small: 'SUSHI PAYS DOUBLE', age: 0, gold: true }; jolt(feel, 8, 0.4, '#ffd84a'); break;
     case 'turn': burst(feel, 'spark', beltX(event.belt), ARM_Y, 18, { speed: 700, life: 0.5 }); break;
     default: break;
   }
@@ -193,7 +193,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   run.events.length = 0;
   view.time += dt; stepFeel(view.feel, dt * Math.max(0.04, paceOf(run)), dt);
   view.tilt.step(dt); view.squash.step(dt); view.lean.step(dt); view.stake.step(dt);
-  view.change = Math.min(1, view.change + dt * 2.4); view.wave *= Math.exp(-dt * 9); view.lost = Math.max(0, view.lost - dt * 1.6); view.healed = Math.max(0, view.healed - dt * 2.2);
+  view.since += dt; view.lift = Math.min(1, view.lift + dt / LIFT_SECONDS); view.lights = Math.min(1, view.lights + dt * 2.2); view.wave *= Math.exp(-dt * 9); view.lost = Math.max(0, view.lost - dt * 1.6); view.healed = Math.max(0, view.healed - dt * 2.2);
   for (let index = 0; index < view.later.length; index += 1) if (view.time >= view.later[index].at) { view.later.splice(index, 1)[0].act(); index -= 1; }
   if (view.banner) { view.banner.age += dt; if (view.banner.age > 1.7) view.banner = null; } else if (view.plates.length) { view.plates[0].age += dt; if (view.plates[0].age > 1.8) view.plates.shift(); }
   for (let index = view.sums.length - 1; index >= 0; index -= 1) { const sum = view.sums[index]; sum.age += dt; if (sum.age > 0.62) { view.sums.splice(index, 1); view.hop = 1; } }
@@ -234,7 +234,7 @@ function faceNow(view, run) {
 
 /** Lines that hang in the air behind everything the belts carry: the faster the belts, the longer the lines. */
 function drawTrails(pen, run) {
-  const { belt } = SPEEDS[run.speed]; pen.save(); pen.globalCompositeOperation = 'lighter'; pen.lineCap = 'round'; pen.lineWidth = 7;
+  const { belt } = LEVELS[run.level]; pen.save(); pen.globalCompositeOperation = 'lighter'; pen.lineCap = 'round'; pen.lineWidth = 7;
   for (const rider of run.riders) {
     const bites = rider.kind === 'snapper'; if (rider.done || bites && rider.y < 0) continue;
     const { way } = run.belts[rider.belt]; const color = TRAILS[rider.kind];
@@ -358,13 +358,21 @@ function drawPlate(pen, view) {
   pen.restore();
 }
 
+/** Where the lift is, or a floor between two others while it goes up. In the vault the lights go on from the middle. */
+function drawPlace(pen, run, view) {
+  const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich }; const { lift, lights, before } = view;
+  if (lights >= 1) { drawTower(pen, view.place, scene, { before, lift: lift * lift * (3 - 2 * lift) }); return; }
+  drawTower(pen, PLACES[PLACES.length - 1], scene);
+  const far = 60 + 1100 * lights * lights; pen.save(); pen.beginPath(); pen.arc(BELTS_X, ARM_Y, far, 0, Math.PI * 2); pen.save(); pen.clip(); drawTower(pen, LIT_VAULT, scene); pen.restore();
+  pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = 1 - lights; pen.strokeStyle = '#ffd84a'; pen.lineWidth = 34; pen.stroke(); pen.restore();
+}
+
 /** `hint` is 'hold', 'let go', 'wait' or nothing. */
 export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}) {
   const { feel } = view; const [dx, dy] = shaken(feel);
   pen.save(); pen.translate(dx, dy);
-  if (view.before && view.change < 1) { drawRoom(pen, view.before); pen.save(); pen.globalAlpha = view.change; drawRoom(pen, view.night); pen.restore(); } else drawRoom(pen, view.night);
-  drawBelts(pen, run.belts, view.night, { time: view.time, rich: view.rich });
-  drawPrices(pen, view.night, { pay: payRate(run), fresh: view.fresh, lit: armIsOut(run.arm) ? run.belts.filter((_, belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
+  drawPlace(pen, run, view);
+  drawPrices(pen, view.place, { pay: payRate(run), fresh: view.fresh, lit: armIsOut(run.arm) ? run.belts.filter((_, belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
   if (isLastRush(run) && !run.over) drawCountdown(pen, secondsLeft(run));
   if (run.sword) drawSwordLane(pen, run.sword, view.time);
   drawTrails(pen, run); if (run.row) drawGoldRow(pen, run, view); drawRiders(pen, run, view);
@@ -388,7 +396,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   drawLesson(pen, hot, view);
   drawRing(pen, run, view);
   if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
-  drawCounter(pen, view.night);
+  drawCounter(pen, view.place);
   drawPlate(pen, view);
   put(pen, 'cat-grip', GRIP_AT[0], GRIP_AT[1], 0, GRIP_SIZE);
   drawBits(pen, feel);

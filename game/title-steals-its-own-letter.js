@@ -2,13 +2,13 @@
 // lets go, the arm snaps home with the letter, and that was the player's first yoink.
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { BELT_LEFT, BELT_RIGHT, BIG, PAW_HOME, beltX } from './sushi-bar.js';
-import { COUNTER_Y, NIGHTS, drawBelts, drawCounter, drawRoom } from './the-night-bar.js';
+import { COUNTER_Y, PLACES, drawBelts, drawCounter, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { armLine, drawArm, drawPaw } from './the-arm.js';
 import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
 import { frameOf, newSheet, pictureOf, put, putDanger, shine, walk } from './neon-ink.js';
 import { commas, say } from './labels.js';
-import { drawClock } from './hud-score-clock-speed-lives.js';
+import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
 
 /** Seconds from the key to the first moment of play. */
@@ -45,9 +45,8 @@ function drawFarSushi(pen, belts, left) {
 
 /** `gone` is how long ago the key went down; below zero the title is waiting. */
 export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = true }) {
-  const night = NIGHTS[0]; const go = clamp(gone / START_SECONDS); const left = gone > 0 ? 1 - ease(clamp(gone / 0.5)) : 1; const waiting = gone < 0;
-  drawRoom(pen, night);
-  drawBelts(pen, belts, night, { dim: 0.6 * left + night.dark * (1 - left), arrows: 1 - left });
+  const place = PLACES[0]; const go = clamp(gone / START_SECONDS); const left = gone > 0 ? 1 - ease(clamp(gone / 0.5)) : 1; const waiting = gone < 0;
+  drawTower(pen, place, { belts, time, since: 0, dim: 0.6 * left + place.dark * (1 - left), arrows: 1 - left });
   if (run && go > 0) { pen.save(); pen.globalAlpha = go; drawRiders(pen, run, { time }); pen.restore(); } // the run that is about to begin
   if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 590, 500, 'rgba(5,2,34,0.94)', left, 0.56, 'source-over'); }
   if (left > 0) { // the sign of the house
@@ -83,7 +82,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   }
   if (waiting) put(pen, 'cat-paw-up', px - 2, py - 6, Math.sin(time * 29) * 0.02, 1.1); else drawPaw(pen, line, { size: 1.05, grab: 1 });
   if (sy < 1100 && !bites) put(pen, 'snapper-teeth-3', sx, sy, 0.03, big * (1 + push), big * (1 - push));
-  drawCounter(pen, night);
+  drawCounter(pen, place);
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 178 + slide;

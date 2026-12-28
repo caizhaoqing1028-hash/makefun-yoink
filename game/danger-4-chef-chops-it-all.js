@@ -1,7 +1,7 @@
 // A long knife goes up over all the belts at once. Whoever still has an arm out there loses the lot.
 import { ARM_Y, BELT_RIGHT, PAW_HOME } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
+import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { gradient, putDanger, shine } from './neon-ink.js';
 
 export const CHEF_WARNS = 1.25;
@@ -12,7 +12,7 @@ export const AWAY_FROM_THE_CHEF = 58;
 export const chopsIn = (chef) => CHEF_WARNS - chef.warn;
 
 export function stepChef(run, dt, strike) {
-  const every = SPEEDS[run.speed].chef;
+  const every = LEVELS[run.level].chef;
   if (!run.chef) {
     if (!every || run.row) return;
     run.nextChef -= dt;

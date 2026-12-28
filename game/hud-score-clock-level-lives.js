@@ -1,7 +1,7 @@
-// Always on the screen: the score, the seconds, how fast the bar runs (1 to 5) and the lives.
+// Always on the screen: the score, the seconds, the level (1 to 5) and the lives.
 import { LIVES } from './a-60-second-run.js';
 import { RUN_SECONDS, isLastRush, secondsLeft } from './last-10-seconds-pay-double.js';
-import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
+import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { WIDE } from './sushi-bar.js';
 import { INK, commas, say } from './labels.js';
 import { gradient, shine, smooth } from './neon-ink.js';
@@ -19,12 +19,12 @@ export function heart(pen, x, y, size, full, beat = 0) {
   pen.restore();
 }
 
-/** Five lamps, one for each speed; the ones passed are lit, this one is gold. */
-export function speedLamps(pen, x, y, speed, wide = 46, high = 22) {
-  for (let index = 0; index < SPEEDS.length; index += 1) {
+/** Five lamps, one for each level; the ones passed are lit, this one is gold. */
+export function levelLamps(pen, x, y, level, wide = 46, high = 22) {
+  for (let index = 0; index < LEVELS.length; index += 1) {
     const left = x + index * (wide + 9); pen.fillStyle = INK; pen.beginPath(); pen.roundRect(left - 5, y - 5, wide + 10, high + 10, 14); pen.fill();
-    pen.fillStyle = index < speed ? '#41f3ff' : index === speed ? '#ffd84a' : '#3b3390'; pen.beginPath(); pen.roundRect(left, y, wide, high, 9); pen.fill();
-    if (index <= speed) { pen.fillStyle = 'rgba(255,255,255,0.6)'; pen.beginPath(); pen.roundRect(left + 6, y + 4, wide - 12, 5, 3); pen.fill(); }
+    pen.fillStyle = index < level ? '#41f3ff' : index === level ? '#ffd84a' : '#3b3390'; pen.beginPath(); pen.roundRect(left, y, wide, high, 9); pen.fill();
+    if (index <= level) { pen.fillStyle = 'rgba(255,255,255,0.6)'; pen.beginPath(); pen.roundRect(left + 6, y + 4, wide - 12, 5, 3); pen.fill(); }
   }
 }
 
@@ -66,8 +66,8 @@ export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0, healed =
   const beat = rush ? Math.max(0, 1 - (1 - (left % 1)) * 3) * 0.16 : 0;
   drawClock(pen, CLOCK_AT[0], CLOCK_AT[1], 1 + beat, left, { rush });
   drawSpark(pen, left, time);
-  speedLamps(pen, 702, 16, run.speed, 50, 24);
-  say(pen, `SPEED ${run.speed + 1} OF ${SPEEDS.length}`, 700, 58, 36, '#ffd84a', { weight: 0.22 });
+  levelLamps(pen, 702, 16, run.level, 50, 24);
+  say(pen, `LEVEL ${run.level + 1} OF ${LEVELS.length}`, 700, 58, 36, '#ffd84a', { weight: 0.22 });
   const [first, high, step] = HEARTS_AT; const alarm = lives === 1 ? 0.1 * Math.max(0, Math.sin(time * 9)) ** 2 : 0; // the last one beats harder
   for (let index = 0; index < LIVES; index += 1) {
     const beat = index === lives && lost > 0 ? lost * 0.6 : index === lives - 1 && healed > 0 ? Math.sin(healed * Math.PI) * 0.5 : alarm + 0.03 * Math.sin(time * 6 + index);

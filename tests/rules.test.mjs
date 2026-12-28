@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
-import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/5-speeds-each-adds-a-danger.js';
+import { LEVELS, LEVEL_SECONDS, levelAt } from '../game/5-levels-each-faster-with-a-new-danger.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { LESSONS, MOST_TIMES, goldenSeconds, nextTimes } from '../game/a-close-call-doubles-the-haul.js';
 import { LIFE_FROM, SECOND_CHANCES } from '../game/lose-a-life-steal-it-back.js';
@@ -15,16 +15,16 @@ const STEP = 1 / 120;
 /** A run with an empty bar, for putting things on it by hand. */
 function quiet(seed = 1) { const run = newRun(seed); run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; for (const belt of run.belts) belt.want = 99999; return run; }
 /** Where a piece must be now to be under the paw when an arm that starts now gets to its belt. */
-const meets = (belt) => ARM_Y - SPEEDS[0].belt * ((PAW_HOME - beltX(belt)) / 640 + 0.03);
+const meets = (belt) => ARM_Y - LEVELS[0].belt * ((PAW_HOME - beltX(belt)) / 640 + 0.03);
 const until = (run, held, stop, limit = 5) => { for (let t = 0; t < limit && !stop(run); t += STEP) stepRun(run, STEP, held); return run; };
 const seen = (run, type) => run.events.filter((event) => event.type === type);
 
-test('a run is 60 seconds, 5 speeds of 12, 3 lives', () => {
-  assert.equal(RUN_SECONDS, 60); assert.equal(SPEEDS.length * SPEED_SECONDS, RUN_SECONDS); assert.equal(LIVES, 3);
+test('a run is 60 seconds, 5 levels of 12, 3 lives', () => {
+  assert.equal(RUN_SECONDS, 60); assert.equal(LEVELS.length * LEVEL_SECONDS, RUN_SECONDS); assert.equal(LIVES, 3);
   const run = quiet(); let steps = 0; while (!run.over) { stepRun(run, STEP, false); steps += 1; }
   assert.equal(run.over, 'time'); assert.ok(Math.abs(steps * STEP - 60) < 0.02);
-  for (let index = 1; index < SPEEDS.length; index += 1) assert.ok(SPEEDS[index].belt > SPEEDS[index - 1].belt, 'every speed is faster');
-  assert.equal(new Set(SPEEDS.map((speed) => speed.adds)).size, 5, 'every speed adds something of its own'); assert.equal(speedAt(59.9), 4);
+  for (let index = 1; index < LEVELS.length; index += 1) assert.ok(LEVELS[index].belt > LEVELS[index - 1].belt, 'every level is faster');
+  assert.equal(new Set(LEVELS.map((level) => level.adds)).size, 5, 'every level adds something of its own'); assert.equal(levelAt(59.9), 4);
 });
 
 test('the counter shows true prices: 100 to 500, gold 1000', () => {
@@ -57,7 +57,7 @@ test('a snapper only bites an arm that lies across its own belt', () => {
 test('a close call doubles the haul', () => {
   const run = quiet(); run.riders.push({ kind: 'sushi', belt: 2, y: meets(2), worth: 300, look: 0, id: 1 }, { kind: 'snapper', belt: 2, y: ARM_Y - 210, worth: 0, look: 0, id: 2 });
   const snapper = run.riders[1]; let held = true;
-  for (let t = 0; t < 3 && !run.hauls; t += STEP) { if ((ARM_Y - 26 - snapper.y) / SPEEDS[0].belt < 0.17) held = false; stepRun(run, STEP, held); }
+  for (let t = 0; t < 3 && !run.hauls; t += STEP) { if ((ARM_Y - 26 - snapper.y) / LEVELS[0].belt < 0.17) held = false; stepRun(run, STEP, held); }
   for (let t = 0; t < 0.3; t += STEP) stepRun(run, STEP, false);
   assert.equal(run.lives, 3); assert.equal(run.closeCalls, 1); assert.equal(run.score, 600);
 });
@@ -69,17 +69,17 @@ test('gold tells the truth: let go while it is gold and nothing bites, and the h
     while (!run.over) { const from = run.golden; if (from) golden.push([keys.length, atStake(run), from.danger]); const held = player(run); keys.push(held); stepRun(run, STEP, held); }
     for (let pick = 0; pick < golden.length; pick += 13) {
       const [step, promised, danger] = golden[pick]; const again = newRun(seed); for (let index = 0; index < step; index += 1) stepRun(again, STEP, keys[index]);
-      if (secondsLeft(again) < 0.7) continue; again.events.length = 0; const { score, lives, speed } = again; const times = nextTimes(again);
+      if (secondsLeft(again) < 0.7) continue; again.events.length = 0; const { score, lives, level } = again; const times = nextTimes(again);
       let paid = 0; let close = 0; for (let t = 0; t < 1.2 && !paid; t += STEP) { stepRun(again, STEP, false); for (const event of again.events) { if (event.type === 'eat') paid = event.paid; if (event.type === 'close') close = event.times; assert.notEqual(event.type, 'bite', `seed ${seed} step ${step}: ${danger}`); } again.events.length = 0; }
-      if (again.speed !== speed || payRate(again) !== payRate(run) && secondsLeft(again) <= LAST_SECONDS && secondsLeft(again) > LAST_SECONDS - 1.2) continue; // the prices changed on the way home
+      if (again.level !== level || payRate(again) !== payRate(run) && secondsLeft(again) <= LAST_SECONDS && secondsLeft(again) > LAST_SECONDS - 1.2) continue; // the prices changed on the way home
       assert.ok(paid >= promised, `seed ${seed} step ${step}: ${danger}: ${paid} for ${promised}`); assert.equal(close, times); assert.equal(again.score - score, paid); assert.ok(again.lives >= lives); tried += 1; by[danger] = (by[danger] ?? 0) + 1;
     }
   }
   assert.ok(tried > 400, `${tried}`); assert.deepEqual(Object.keys(by).sort(), ['chef', 'octopus', 'snapper', 'swordfish'], JSON.stringify(by));
 });
 
-test('the golden moment gets shorter with every speed, from half a second to 0.30, and at one speed it is always the same', () => {
-  const run = quiet(); const long = SPEEDS.map((_, speed) => { run.speed = speed; return goldenSeconds(run); }); for (let index = 1; index < long.length; index += 1) assert.ok(long[index] < long[index - 1]);
+test('the golden moment gets shorter with every level, from half a second to 0.30, and on one level it is always the same', () => {
+  const run = quiet(); const long = LEVELS.map((_, level) => { run.level = level; return goldenSeconds(run); }); for (let index = 1; index < long.length; index += 1) assert.ok(long[index] < long[index - 1]);
   assert.equal(long[0], 0.5); assert.ok(long[4] > 0.29 && long[4] < 0.31, `${long}`);
   for (let belt = 0; belt < BELTS; belt += 1) { // a snapper on any belt: gold for half a second, and then it bites
     const night = quiet(); night.clock = 1; night.rows = 99; night.riders.push({ kind: 'sushi', belt: 0, y: meets(0), worth: 100, look: 0, id: 1 }, { kind: 'snapper', belt, y: ARM_Y - 330, worth: 0, look: 0, id: 2 });
@@ -89,10 +89,10 @@ test('the golden moment gets shorter with every speed, from half a second to 0.3
 
 /** One piece from the third belt with teeth right behind it, let go `spare` seconds before they shut. Returns the points. */
 function dare(run, spare, behind = 210) {
-  run.clock = 1; run.rows = 99; // still the first speed, and no gold tonight
+  run.clock = 1; run.rows = 99; // still the first level, and no gold tonight
   const before = run.score; const hauls = run.hauls; const snapper = { kind: 'snapper', belt: 2, y: ARM_Y - behind, worth: 0, look: 0, id: 2 }; let held = true;
   run.riders.push({ kind: 'sushi', belt: 2, y: meets(2), worth: 300, look: 0, id: 1 }, snapper);
-  for (let t = 0; t < 3 && run.hauls === hauls; t += STEP) { if ((ARM_Y - 26 - snapper.y) / SPEEDS[0].belt < spare) held = false; stepRun(run, STEP, held); }
+  for (let t = 0; t < 3 && run.hauls === hauls; t += STEP) { if ((ARM_Y - 26 - snapper.y) / LEVELS[0].belt < spare) held = false; stepRun(run, STEP, held); }
   for (let t = 0; t < 0.6; t += STEP) stepRun(run, STEP, false);
   return run.score - before;
 }
@@ -122,21 +122,21 @@ test('a lost life rides by on a far belt with teeth behind it; home it counts, a
   for (let t = 0; t < 40 && run.lives < LIVES; t += STEP) {
     if (run.owed && run.moved > run.lifeDue) run.nextWave = Math.min(run.nextWave, 0.5); else if (!run.owed) run.nextWave = 999;
     const life = riding(); if (life) { assert.ok(life.belt >= LIFE_FROM); assert.ok(run.moved - from > 2.4, 'not at once'); teeth ||= run.riders.some((rider) => rider.kind === 'snapper' && rider.belt === life.belt && rider.y < life.y); }
-    held = Boolean(life && life.y >= ARM_Y - SPEEDS[run.speed].belt * ((PAW_HOME - beltX(life.belt)) / 640 + 0.03)); stepRun(run, STEP, held);
+    held = Boolean(life && life.y >= ARM_Y - LEVELS[run.level].belt * ((PAW_HOME - beltX(life.belt)) / 640 + 0.03)); stepRun(run, STEP, held);
   }
   assert.equal(run.lives, LIVES); assert.ok(teeth); assert.equal(seen(run, 'life').length, 1); assert.equal(run.eaten, 0, 'a life is not sushi');
   run.chances = SECOND_CHANCES; run.riders.push({ kind: 'snapper', belt: 1, y: ARM_Y - 90, worth: 0, look: 0, id: 9 }); until(run, true, (r) => r.lives < LIVES); assert.equal(run.owed, 0, 'no third one');
 });
 
-test('speed 1 pays once, speed 5 five times, and the last 10 seconds double that; the bell pays what is on the arm', () => {
+test('level 1 pays once, level 5 five times, and the last 10 seconds double that; the bell pays what is on the arm', () => {
   assert.equal(LAST_SECONDS, 10); const run = quiet();
-  for (let speed = 0; speed < SPEEDS.length; speed += 1) { run.speed = speed; run.clock = Math.min(49, speed * SPEED_SECONDS + 1); assert.equal(payRate(run), speed + 1); }
+  for (let level = 0; level < LEVELS.length; level += 1) { run.level = level; run.clock = Math.min(49, level * LEVEL_SECONDS + 1); assert.equal(payRate(run), level + 1); }
   run.clock = 50.1; assert.equal(payRate(run), 10);
   run.clock = 59.5; run.arm.phase = 'reach'; run.arm.paw = 400; run.arm.load.push({ kind: 'gold', belt: 1, x: 528, y: ARM_Y, worth: GOLD_WORTH, look: 0, stuckAt: 0 }); until(run, true, (r) => r.over); assert.equal(run.over, 'time'); assert.equal(run.score, GOLD_WORTH * 10); assert.equal(secondsLeft(run), 0);
 });
 
-test('every speed ends on a row of gold: four pieces at the arm in one instant, teeth behind them, nothing else', () => {
-  GOLD_ROWS.forEach((lands, index) => assert.equal(speedAt(lands), index));
+test('every level ends on a row of gold: four pieces at the arm in one instant, teeth behind them, nothing else', () => {
+  GOLD_ROWS.forEach((lands, index) => assert.equal(levelAt(lands), index));
   for (let seed = 1; seed <= 12; seed += 1) {
     const run = newRun(seed); const rows = [];
     while (!run.over) {

@@ -1,7 +1,7 @@
 // Pretend players, used to find out whether the rules reward good judgement. Each one looks only at what a person could
 // see on the screen, and answers one question 60 times a second: is the key down?
 import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
-import { SPEEDS } from '../game/5-speeds-each-adds-a-danger.js';
+import { LEVELS } from '../game/5-levels-each-faster-with-a-new-danger.js';
 import { OCTOPUS_PATIENCE } from '../game/danger-3-octopus-ties-the-arm.js';
 import { SWORD_WARNS } from '../game/danger-2-swordfish-charges.js';
 import { CHEF_WARNS } from '../game/danger-4-chef-chops-it-all.js';
@@ -11,7 +11,7 @@ import { createRandom } from '../game/random.js';
 
 /** Every danger on the screen: where along the arm it strikes and in how many seconds. */
 export function dangersInSight(run) {
-  const list = []; const speed = SPEEDS[run.speed].belt;
+  const list = []; const speed = LEVELS[run.level].belt;
   for (const rider of run.riders) {
     if (rider.kind !== 'snapper' || rider.done) continue;
     list.push({ x: beltX(rider.belt), after: ((ARM_Y - rider.y) * run.belts[rider.belt].way - 30) / speed, id: rider.id });

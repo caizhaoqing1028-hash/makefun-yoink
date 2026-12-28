@@ -1,7 +1,7 @@
 // One run at the sushi bar: 60 seconds on a real clock, three lives, one key.
 import { createRandom } from './random.js';
 import { haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
-import { layTheTable, newBelts, runBelts, speedAt } from './5-speeds-each-adds-a-danger.js';
+import { layTheTable, newBelts, runBelts, levelAt } from './5-levels-each-faster-with-a-new-danger.js';
 import { goldRowCaught, stepGoldRow } from './a-row-of-gold-teeth-right-behind.js';
 import { stepSnappers } from './danger-1-snapper-bites.js';
 import { stepSwordfish } from './danger-2-swordfish-charges.js';
@@ -23,7 +23,7 @@ export function newRun(seed, lessons = 0) {
     seed, random: createRandom(seed),
     clock: 0, // seconds on the wall
     moved: 0, // seconds the bar has moved: none in a freeze, few in slow motion
-    freeze: 0, slow: 0, speed: 0, over: '', by: '',
+    freeze: 0, slow: 0, level: 0, over: '', by: '',
     score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0,
     arm: newArm(), belts: newBelts(), riders: [], made: 0,
     nextWave: 0.6, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
@@ -87,8 +87,8 @@ export function stepRun(run, seconds, held) {
   if (run.freeze > 0) run.freeze -= seconds; else if (run.slow > 0) run.slow -= seconds;
   if (dt > 0) {
     run.moved += dt;
-    const speed = speedAt(run.clock);
-    if (speed !== run.speed) { run.speed = speed; run.events.push({ type: 'speed', speed }); }
+    const level = levelAt(run.clock);
+    if (level !== run.level) { run.level = level; run.events.push({ type: 'level', level }); }
     runBelts(run, dt);
     stepGoldRow(run, dt);
     const home = stepArm(run, dt, held, letGo);

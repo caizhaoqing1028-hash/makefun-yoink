@@ -142,7 +142,7 @@ const SOUNDS = {
     for (let index = 0; index < 6; index += 1) breath({ hz: index % 2 ? 6400 : 3000, to: index % 2 ? 3400 : 6800, at: index * 0.2, long: 0.16, loud: 0.2 + index * 0.05, sharp: 5, soft: 0.04 }); // he sharpens the knife
     note({ hz: 220, to: 620, long: 1.2, loud: 0.06, shape: 'sawtooth', low: 1500, soft: 0.2 }); },
   chop: () => { note({ hz: 130, to: 40, long: 0.24, loud: 0.7, shape: 'sine' }); breath({ hz: 4200, to: 600, long: 0.1, loud: 0.4 }); for (const hz of [1870, 2790, 3950]) note({ hz, long: 0.5, loud: 0.05, shape: 'sine' }); },
-  speed: ({ speed }) => { stage = speed; for (let index = 0; index < 3; index += 1) note({ hz: pitch(CLIMB[speed + index * 2], 440), at: index * 0.08, long: index === 2 ? 0.4 : 0.2, loud: 0.13, shape: 'square', low: 3400 }); }, // in the key of the tune, a step higher each time
+  level: ({ level }) => { stage = level; for (let index = 0; index < 3; index += 1) note({ hz: pitch(CLIMB[level + index * 2], 440), at: index * 0.08, long: index === 2 ? 0.4 : 0.2, loud: 0.13, shape: 'square', low: 3400 }); }, // in the key of the tune, a step higher each time
   'last-rush': () => { rush = true; for (let index = 0; index < 6; index += 1) note({ hz: index % 2 ? 1568 : 1175, at: index * 0.09, long: 0.12, loud: 0.13, shape: 'square', low: 4000 }); },
   tick: ({ left }) => { note({ hz: left <= 3 ? 1760 : 1175, long: 0.12, loud: 0.34, shape: 'square', low: 4600 }); note({ hz: left <= 3 ? 880 : 588, long: 0.1, loud: 0.2, shape: 'sine' }); },
   over: ({ how }) => { stopStretch(); stopRoll(); if (how === 'time') for (let ring = 0; ring < 5; ring += 1) for (const hz of [1244, 2093, 3322]) note({ hz, at: ring * 0.09, long: ring === 4 ? 0.7 : 0.16, loud: hz > 3000 ? 0.07 : 0.17, shape: 'sine' }); }, // the bell

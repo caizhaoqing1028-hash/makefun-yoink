@@ -1,9 +1,9 @@
-// Every speed ends on a row of gold: one piece on every belt, all at the arm in the same instant, and teeth right behind
+// Every level ends on a row of gold: one piece on every belt, all at the arm in the same instant, and teeth right behind
 // them. Nothing else dares to move while it rides in. Be at full stretch when it lands, and gone before the teeth do.
 import { ARM_Y, BELTS, TOP_EDGE } from './sushi-bar.js';
-import { ROOM, SPEEDS, put, sendAway } from './5-speeds-each-adds-a-danger.js';
+import { ROOM, LEVELS, put, sendAway } from './5-levels-each-faster-with-a-new-danger.js';
 
-/** The second at which each row reaches the arm: near the end of its speed, and the last one just before the bell. */
+/** The second at which each row reaches the arm: near the end of its level, and the last one just before the bell. */
 export const GOLD_ROWS = [10.4, 22.4, 34.4, 46.4, 58.6];
 /** How many of the four pieces have a snapper after them. */
 const TEETH = [1, 2, 3, 4, 4];
@@ -20,7 +20,7 @@ const FAR = ARM_Y - TOP_EDGE;
  * way, `run.hush` keeps everything else off the belts, and while there is a `run.row` no other danger starts.
  */
 export function stepGoldRow(run, dt) {
-  const { belt: pace } = SPEEDS[run.speed];
+  const { belt: pace } = LEVELS[run.level];
   if (!run.row) {
     const due = GOLD_ROWS[run.rows]; const clears = due - FAR / pace - CLEAR_SECONDS; run.calm = run.clock > clears; run.lastCall = !run.calm && run.clock > clears - LAST_CALL;
     if (run.lastCall && run.nextWave < DUE_SOON) run.nextWave = 0;

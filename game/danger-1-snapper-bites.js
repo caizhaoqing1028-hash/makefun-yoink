@@ -3,7 +3,7 @@
 // left behind jumps after it and bites the air.
 import { ARM_Y, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
+import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { put, putDanger, shine } from './neon-ink.js';
 
 /** How far ahead of its middle it can bite. */
@@ -12,7 +12,7 @@ const LEAP = 1300;
 /** An empty paw pulled out this short a time before still makes the jaws shut. */
 const FOOLED_SECONDS = 0.15;
 /** Seconds until its teeth meet an arm that stays where it is. */
-export const bitesIn = (run, rider) => ((ARM_Y - rider.y) * run.belts[rider.belt].way - JAWS) / SPEEDS[run.speed].belt;
+export const bitesIn = (run, rider) => ((ARM_Y - rider.y) * run.belts[rider.belt].way - JAWS) / LEVELS[run.level].belt;
 /** How wide the mouth is open: 0 far away, 1 at the arm. */
 export const snapperGape = (rider, way) => (rider.done ? 0 : Math.min(1, Math.max(0, 1 - ((ARM_Y - rider.y) * way - 30) / 230)));
 

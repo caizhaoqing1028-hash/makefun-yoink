@@ -3,14 +3,14 @@
 // it counts three times, then four, then five. One haul brought home in safety, and it starts again at two.
 import { ARM_Y, PAW_HOME, beltX } from './sushi-bar.js';
 import { armCrosses, armIsOut, clearsIn } from './longer-arm-bigger-haul-bigger-risk.js';
-import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
+import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { JAWS, bitesIn } from './danger-1-snapper-bites.js';
 import { stabsIn } from './danger-2-swordfish-charges.js';
 import { tiesIn } from './danger-3-octopus-ties-the-arm.js';
 import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef-chops-it-all.js';
 
-/** The way the belts go while it is gold. They get faster, so the moment gets shorter: half a second at speed 1, which is time
- * enough to see it and let go, and 0.30 at speed 5, where it takes seeing it coming. At one speed it is the same every time,
+/** The way the belts go while it is gold. They get faster, so the moment gets shorter: half a second on level 1, which is time
+ * enough to see it and let go, and 0.30 on level 5, where it takes seeing it coming. On one level it is the same every time,
  * for every danger and on every belt, so that the finger can learn it. */
 const GOLDEN_GAP = 80;
 export const MOST_TIMES = 5;
@@ -22,7 +22,7 @@ export const LESSONS = 2;
 const LESSON_RATES = [1, 0.5, 0.3];
 export const lessonRate = (run) => (run.golden ? LESSON_RATES[run.lessons] : 1);
 
-export const goldenSeconds = (run) => GOLDEN_GAP / SPEEDS[run.speed].belt;
+export const goldenSeconds = (run) => GOLDEN_GAP / LEVELS[run.level].belt;
 
 /** What the next close call would multiply the haul by. */
 export const nextTimes = (run) => Math.min(MOST_TIMES, 2 + run.dares);
@@ -32,7 +32,7 @@ export function strikesOn(run) {
   const { arm, sword, octopus, chef } = run; const list = []; if (!armIsOut(arm)) return list;
   for (const rider of run.riders) {
     const x = beltX(rider.belt); if (rider.kind !== 'snapper' || rider.done || !armCrosses(arm, x)) continue;
-    list.push({ danger: 'snapper', rider, x, soon: bitesIn(run, rider), slips: JAWS / SPEEDS[run.speed].belt, at: [x, rider.y] });
+    list.push({ danger: 'snapper', rider, x, soon: bitesIn(run, rider), slips: JAWS / LEVELS[run.level].belt, at: [x, rider.y] });
   }
   if (sword && !sword.done && armCrosses(arm, beltX(sword.belt))) list.push({ danger: 'swordfish', x: beltX(sword.belt), soon: stabsIn(sword), slips: 0, at: [beltX(sword.belt), 160] });
   if (octopus && !octopus.leaving && armCrosses(arm, octopus.x)) list.push({ danger: 'octopus', x: octopus.x, soon: tiesIn(octopus), slips: 0, at: [octopus.x, ARM_Y + 60] });
