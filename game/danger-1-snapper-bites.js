@@ -17,7 +17,7 @@ export const bitesIn = (run, rider) => ((ARM_Y - rider.y) * run.belts[rider.belt
 export const snapperGape = (rider, way) => (rider.done ? 0 : Math.min(1, Math.max(0, 1 - ((ARM_Y - rider.y) * way - 30) / 230)));
 
 export function stepSnappers(run, dt, strike) {
-  const shut = (rider, hit) => { rider.done = true; rider.doneAt = run.moved; rider.bit = hit; strike(run, 'snapper', beltX(rider.belt), hit); };
+  const shut = (rider, hit) => { rider.done = true; rider.doneAt = run.moved; rider.bit = strike(run, 'snapper', beltX(rider.belt), hit); };
   for (const rider of run.riders) {
     if (rider.kind !== 'snapper' || rider.done) continue;
     const { way } = run.belts[rider.belt]; const past = (rider.y - ARM_Y) * way; const there = armCrosses(run.arm, beltX(rider.belt));
@@ -32,8 +32,9 @@ export function stepSnappers(run, dt, strike) {
   }
 }
 
-/** layer 'fish' is everything but the teeth, 'teeth' goes over the arm. */
-export function drawSnapper(pen, rider, way, now, time, layer) {
+/** layer 'fish' is everything but the teeth, 'teeth' goes over the arm. `iced`: 1 it sits in a block of ice, 2 the ice is about to give. */
+export function drawSnapper(pen, rider, way, now, time, layer, iced = 0) {
+  if (iced) { drawFrozen(pen, rider, way, time, layer, iced > 1); return; }
   const x = beltX(rider.belt); const gape = snapperGape(rider, way); const since = rider.done ? now - rider.doneAt : 9;
   const eager = Math.max(0, gape - 0.35); const jump = rider.done ? Math.max(0, 1 - since / 0.2) : 0;
   const size = (0.36 + 0.045 * gape) * BIG; const [wide, tall] = [size * (1 + jump * 0.16), size * (1 - jump * 0.14)];
@@ -42,4 +43,11 @@ export function drawSnapper(pen, rider, way, now, time, layer) {
   const open = Math.min(3, Math.round(gape * 3));
   if (layer === 'fish') { shine(pen, sx, y, 128 * BIG, `rgba(255,40,20,${0.35 + 0.35 * gape})`); putDanger(pen, `snapper-${open}`, sx, y, lean, wide, tall, { size: 0.5 }); }
   if (open && layer === 'teeth') put(pen, `snapper-teeth-${open}`, sx, y, lean, wide, tall);
+}
+/** Mouth open, eyes wide, and not going anywhere. */
+function drawFrozen(pen, rider, way, time, layer, melts) {
+  if (layer !== 'fish') return;
+  const x = beltX(rider.belt) + (melts ? Math.sin(time * 70 + rider.id) * 3.5 : 0); const y = rider.y + 6; const lean = Math.sin(rider.id * 2.4) * 0.1; const size = 0.385 * BIG;
+  shine(pen, x, y, 130, 'rgba(90,215,255,0.8)', 0.7); const open = rider.done ? 0 : Math.max(1, Math.min(3, Math.round(snapperGape(rider, way) * 3)));
+  put(pen, `snapper-${open}`, x, y, lean, size * 0.92); if (open) put(pen, `snapper-teeth-${open}`, x, y, lean, size * 0.92); put(pen, 'ice-block', x, y, lean, size);
 }

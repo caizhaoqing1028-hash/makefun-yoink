@@ -95,3 +95,11 @@ add('vault-cat', levels.lucky_cat, (-0.85, 1.15, 0.85, -1.35))
 add('vault-paw', levels.lucky_paw, (-0.35, 1.0, 0.35, -0.25))
 add('vault-gold', levels.heap, (-4.1, 1.6, 4.1, -1.6), light=9, power=1.2)
 add('level-beam', levels.beam, (-6.4, 0.68, 6.4, -0.68), light=9, power=1.6)
+
+import toys
+
+TOY = (-1.0, 1.0, 1.0, -1.0)
+for kind in ('ice', 'bubble', 'magnet', 'wasabi'):
+    add(f'toy-{kind}', getattr(toys, kind), TOY, scale=1.2)
+add('ice-block', toys.ice_block, FISH)
+add('snapper-fried', toys.fried, FISH)

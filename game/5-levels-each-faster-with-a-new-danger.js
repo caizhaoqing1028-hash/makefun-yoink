@@ -2,19 +2,22 @@
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
+import { friedOnArrival, isToy, toyDue, toySetsOut } from './4-toys-ice-bubble-magnet-wasabi.js';
 
 export const LEVEL_SECONDS = 12;
 export const LEVELS = [
-  { adds: 'SNAPPERS BITE', belt: 160, wave: 2.2, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
-  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 2.4, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
-  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 2.4, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
-  { adds: 'BELTS TURN', belt: 240, wave: 2.3, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
+  { adds: 'SNAPPERS BITE', belt: 160, wave: 2.0, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
+  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 2.05, fish: [1, 1, 2], sword: 3.8, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
+  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 2.05, fish: [1, 2], sword: 4.2, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
+  { adds: 'BELTS TURN', belt: 240, wave: 2.0, fish: [1, 2, 2], sword: 3.6, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
   { adds: 'THE CHEF CHOPS', belt: 264, wave: 2.0, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
 ];
 export const levelAt = (clock) => Math.min(LEVELS.length - 1, Math.floor(clock / LEVEL_SECONDS));
 
 /** Two things on one belt never ride closer than this. */
 export const ROOM = 152;
+/** Teeth keep this much more away from a toy: it is a present. */
+const TOY_LEAD = 80;
 /** A belt that is about to turn round shows it this long before. */
 export const TURN_WARNS = 1.2;
 
@@ -28,7 +31,7 @@ export function put(run, belt, kind) {
   const line = run.belts[belt];
   const worth = kind === 'gold' ? GOLD_WORTH : kind === 'sushi' ? beltWorth(belt) : 0;
   const rider = { kind, belt, y: entry(line.way), worth, look: Math.floor(run.random.next() * 3), done: false, id: (run.made += 1) };
-  run.riders.push(rider); line.room = 0;
+  friedOnArrival(run, rider); run.riders.push(rider); line.room = isToy(kind) ? -TOY_LEAD : 0; if (isToy(kind)) run.events.push({ type: 'toy-comes', kind, belt });
   return rider;
 }
 
@@ -64,7 +67,7 @@ function chooseBelts(run, count) {
   const early = run.clock < 7;
   const free = run.belts.map((_, belt) => belt).filter((belt) => (!early || belt > 0) && belt !== run.lastWave && !run.belts[belt].queue.length);
   const chosen = []; const take = (from) => { const belt = from[Math.floor(run.random.next() * from.length)]; chosen.push(belt); free.splice(free.indexOf(belt), 1); };
-  const far = free.filter((belt) => belt >= LIFE_FROM); if (far.length && lifeIsDue(run)) take(far); // there is a life to chase
+  const far = free.filter((belt) => belt >= LIFE_FROM); if (far.length && (lifeIsDue(run) || toyDue(run))) take(far); // there is something to chase
   while (chosen.length < count && free.length) take(free);
   return chosen;
 }
@@ -86,14 +89,15 @@ export function runBelts(run, dt) {
   }
   if (run.hush) return;
   // teeth come in waves, and between the waves there is time to be greedy
+  if (run.nextWave > 0.2 && toyDue(run) && run.belts.some((line, belt) => belt >= LIFE_FROM && belt !== run.lastWave && !line.queue.length)) run.nextWave = 0.2; // a toy does not wait long for its teeth
   run.nextWave -= dt;
   if (run.nextWave <= 0 && !run.calm) {
     run.nextWave = level.wave * run.random.between(0.82, 1.16);
     const chosen = chooseBelts(run, run.random.pick(level.fish));
     for (const belt of chosen) {
       // gold rides just in front of a snapper: worth it, if you dare
-      const gold = belt >= 2 && run.random.chance(level.gold) && !run.lastCall;
-      if (!run.lastCall && lifeSetsOut(run, belt)) run.belts[belt].queue.push('life'); else if (gold) run.belts[belt].queue.push('gold');
+      const gold = belt >= 2 && run.random.chance(level.gold); const toy = toySetsOut(run, belt);
+      if (!run.lastCall) if (lifeSetsOut(run, belt)) run.belts[belt].queue.push('life'); else if (toy || gold) run.belts[belt].queue.push(toy || 'gold');
       run.belts[belt].queue.push('snapper');
       run.lastWave = belt;
     }

@@ -2,12 +2,13 @@
 // and the arm slips out from between the teeth, and the whole haul counts twice. Dare it again on the very next haul and
 // it counts three times, then four, then five. One haul brought home in safety, and it starts again at two.
 import { ARM_Y, PAW_HOME, beltX } from './sushi-bar.js';
-import { armCrosses, armIsOut, clearsIn } from './longer-arm-bigger-haul-bigger-risk.js';
+import { armCrosses, armIsOut, clearsIn, yoink } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { JAWS, bitesIn } from './danger-1-snapper-bites.js';
 import { stabsIn } from './danger-2-swordfish-charges.js';
 import { tiesIn } from './danger-3-octopus-ties-the-arm.js';
 import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef-chops-it-all.js';
+import { isSafe } from './4-toys-ice-bubble-magnet-wasabi.js';
 
 /** The way the belts go while it is gold. They get faster, so the moment gets shorter: half a second on level 1, which is time
  * enough to see it and let go, and 0.30 on level 5, where it takes seeing it coming. On one level it is the same every time,
@@ -29,7 +30,7 @@ export const nextTimes = (run) => Math.min(MOST_TIMES, 2 + run.dares);
 
 /** Everything that strikes the arm if it stays where it is: what, where, in how many seconds; `at` is where to look for it. */
 export function strikesOn(run) {
-  const { arm, sword, octopus, chef } = run; const list = []; if (!armIsOut(arm)) return list;
+  const { arm, sword, octopus, chef } = run; const list = []; if (!armIsOut(arm) || isSafe(run)) return list;
   for (const rider of run.riders) {
     const x = beltX(rider.belt); if (rider.kind !== 'snapper' || rider.done || !armCrosses(arm, x)) continue;
     list.push({ danger: 'snapper', rider, x, soon: bitesIn(run, rider), slips: JAWS / LEVELS[run.level].belt, at: [x, rider.y] });
@@ -58,10 +59,18 @@ export function goldenNow(run) {
   return run.golden || from.left * goldenSeconds(run) >= SEEN ? from : null;
 }
 
-/** The key is let go. `run.golden` is what was on the screen when the finger moved. */
+/** The key is let go. `run.golden` is what was on the screen when the finger moved. When a toy has made the bar safe there
+ * is nothing to dare: every haul counts what a close call would have. */
 export function letGo(run) {
+  if (isSafe(run)) { run.arm.close = nextTimes(run); return; }
   const from = run.golden ?? goldenNow(run); if (!from) return;
   run.arm.close = nextTimes(run); run.arm.flees = from; run.dares += 1; run.closeCalls += 1; run.lessons = Math.max(0, run.lessons - 1);
+}
+
+/** It bit, and the bubble round the arm burst in its face: the closest call of all, and the arm flies home by itself. */
+export function bubbleBursts(run, danger, x) {
+  const { arm } = run; run.toys.bubble = false; arm.close = Math.max(arm.close, nextTimes(run)); arm.flees = null; yoink(arm);
+  run.dares += 1; run.closeCalls += 1; run.slow = SLOW_SECONDS; run.events.push({ type: 'pop', danger, x, times: arm.close });
 }
 
 /** It shut on the place where the arm was, and time holds its breath. */

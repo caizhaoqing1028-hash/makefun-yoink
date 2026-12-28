@@ -7,7 +7,8 @@ const REACH_SPEED = 690;
 const REACH_START = 280;
 const REACH_GAIN = 2800;
 
-/** Letting go brings a bare arm home from the far belt in this many seconds; every piece it carries adds a little. */
+/** Letting go brings a bare arm home from the far belt in this many seconds; every piece it carries adds a little. What
+ * sticks to it on the way home does not slow it down: an arm that was let go in time gets away. */
 const YOINK_SECONDS = 0.2;
 const YOINK_WEIGHT = 0.026;
 
@@ -22,14 +23,16 @@ const WORTH = [100, 200, 300, 500];
 export const beltWorth = (belt) => WORTH[belt];
 
 export function newArm() {
-  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], close: 0, flees: null, hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9) };
+  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], weighs: 0, close: 0, flees: null, hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9) };
 }
 
 export const armIsOut = (arm) => arm.phase === 'reach' || arm.phase === 'yoink';
 /** Is there arm across the middle of this belt for teeth to close on? */
 export const armCrosses = (arm, x) => armIsOut(arm) && arm.paw <= x + BITE_REACH;
 
-const homeSpeed = (arm) => (PAW_HOME - PAW_FULL) / (YOINK_SECONDS + YOINK_WEIGHT * arm.load.length);
+const homeSpeed = (arm) => (PAW_HOME - PAW_FULL) / (YOINK_SECONDS + YOINK_WEIGHT * (arm.phase === 'yoink' ? arm.weighs : arm.load.length));
+/** Home it goes, as fast as its load allows. */
+export function yoink(arm) { arm.weighs = arm.load.length; arm.phase = 'yoink'; }
 /** Seconds until an arm that is let go of now is clear of x. */
 export const clearsIn = (arm, x) => Math.max(0, (x + BITE_REACH - arm.paw) / homeSpeed(arm));
 
@@ -56,7 +59,7 @@ export function stepArm(run, dt, held, letGo = () => {}) {
   if (arm.phase === 'reach') {
     arm.outFor += dt;
     if (!held) {
-      letGo(run); arm.phase = 'yoink';
+      letGo(run); yoink(arm);
       run.events.push({ type: 'let-go', count: arm.load.length });
     } else {
       arm.speed = Math.min(REACH_SPEED, arm.speed + REACH_GAIN * dt);

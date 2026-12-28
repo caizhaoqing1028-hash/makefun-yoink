@@ -30,7 +30,7 @@ export function fly(feel, picture, from, to, { delay = 0, time = 0.2, size = 1, 
 export function jolt(feel, amount, flash = 0, color = '#ffffff') { feel.shake = Math.max(feel.shake, amount); if (flash) { feel.flash = flash; feel.flashColor = color; } }
 
 /** How fast the light things fall; smoke goes up. */
-const FALLS = { spark: 300, gleam: 300, smoke: -420 };
+const FALLS = { spark: 300, gleam: 300, smoke: -420, bubble: -240 };
 const alive = (list, dt) => { for (let index = list.length - 1; index >= 0; index -= 1) { list[index].age += dt; if (list[index].age >= list[index].life) list.splice(index, 1); } };
 
 /** Food and sparks keep the time of the bar and hang still in a freeze; `real` drives words, light and shaking. */
@@ -52,6 +52,10 @@ export function drawBits(pen, feel) {
       pen.fillStyle = '#8f9bf0'; pen.beginPath(); pen.ellipse(1.5, 2, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill(); pen.fillStyle = '#ffffff'; pen.beginPath(); pen.ellipse(0, 0, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill();
     } else if (bit.kind === 'smoke') {
       pen.globalAlpha = Math.min(0.5, left * 0.8); pen.fillStyle = '#a9b4ff'; pen.beginPath(); pen.arc(0, 0, (14 + 26 * (1 - left)) * bit.size, 0, TAU); pen.fill();
+    } else if (bit.kind === 'chip') { // a splinter of ice
+      pen.fillStyle = '#c8f4ff'; pen.strokeStyle = '#ffffff'; pen.lineWidth = 2; pen.beginPath(); for (const [x, y] of [[-9, 2], [-2, -9], [10, -3], [3, 9]]) pen.lineTo(x * bit.size, y * bit.size); pen.closePath(); pen.fill(); pen.stroke();
+    } else if (bit.kind === 'bubble') {
+      const r = 13 * bit.size * (0.6 + 0.4 * (1 - left)); pen.fillStyle = 'rgba(150,235,255,0.25)'; pen.strokeStyle = '#d8ffff'; pen.lineWidth = 2.6; pen.beginPath(); pen.arc(0, 0, r, 0, TAU); pen.fill(); pen.stroke(); pen.fillStyle = '#ffffff'; pen.beginPath(); pen.arc(-r * 0.35, -r * 0.4, r * 0.18, 0, TAU); pen.fill();
     } else if (bit.kind === 'star') {
       pen.fillStyle = '#fff3a0'; pen.beginPath(); for (let point = 0; point < 8; point += 1) { const r = (point % 2 ? 4 : 15) * bit.size * (0.4 + 0.6 * left); pen.lineTo(Math.cos((point * TAU) / 8) * r, Math.sin((point * TAU) / 8) * r); } pen.closePath(); pen.fill();
     } else { pen.globalCompositeOperation = 'lighter'; pen.fillStyle = bit.kind === 'ember' ? '#ff5a30' : bit.kind === 'gleam' ? '#7df4ff' : '#ffd84a'; pen.beginPath(); pen.arc(0, 0, 6 * bit.size * left, 0, TAU); pen.fill(); }

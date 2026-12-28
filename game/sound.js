@@ -1,10 +1,10 @@
-// Every sound is made here, from oscillators and noise: no sound files. The tune gains a player with each speed, and
-// the whole drum kit comes in for the last ten seconds. M turns it all off.
+// Every sound is made here, from oscillators and noise: no sound files. With every level the tune gains a player and goes
+// up half a tone, and the whole drum kit comes in for the last ten seconds. M turns it all off.
 import { beltX } from './sushi-bar.js';
 
 let air = null; let master = null; let music = null; let hiss = null; let door = null; let muted = false;
 let beat = 0; let nextAt = 0; let playing = false; let timer = 0; let stage = 0; let rush = false; let heat = 0;
-let stretch = null; let roll = null;
+let stretch = null; let roll = null; let cold = null; let blaze = false;
 const LOUD = 1.25;
 const BAND = 0.26; // the band plays under everything that matters
 
@@ -30,13 +30,15 @@ export function openSound() {
   const round = air.createWaveShaper(); round.curve = Float32Array.from({ length: 1025 }, (_, index) => { const x = index / 512 - 1; const far = Math.abs(x); return Math.sign(x) * (far < 0.7 ? far : 0.7 + 0.28 * Math.tanh((far - 0.7) / 0.28)); }); squeeze.connect(round); // a peak is bent, never cut off
   door = air.createGain(); door.gain.value = muted ? 0 : 1; round.connect(door); door.connect(air.destination);
   master = air.createGain(); master.gain.value = LOUD; master.connect(squeeze);
-  music = air.createGain(); music.gain.value = BAND; music.connect(master);
+  music = air.createGain(); music.gain.value = BAND; cold = air.createBiquadFilter(); cold.type = 'lowpass'; cold.frequency.value = 20000; cold.Q.value = 0.4; music.connect(cold); cold.connect(master);
   const room = roomEcho(); room.connect(squeeze); for (const [from, share] of [[master, 0.13], [music, 0.3]]) { const send = air.createGain(); send.gain.value = share; from.connect(send); send.connect(room); } // the band sits further back
   hiss = air.createBuffer(1, air.sampleRate, air.sampleRate); const data = hiss.getChannelData(0); let seed = 1;
   for (let index = 0; index < data.length; index += 1) { seed = (seed * 16807) % 2147483647; data[index] = (seed / 1073741823.5) - 1; }
 }
 /** The band holds its breath for a moment, so that the hit is heard. */
 function hush(depth, seconds) { const { gain } = music; const now = air.currentTime; gain.cancelScheduledValues(now); gain.setTargetAtTime(BAND * depth, now, 0.012); gain.setTargetAtTime(BAND, now + seconds, 0.12); }
+/** While everything is frozen the band plays as if from under the ice. */
+function chill(on) { cold.frequency.cancelScheduledValues(air.currentTime); cold.frequency.setTargetAtTime(on ? 520 : 20000, air.currentTime, on ? 0.08 : 0.2); }
 /** From -1, the far left of the picture, to 1; the ears get most of the way there. */
 const earOf = (x) => Math.max(-0.75, Math.min(0.75, (x / 640 - 1) * 0.75));
 function aside(last, ear, out) { if (!ear || !air.createStereoPanner) { last.connect(out); return; } const pan = air.createStereoPanner(); pan.pan.value = ear; last.connect(pan); pan.connect(out); }
@@ -64,7 +66,9 @@ function breath({ hz = 2000, to = hz, at = 0, long = 0.15, loud = 0.2, kind = 'b
   swell(level.gain, loud, start, soft, long);
   source.connect(filter); filter.connect(level); aside(level, ear, out); source.start(start, (start * 7.3) % 0.8); source.stop(start + long + 0.03);
 }
-const pitch = (steps, from = 220) => from * 2 ** (steps / 12);
+/** The key everything is in: half a tone higher on every floor. */
+const lift = () => 2 ** (stage / 12);
+const pitch = (steps, from = 220) => from * lift() * 2 ** (steps / 12);
 const CLIMB = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27, 29, 31];
 
 /** The arm creaks upward for as long as it grows. */
@@ -102,28 +106,37 @@ const SOUNDS = {
   'first-yoink': () => { breath({ hz: 600, to: 5200, long: 0.2, loud: 0.3 }); note({ hz: 240, to: 1100, long: 0.2, loud: 0.22, shape: 'sawtooth', low: 2600 }); note({ hz: 120, to: 60, at: 0.17, long: 0.12, loud: 0.5, shape: 'sine' }); SOUNDS.eat({ count: 4 }, 0.24); for (let index = 0; index < 5; index += 1) note({ hz: 190 - index * 14, to: 90, at: 0.34 + index * 0.06, long: 0.1, loud: 0.22, shape: 'sine' }); },
   reach: () => startStretch(),
   'let-go': ({ count }) => { stopStretch(); breath({ hz: 700, to: 4800, long: 0.17, loud: 0.42 + Math.min(0.3, count * 0.04) }); note({ hz: 260, to: 900 + count * 60, long: 0.16, loud: 0.24, shape: 'sawtooth', low: 2600 }); },
-  stick: ({ count, kind, x = 640 }) => { const step = CLIMB[Math.min(CLIMB.length - 1, count - 1)]; const ear = earOf(x); note({ hz: pitch(step, 440), long: 0.2, loud: 0.3, ear }); note({ hz: pitch(step, 880), long: 0.12, loud: 0.12, shape: 'sine', ear }); breath({ hz: 1400, to: 500, long: 0.05, loud: 0.14, ear }); if (kind === 'life') for (const [index, steps] of [0, 7, 12].entries()) note({ hz: pitch(steps, 587), at: index * 0.06, long: 0.34, loud: 0.16, shape: 'sine' }); if (kind === 'gold') for (let index = 0; index < 4; index += 1) note({ hz: pitch([12, 16, 19, 24][index], 660), at: index * 0.045, long: 0.2, loud: 0.1, shape: 'sine' }); },
+  stick: ({ count, kind, x = 640 }) => { const step = CLIMB[Math.min(CLIMB.length - 1, count - 1)]; const ear = earOf(x); note({ hz: pitch(step, 440), long: 0.2, loud: 0.3, ear }); note({ hz: pitch(step, 880), long: 0.12, loud: 0.12, shape: 'sine', ear }); breath({ hz: 1400, to: 500, long: 0.05, loud: 0.14, ear }); if (kind === 'fried') for (let index = 0; index < 5; index += 1) breath({ hz: 3600 + (index % 2) * 1600, to: 2200, long: 0.03, loud: 0.42, at: index * 0.026, sharp: 3, ear }); // crisp
+    if (kind === 'life' || TOY_SOUNDS[kind]) for (const [index, steps] of [0, 7, 12].entries()) note({ hz: pitch(steps, 587), at: index * 0.06, long: 0.34, loud: 0.16, shape: 'sine' }); if (kind === 'gold') for (let index = 0; index < 4; index += 1) note({ hz: pitch([12, 16, 19, 24][index], 660), at: index * 0.045, long: 0.2, loud: 0.1, shape: 'sine' }); },
   eat: ({ count, close, gold }, at = 0) => {
     breath({ hz: 900, to: 240, at, long: 0.07, loud: 0.34 }); note({ hz: 170, to: 70, at, long: 0.1, loud: 0.42, shape: 'sine' }); breath({ hz: 1100, to: 300, at: at + 0.09, long: 0.06, loud: 0.22 });
     const coins = Math.min(9, 1 + count); for (let index = 0; index < coins; index += 1) note({ hz: pitch(CLIMB[Math.min(CLIMB.length - 1, index + (gold ? 3 : 0))], 660), at: at + 0.06 + index * 0.042, long: 0.18, loud: 0.13, shape: index % 2 ? 'triangle' : 'square', low: 4200 });
     if (close) for (const step of [0, 4, 7, 12]) note({ hz: pitch(step, 880), at: at + 0.1, long: 0.4, loud: 0.08, shape: 'sine' });
   },
-  count: ({ beat, times = 2, x }) => { const up = 2 ** (CLIMB[times - 2] / 12) * (beat === 3 ? 1 : 1.335); const ear = earOf(x); note({ hz: 1047 * up, to: 960 * up, long: 0.07, loud: 0.3, soft: 0.001, ear }); note({ hz: 2620 * up, long: 0.03, loud: 0.1, shape: 'sine', soft: 0.001, ear }); breath({ hz: 3400, long: 0.02, loud: 0.2, sharp: 2, ear }); }, // tock, tock, and then it is golden
+  count: ({ beat, times = 2, x }) => { const up = lift() * 2 ** (CLIMB[times - 2] / 12) * (beat === 3 ? 1 : 1.335); const ear = earOf(x); note({ hz: 1047 * up, to: 960 * up, long: 0.07, loud: 0.3, soft: 0.001, ear }); note({ hz: 2620 * up, long: 0.03, loud: 0.1, shape: 'sine', soft: 0.001, ear }); breath({ hz: 3400, long: 0.02, loud: 0.2, sharp: 2, ear }); }, // tock, tock, and then it is golden
   'gold-row': ({ lands }) => { hush(0.3, lands); for (let index = 0; index < 4; index += 1) for (const [times, loud] of [[1, 0.2], [2.76, 0.05]]) note({ hz: pitch([0, 4, 7, 12][index], 880) * times, at: index * 0.1, long: 0.5, loud, shape: 'sine' }); startRoll(lands); },
   jackpot: () => {
     hush(0.2, 0.5); breath({ hz: 7000, to: 3000, long: 0.8, loud: 0.3, kind: 'highpass', sharp: 0.5 }); note({ hz: 140, to: 48, long: 0.3, loud: 0.7, shape: 'sine' });
     for (const step of [0, 4, 7, 12]) note({ hz: pitch(step, 440), long: 0.55, loud: 0.1, shape: 'sawtooth', low: 2600 });
     for (let index = 0; index < 11; index += 1) note({ hz: pitch([12, 16, 19, 24][index % 4] + 12 * Math.floor(index / 8), 440), at: 0.06 + index * 0.05, long: 0.14, loud: 0.12, shape: 'square', low: 5200 });
   },
+  'toy-comes': ({ belt }) => { const ear = earOf(beltX(belt)); [12, 19, 24].forEach((step, index) => { note({ hz: pitch(step, 880), at: index * 0.09, long: 0.3, loud: 0.16, shape: 'sine', ear }); note({ hz: pitch(step, 881.5), at: index * 0.09 + 0.012, long: 0.26, loud: 0.07, ear }); }); },
+  toy: ({ kind }) => TOY_SOUNDS[kind](),
+  'toy-fades': () => { for (let index = 0; index < 5; index += 1) note({ hz: pitch(19 - index * 2, 880), at: index * 0.2, long: 0.07, loud: 0.2, shape: 'square', low: 4200 }); },
+  'toy-over': ({ kind }) => {
+    if (kind === 'ice') { chill(false); for (let index = 0; index < 7; index += 1) breath({ hz: 5200 - index * 420, long: 0.035, loud: 0.42, at: index * index * 0.008, sharp: 5, ear: index % 2 ? 0.5 : -0.5 }); for (const hz of [2380, 3170, 4210]) note({ hz, at: 0.05, long: 0.3, loud: 0.07, shape: 'sine' }); return; }
+    blaze = false; note({ hz: 520, to: 170, long: 0.3, loud: 0.16, shape: 'triangle' });
+  },
+  pop: ({ times, x }) => { const ear = earOf(x); hush(0.1, 0.3); note({ hz: 380, to: 2300, long: 0.05, loud: 0.6, shape: 'sine', soft: 0.001, ear }); breath({ hz: 5200, to: 1500, long: 0.06, loud: 0.5, ear }); for (let index = 0; index < 5; index += 1) note({ hz: 700 + index * 260, to: 1500 + index * 330, at: 0.09 + index * 0.05, long: 0.06, loud: 0.16, shape: 'sine', ear: index % 2 ? 0.4 : -0.4 }); SOUNDS.close({ times }); },
   life: () => { [0, 4, 7, 12, 16].forEach((step, index) => { note({ hz: pitch(step, 587), at: 0.05 + index * 0.07, long: index === 4 ? 0.6 : 0.2, loud: 0.2, shape: 'triangle' }); note({ hz: pitch(step + 12, 587), at: 0.05 + index * 0.07, long: index === 4 ? 0.5 : 0.14, loud: 0.06, shape: 'sine' }); }); },
   golden: ({ times = 2, x, lesson = 0 }) => { if (lesson) { hush(0.4, 0.3); note({ hz: 330, to: 82, long: 0.55, loud: 0.3, shape: 'sine' }); breath({ hz: 2600, to: 260, long: 0.6, loud: 0.26, soft: 0.03 }); } // time slows down
-    const up = 2 ** (CLIMB[times - 2] / 12); const ear = earOf(x); note({ hz: 2093 * up, long: 0.2, loud: 0.3, shape: 'sine', soft: 0.001, ear }); note({ hz: 3136 * up, at: 0.03, long: 0.16, loud: 0.14, shape: 'sine', soft: 0.001, ear }); }, // ting: now
+    const up = lift() * 2 ** (CLIMB[times - 2] / 12); const ear = earOf(x); note({ hz: 2093 * up, long: 0.2, loud: 0.3, shape: 'sine', soft: 0.001, ear }); note({ hz: 3136 * up, at: 0.03, long: 0.16, loud: 0.14, shape: 'sine', soft: 0.001, ear }); }, // ting: now
   cooled: () => { breath({ hz: 1500, to: 260, long: 0.3, loud: 0.12 }); },
   burp: ({ count }) => burp(count),
   plate: ({ record }) => { (record ? [0, 7, 12, 16, 19, 24] : [7, 12, 19]).forEach((step, index, all) => note({ hz: pitch(step, 440), at: index * 0.075, long: index === all.length - 1 ? 0.45 : 0.14, loud: 0.17, shape: 'triangle' })); },
   empty: () => { stopStretch(); note({ hz: 220, to: 150, long: 0.12, loud: 0.1 }); },
   miss: ({ danger, x }) => { if (danger === 'snapper') { const ear = earOf(x); breath({ hz: 2600, to: 700, long: 0.06, loud: 0.4, ear }); note({ hz: 420, to: 150, long: 0.07, loud: 0.22, shape: 'square', low: 1800, ear }); } },
-  close: ({ times = 2 }) => { const up = 2 ** (CLIMB[times - 2] / 12); hush(0.15, 0.32); note({ hz: 1320 * up, to: 2640 * up, long: 0.35, loud: 0.24, shape: 'sine' }); note({ hz: 660 * up, to: 1320 * up, long: 0.35, loud: 0.14 }); breath({ hz: 6000, to: 900, long: 0.4, loud: 0.3, soft: 0.02 });
+  close: ({ times = 2 }) => { const up = lift() * 2 ** (CLIMB[times - 2] / 12); hush(0.15, 0.32); note({ hz: 1320 * up, to: 2640 * up, long: 0.35, loud: 0.24, shape: 'sine' }); note({ hz: 660 * up, to: 1320 * up, long: 0.35, loud: 0.14 }); breath({ hz: 6000, to: 900, long: 0.4, loud: 0.3, soft: 0.02 });
     for (let index = 0; index < times - 2; index += 1) note({ hz: pitch(CLIMB[times - 2 + index], 1320), at: 0.1 + index * 0.05, long: 0.22, loud: 0.12, shape: 'square', low: 5000 }); // hotter and hotter
     note({ hz: 90, to: 50, long: 0.3, loud: 0.4, shape: 'sine' }); },
   bite: ({ danger }) => {
@@ -142,7 +155,8 @@ const SOUNDS = {
     for (let index = 0; index < 6; index += 1) breath({ hz: index % 2 ? 6400 : 3000, to: index % 2 ? 3400 : 6800, at: index * 0.2, long: 0.16, loud: 0.2 + index * 0.05, sharp: 5, soft: 0.04 }); // he sharpens the knife
     note({ hz: 220, to: 620, long: 1.2, loud: 0.06, shape: 'sawtooth', low: 1500, soft: 0.2 }); },
   chop: () => { note({ hz: 130, to: 40, long: 0.24, loud: 0.7, shape: 'sine' }); breath({ hz: 4200, to: 600, long: 0.1, loud: 0.4 }); for (const hz of [1870, 2790, 3950]) note({ hz, long: 0.5, loud: 0.05, shape: 'sine' }); },
-  level: ({ level }) => { stage = level; for (let index = 0; index < 3; index += 1) note({ hz: pitch(CLIMB[level + index * 2], 440), at: index * 0.08, long: index === 2 ? 0.4 : 0.2, loud: 0.13, shape: 'square', low: 3400 }); }, // in the key of the tune, a step higher each time
+  level: ({ level }) => { stage = level; for (let index = 0; index < 3; index += 1) note({ hz: pitch(CLIMB[level + index * 2], 440), at: index * 0.08, long: index === 2 ? 0.4 : 0.2, loud: 0.13, shape: 'square', low: 3400 }); // in the key of the tune, a step higher each time
+    note({ hz: 74, to: 168, long: 1, bend: 0.8, loud: 0.26, shape: 'sawtooth', low: 420, soft: 0.12 }); breath({ hz: 260, to: 720, long: 0.95, loud: 0.2, soft: 0.2 }); for (const [hz, loud] of [[24, 0.2], [31, 0.1]]) note({ hz: pitch(hz, 440), at: 0.98, long: 0.7, loud, shape: 'sine' }); note({ hz: 96, to: 60, at: 0.98, long: 0.12, loud: 0.3, shape: 'sine' }); }, // the lift: up it goes, and ding
   'last-rush': () => { rush = true; for (let index = 0; index < 6; index += 1) note({ hz: index % 2 ? 1568 : 1175, at: index * 0.09, long: 0.12, loud: 0.13, shape: 'square', low: 4000 }); },
   tick: ({ left }) => { note({ hz: left <= 3 ? 1760 : 1175, long: 0.12, loud: 0.34, shape: 'square', low: 4600 }); note({ hz: left <= 3 ? 880 : 588, long: 0.1, loud: 0.2, shape: 'sine' }); },
   over: ({ how }) => { stopStretch(); stopRoll(); if (how === 'time') for (let ring = 0; ring < 5; ring += 1) for (const hz of [1244, 2093, 3322]) note({ hz, at: ring * 0.09, long: ring === 4 ? 0.7 : 0.16, loud: hz > 3000 ? 0.07 : 0.17, shape: 'sine' }); }, // the bell
@@ -151,6 +165,15 @@ const SOUNDS = {
     if (how === 'caught' && !record) [[0, 392], [0.2, 370], [0.4, 349], [0.6, 311]].forEach(([at, hz], index) => note({ hz, to: index === 3 ? hz * 0.93 : hz, at: at + 0.22, long: index === 3 ? 0.7 : 0.22, loud: 0.16, shape: 'sawtooth', low: 1300, soft: 0.03 }));
     else [0, 4, 7, 12, 7, 12, 16].forEach((step, index) => note({ hz: pitch(step, 523), at: 0.2 + index * 0.085, long: 0.24, loud: 0.13, shape: 'square', low: 3600 }));
   },
+};
+
+/** What each toy sounds like when it goes off. */
+const TOY_SOUNDS = {
+  ice: () => { hush(0.2, 0.5); chill(true); [36, 31, 29, 27, 24, 22, 19, 17, 15, 12].forEach((step, index) => note({ hz: pitch(step, 440), at: index * 0.045, long: 0.55 - index * 0.02, loud: 0.13, shape: 'sine', ear: index % 2 ? 0.5 : -0.5 })); breath({ hz: 9000, to: 2400, long: 0.9, loud: 0.3, kind: 'highpass', sharp: 0.6, soft: 0.04 }); note({ hz: 170, to: 42, long: 0.4, loud: 0.6, shape: 'sine' }); },
+  bubble: () => { hush(0.4, 0.4); for (let index = 0; index < 8; index += 1) note({ hz: 240 + index * 90, to: 520 + index * 190, at: index * 0.06, long: 0.09, loud: 0.36, shape: 'sine', ear: index % 2 ? 0.45 : -0.45 }); note({ hz: pitch(24, 440), at: 0.48, long: 0.5, loud: 0.14, shape: 'sine' }); },
+  magnet: () => { hush(0.3, 0.5); for (const hz of [92, 93.4, 184]) note({ hz, to: hz * 2.5, long: 0.75, loud: 0.17, shape: 'sawtooth', low: 1500, soft: 0.05 }); for (let index = 0; index < 6; index += 1) note({ hz: 1900, to: 700, at: 0.1 + index * 0.1, long: 0.08, loud: 0.12, shape: 'square', low: 3000, ear: index % 2 ? 0.4 : -0.4 }); note({ hz: 150, to: 52, at: 0.62, long: 0.3, loud: 0.55, shape: 'sine' }); },
+  wasabi: () => { hush(0.15, 0.7); blaze = true; note({ hz: 480, to: 1250, long: 0.62, bend: 0.2, loud: 0.24, shape: 'sawtooth', low: 2600 }); breath({ hz: 260, to: 1500, long: 1, loud: 0.85, sharp: 0.5, soft: 0.05 }); breath({ hz: 2600, to: 6000, long: 0.8, loud: 0.3, sharp: 0.6, soft: 0.1 }); note({ hz: 120, to: 38, long: 0.6, loud: 0.7, shape: 'sine' });
+    for (let index = 0; index < 12; index += 1) breath({ hz: 4200 + (index % 3) * 900, long: 0.025, loud: 0.3, at: 0.3 + index * 0.07, sharp: 7, ear: index % 2 ? 0.5 : -0.5 }); }, // and it sizzles
 };
 
 export function hear(event) {
@@ -180,9 +203,14 @@ function playStep(step, at) {
   if (stage >= 3 && (place === 3 || place === 6 || place === 11)) [12, 15, 19].forEach((tone, index) => note({ hz: pitch(tone, root * 2), at: when, long: 0.1, loud: 0.15, shape: 'sawtooth', low: 2400, ear: (index - 1) * 0.5, out: music }));
   if (stage >= 3 && (place === 4 || place === 12)) breath({ hz: 1700, to: 1000, at: when, long: 0.11, loud: 0.55, sharp: 0.7, out: music }); // a brush on the snare
   if (stage >= 4) { const top = BRIGHT[place]; if (top !== null) note({ hz: pitch(top, root * 2), at: when, long: 0.18, loud: 0.17, shape: 'square', low: 3600, ear: 0.25, out: music }); }
-  if (heat >= 1) { // the paw is on fire, and somebody claps along
-    if (place % 4 === 2) breath({ hz: 6800, to: 5200, at: when, long: 0.08, loud: 0.3 + 0.06 * heat, kind: 'highpass', ear: -0.3, out: music });
-    if (heat >= 2 && (place === 4 || place === 12 || heat >= 4 && place === 14)) for (const late of [0, 0.013, 0.027]) breath({ hz: 1500, to: 1100, at: when + late, long: late ? 0.1 : 0.02, loud: 0.9, sharp: 1.6, ear: 0.15, out: music });
+  // every floor has a sound of its own: bubbles in the aquarium, hammers in the engine room, a gong in the vault
+  if (stage === 2 && (place === 5 || place === 13)) for (const late of [0, 0.07]) note({ hz: 320 + late * 3000, to: 760 + late * 4200, at: when + late, long: 0.07, loud: 0.42, shape: 'sine', ear: place === 5 ? -0.5 : 0.5, out: music });
+  if (stage === 3 && (place === 0 || place === 8 || place === 14)) for (const [hz, loud] of [[834, 0.2], [1391, 0.15], [2207, 0.1]]) note({ hz, at: when, long: 0.16, loud, shape: 'square', low: 5000, soft: 0.001, ear: place === 8 ? 0.5 : -0.5, out: music });
+  if (stage === 4 && bar % 2 === 0 && place === 0) for (const [times, loud] of [[1, 0.5], [2.01, 0.3], [2.74, 0.2], [4.1, 0.1]]) note({ hz: 98 * lift() * times, at: when, long: 1.7, loud, shape: 'sine', out: music });
+  const warm = blaze ? Math.max(3, heat) : heat;
+  if (warm >= 1) { // the paw is on fire, and somebody claps along
+    if (place % 4 === 2) breath({ hz: 6800, to: 5200, at: when, long: 0.08, loud: 0.3 + 0.06 * warm, kind: 'highpass', ear: -0.3, out: music });
+    if (warm >= 2 && (place === 4 || place === 12 || warm >= 4 && place === 14)) for (const late of [0, 0.013, 0.027]) breath({ hz: 1500, to: 1100, at: when + late, long: late ? 0.1 : 0.02, loud: 0.9, sharp: 1.6, ear: 0.15, out: music });
   }
   if (rush || stage >= 4 && place % 8 === 0) { if (place % 4 === 0) { note({ hz: 150, to: 44, at: when, long: 0.18, loud: 0.62, shape: 'sine', out: music }); } if (rush && place % 8 === 4) breath({ hz: 1900, to: 900, at: when, long: 0.13, loud: 1.2, sharp: 0.7, out: music }); if (rush) breath({ hz: 9000, at: when, long: 0.03, loud: 0.28, kind: 'highpass', ear: 0.3, out: music }); }
 }
@@ -198,7 +226,7 @@ export function pump(ahead = 0.16) {
 export function playMusic(how, fresh = false) {
   if (!air) return;
   if (how === 'off') { playing = false; window.clearInterval(timer); stopStretch(); stopRoll(); return; }
-  if (fresh || how === 'later') { beat = 0; stage = 0; rush = false; heat = 0; }
+  if (fresh || how === 'later') { beat = 0; stage = 0; rush = false; heat = 0; blaze = false; chill(false); }
   music.gain.cancelScheduledValues(air.currentTime); music.gain.setTargetAtTime(how === 'later' ? BAND * 0.6 : BAND, air.currentTime, 0.02);
   playing = true; nextAt = air.currentTime + (how === 'later' ? 1.9 : 0.04); window.clearInterval(timer); timer = window.setInterval(() => pump(), 40); pump();
 }
