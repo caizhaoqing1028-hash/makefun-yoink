@@ -62,7 +62,7 @@ export function toysHome(run) {
     if (toys.on === 'ice') thaw(run);
     toys.on = kind; toys.left = TOYS[kind].seconds;
     if (isSafe(run)) clearTheBar(run);
-    if (kind === 'wasabi') for (const rider of run.riders) if (rider.kind === 'snapper') fry(rider);
+    if (kind === 'wasabi') for (const rider of run.riders) if (rider.kind === 'snapper') fry(rider).friedAt = run.moved;
   }
   return found.length;
 }

@@ -41,6 +41,10 @@ const TRAILS = { snapper: '255,84,50', gold: '255,214,90', life: '110,240,255', 
 const LIFT_SECONDS = 1.05;
 /** From the paw coming home to the first bite. */
 const CHEW_AT = 0.17;
+/** A toy goes off in the mouth, just after the first bite. */
+const TOY_AT = CHEW_AT + 0.06;
+/** The fire takes this long to get to a belt. */
+const fireAt = (belt) => TOY_AT + 0.12 + (850 - beltX(belt)) / 2600;
 const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', chef: 'CHOPPED!' };
 
 /** `best` is the score to beat, 0 if there is none yet. */
@@ -135,7 +139,6 @@ function feelEvent(view, run, event) {
       word(feel, '+1 LIFE!', PRICE_X - 6, ARM_Y - 96, 64, { face: '#8ff6ff', side: '#0a4fc0', turn: -0.04, life: 1.0, rise: 26 });
       break;
     }
-    case 'toy': toyGoesOff(view, run, event.kind); break;
     case 'toy-over': {
       if (event.kind === 'ice') { jolt(feel, 5); for (const rider of run.riders) if (rider.kind === 'snapper') burst(feel, 'chip', beltX(rider.belt), rider.y, 12, { speed: 420, up: 160, life: 0.6 }); }
       break;
@@ -201,7 +204,7 @@ function toyGoesOff(view, run, kind) {
   if (kind === 'ice') { jolt(feel, 9, 0.3, '#c8f6ff'); for (let belt = 0; belt < run.belts.length; belt += 1) burst(feel, 'chip', beltX(belt), 300 + belt * 60, 9, { speed: 560, up: 120, life: 0.8 }); setMood(view, 'happy', 0.7); }
   if (kind === 'bubble') { burst(feel, 'bubble', PAW_HOME, ARM_Y, 30, { speed: 420, up: 60, life: 1.1 }); setMood(view, 'burp', 0.6); }
   if (kind === 'magnet') { ring(feel, PAW_HOME - 40, ARM_Y, '#8ff6ff', 420); jolt(feel, 6); setMood(view, 'star', 0.7); }
-  if (kind === 'wasabi') { view.blaze = 0; jolt(feel, 20, 0.3, '#d8ff6a'); setMood(view, 'scream', 0.62); for (const rider of run.riders) if (rider.kind === 'fried') view.later.push({ at: view.time + 0.16 + (850 - beltX(rider.belt)) / 2600, act: () => { burst(feel, 'star', beltX(rider.belt), rider.y, 8, { speed: 420, up: 180, life: 0.6 }); ring(feel, beltX(rider.belt), rider.y, '#ffe36a', 170); } }); }
+  if (kind === 'wasabi') { view.blaze = 0; jolt(feel, 20, 0.3, '#d8ff6a'); setMood(view, 'fire', 0.8); for (const rider of run.riders) if (rider.kind === 'fried') view.later.push({ at: view.time + fireAt(rider.belt) - TOY_AT, act: () => { burst(feel, 'star', beltX(rider.belt), rider.y, 8, { speed: 420, up: 180, life: 0.6 }); ring(feel, beltX(rider.belt), rider.y, '#ffe36a', 170); } }); }
 }
 
 /** The score has gone past something: the next rank, or the best night so far. It is said on the counter, out of the way. */
@@ -215,7 +218,10 @@ function callOut(view, hear) {
 
 export function stepView(view, run, dt, hear = () => {}) {
   view.hear = hear;
-  for (const event of run.events) { feelEvent(view, run, event); hear(event, run); }
+  for (const event of run.events) {
+    if (event.type === 'toy') { view.later.push({ at: view.time + TOY_AT, act: () => { if (run.over) return; toyGoesOff(view, run, event.kind); hear(event, run); } }); continue; } // first it has to go down
+    feelEvent(view, run, event); hear(event, run);
+  }
   run.events.length = 0;
   view.time += dt; stepFeel(view.feel, dt * Math.max(0.04, paceOf(run)), dt);
   view.tilt.step(dt); view.squash.step(dt); view.lean.step(dt); view.stake.step(dt);
@@ -289,6 +295,7 @@ function drawGoldRow(pen, run, view) {
 export function drawRiders(pen, run, view) {
   for (const rider of run.riders) {
     if (rider.kind === 'snapper') continue;
+    if (run.moved - rider.friedAt < fireAt(rider.belt)) { for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer); continue; } // the fire is on its way
     const x = beltX(rider.belt); const bob = Math.sin(view.time * 5 + rider.id) * 0.03;
     const past = ((rider.y - ARM_Y) * (run.belts[rider.belt].way) - 50) / 70; // out of reach, and it looks it
     pen.save(); pen.globalAlpha *= 1 - 0.68 * Math.min(1, Math.max(0, past));

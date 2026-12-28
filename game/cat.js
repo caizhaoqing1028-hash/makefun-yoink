@@ -116,6 +116,7 @@ export const FEELINGS = {
   greedy: { mouth: 'greedy', pupil: 1.42, brow: 0.7, browTilt: 0.25 },
   alarmed: { ears: 'back', mouth: 'teeth', pupil: 0.82, brow: 0.6, browTilt: 0.8, sweat: 1 },
   terror: { ears: 'back', mouth: 'scream', pupil: 0.46, brow: 0.9, browTilt: 1, sweat: 1 },
+  fire: { ears: 'back', mouth: 'scream', pupil: 0.62, brow: 0.8, browTilt: -0.95, cheeks: 1 },
   gulp: { mouth: 'scream', pupil: 1.5, brow: 0.8, browTilt: 0.2 },
   full: { mouth: 'full', eyes: 'joy', cheeks: 1 },
   happy: { mouth: 'happy', eyes: 'joy' },

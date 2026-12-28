@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31/caizhaoqing1028-hash/makefun-yoink/rank.svg)](https://make.fun/bounty/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31)
 [![reward](https://make.fun/badge/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31/caizhaoqing1028-hash/makefun-yoink/reward.svg)](https://make.fun/bounty/u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31?utm_source=github&utm_medium=readme&utm_campaign=u-kaji-titi-neon-arcade-sprint-best-60-second-arcade-ff334e31)
 
-A sixty-second arcade game for one key. You are a cat at a neon sushi bar, and none of it is yours.
+A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and none of it is yours.
 
 **Hold to reach. Let go to yoink.** The arm grows across four belts for as long as the key is down, and every piece of
 sushi it touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there
@@ -26,22 +26,26 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 
 ## The sixty seconds
 
-| Seconds | Speed | What joins in |
-|---|---|---|
-| 0 | 1 of 5 | snappers ride in and bite the arm |
-| 12 | 2 of 5 | a swordfish charges down a belt that flashes red |
-| 24 | 3 of 5 | an octopus ties up an arm that lingers |
-| 36 | 4 of 5 | two belts turn round, and danger comes from both sides |
-| 48 | 5 of 5 | the chef chops the whole bar |
-| 50 | | the bar turns gold and sushi pays double |
+Every twelve seconds the lift goes up a floor: another place, faster belts, something new that bites, and a toy to steal.
 
-- Sushi is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every speed pays more than
-  the last: at speed 5 everything is worth five times as much.
-- Every speed ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
+| Seconds | Level | Where | What joins in | The toy |
+|---|---|---|---|---|
+| 0 | 1 of 5 | the sushi bar | snappers ride in and bite the arm | |
+| 12 | 2 of 5 | the fish market | a swordfish charges down a belt that flashes red | **ice** freezes everything that bites |
+| 24 | 3 of 5 | the aquarium | an octopus ties up an arm that lingers | **bubble**: the next bite only bursts it |
+| 36 | 4 of 5 | the engine room | two belts turn round, and danger comes from both sides | **magnet**: sushi flies to the arm |
+| 48 | 5 of 5 | the chef's vault | the chef chops the whole bar | **wasabi** breath fries the snappers, and then they are food |
+| 50 | | | the vault lights up and sushi pays double | |
+
+- Sushi is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every level pays more than
+  the last: on level 5 everything is worth five times as much.
+- A toy rides by in a cyan bubble with teeth behind it. Bring it home and it goes off at once; there is no second key.
+  While ice or wasabi keeps the bar safe, every haul counts as a close call.
+- Every level ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
 - The last moment before a bite is golden: a white ring closes on the spot, a beat at a time, and on the third beat it
   turns gold. Let go while it is gold and the teeth shut on air and the haul counts twice. Do it again on the next haul and
-  it counts three times, then four, then five, and the paw is on fire. The gold lasts half a second at speed 1 and 0.30 at
-  speed 5, the same every time, so the finger can learn it. For somebody new the first two rings go by in slow motion.
+  it counts three times, then four, then five, and the paw is on fire. The gold lasts half a second on level 1 and 0.30 on
+  level 5, the same every time, so the finger can learn it. For somebody new the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND.
 
