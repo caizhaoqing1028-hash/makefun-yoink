@@ -83,6 +83,7 @@ function feelEvent(view, run, event) {
     case 'stick': {
       burst(feel, 'rice', event.x, ARM_Y, 6, { speed: 260, up: 120, life: 0.45 });
       if (event.kind === 'gold') { burst(feel, 'star', event.x, ARM_Y, 12, { speed: 460, life: 0.7 }); ring(feel, event.x, ARM_Y, '#ffe36a', 170); feel.words = feel.words.filter((other) => !other.rich); word(feel, 'GOLD!', event.x, ARM_Y - 96, 54, { face: '#ffe36a', side: '#b85a00', life: 0.7, rich: true }); }
+      else if (event.count > 1) word(feel, `×${event.count}`, event.x, ARM_Y - 82, 38 + Math.min(10, event.count) * 3, { face: '#ffe36a', side: '#8a3a00', turn: event.count % 2 ? 0.08 : -0.08, life: 0.5, rise: 34 }); // what the count does to the price
       view.stake.kick(5);
       break;
     }
