@@ -1,35 +1,37 @@
-// What the banners say about the toys is what they do: "nothing can bite", "let them bite", "sushi flies to you", "the teeth are fried".
+// What the banners say about the toys is what they do: "nothing can bite", "let them bite", "sushi flies to you", "the
+// teeth are fried", "faster than teeth", "all sushi is gold".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
 import { LEVELS, LEVEL_SECONDS } from '../game/5-levels-each-faster-with-a-new-danger.js';
-import { FRIED_WORTH, TOYS, isSafe, isToy } from '../game/4-toys-ice-bubble-magnet-wasabi.js';
+import { FRIED_WORTH, TOYS, isSafe, isToy } from '../game/6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { payRate } from '../game/last-10-seconds-pay-double.js';
 import { ARM_Y, BELTS, PAW_FULL, beltX } from '../game/sushi-bar.js';
+import { GOLD_WORTH } from '../game/longer-arm-bigger-haul-bigger-risk.js';
 import { play, watchful } from './players.mjs';
 
 const STEP = 1 / 120; const KINDS = Object.keys(TOYS);
 /** An empty bar in the middle of a level, with nothing on its way. */
-function quiet(level) { const run = newRun(5); run.clock = level * LEVEL_SECONDS + 2; run.level = level; run.rows = 99; run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; run.toys.home = KINDS.filter((kind) => TOYS[kind].level === level); for (const belt of run.belts) belt.want = 99999; for (const belt of LEVELS[level].up) run.belts[belt].way = -1; return run; }
+function quiet(level) { const run = newRun(5); run.clock = level * LEVEL_SECONDS + 2; run.level = level; run.rows = 99; run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; run.toys.home = run.toys.floors.slice(); for (const belt of run.belts) belt.want = 99999; for (const belt of LEVELS[level].up) run.belts[belt].way = -1; return run; }
 const until = (run, held, stop, limit = 5) => { let t = 0; for (; t < limit && !stop(run); t += STEP) stepRun(run, STEP, held); return t; };
 /** The toy is on the arm, and the arm goes home with it. */
 function bringHome(run, kind) {
   until(run, true, (now) => now.arm.paw < beltX(1)); run.arm.load.push({ kind, belt: 1, worth: 0, look: 0, x: beltX(1), stuckAt: run.moved });
-  until(run, false, (now) => now.arm.phase === 'home'); assert.equal(run.toys.home.length, 2); assert.ok(run.events.some((event) => event.type === 'toy' && event.kind === kind)); run.events.length = 0;
+  until(run, false, (now) => now.arm.phase === 'home'); assert.equal(run.toys.home.length, 5); assert.ok(run.events.some((event) => event.type === 'toy' && event.kind === kind)); run.events.length = 0;
 }
 const snapper = (belt, far, run) => ({ kind: 'snapper', belt, y: ARM_Y - far * run.belts[belt].way, worth: 0, look: 0, id: 50 + belt, done: false });
 
-test('every level above the first has a toy of its own, one at a time, with teeth right behind it', () => {
-  assert.deepEqual(KINDS.map((kind) => TOYS[kind].level), [1, 2, 3, 4]); const met = {};
+test('every level above the first has a toy to steal, four different ones a night, one at a time, with teeth right behind it', () => {
+  const met = {}; assert.equal(KINDS.length, 6); for (let seed = 1; seed <= 9; seed += 1) assert.deepEqual(newRun(seed, 2).toys.floors, ['ice', 'bubble', 'magnet', 'wasabi'], 'the first time');
   for (let seed = 1; seed <= 60; seed += 1) {
-    const run = newRun(seed); const known = new Set();
+    const run = newRun(seed); const known = new Set(); assert.equal(new Set(run.toys.floors).size, 4);
     while (!run.over) {
       stepRun(run, STEP, false); const here = run.riders.filter((rider) => isToy(rider.kind));
-      for (const rider of here) if (!known.has(rider.id)) { known.add(rider.id); met[rider.kind] = (met[rider.kind] ?? 0) + 1; assert.equal(run.level, TOYS[rider.kind].level); assert.ok(rider.belt > 0); assert.ok(run.belts[rider.belt].queue[0] === 'snapper', 'teeth are next in line'); }
+      for (const rider of here) if (!known.has(rider.id)) { known.add(rider.id); met[rider.kind] = (met[rider.kind] ?? 0) + 1; assert.equal(rider.kind, run.toys.floors[run.level - 1]); assert.ok(rider.belt > 0); assert.ok(run.belts[rider.belt].queue[0] === 'snapper', 'teeth are next in line'); }
       assert.ok(here.filter((rider) => (ARM_Y - rider.y) * run.belts[rider.belt].way > 0).length <= 1, 'one at a time');
     }
   }
-  for (const kind of KINDS) assert.ok(met[kind] >= 60, `${kind} came ${met[kind]} times in 60 nights`);
+  for (const kind of KINDS) assert.ok(met[kind] >= 40, `${kind} came ${met[kind]} times in 60 nights`);
 });
 
 test('ice: nothing can bite until it has melted, nor for most of a second after that, and daring does not cool', () => {
@@ -77,6 +79,19 @@ test('a row of gold is never free: the ice has melted and the fire is out before
     }
     assert.ok(landed > 0); assert.equal(isSafe(run), false, `${kind} ${seed}`); assert.ok(run.riders.filter((rider) => rider.kind === 'snapper' && !rider.done).length >= (level === 1 ? 2 : 4), `${kind} ${seed}: teeth right behind`);
   }
+});
+
+test('rocket: out and home far faster, and what was let go in time still gets away when the fire goes out on the way', () => {
+  const plain = quiet(2); const slow = until(plain, true, (now) => now.arm.paw <= PAW_FULL + 1); const slowHome = until(plain, false, (now) => now.arm.phase === 'home');
+  const run = quiet(2); bringHome(run, 'rocket'); const fast = until(run, true, (now) => now.arm.paw <= PAW_FULL + 1); assert.ok(fast < slow * 0.7, `${fast} for ${slow}`);
+  run.toys.left = 0.03; const home = until(run, false, (now) => now.arm.phase === 'home'); assert.equal(run.toys.on, ''); assert.ok(home < slowHome * 0.7, `${home} for ${slowHome}`);
+  assert.ok(until(run, true, (now) => now.arm.paw <= PAW_FULL + 1) > slow * 0.95, 'and then it is over');
+});
+
+test('lucky cat: all the sushi on the belts is gold, and so is what comes while it waves', () => {
+  const run = quiet(3); for (let belt = 0; belt < BELTS; belt += 1) run.riders.push({ kind: 'sushi', belt, y: ARM_Y - 500 * run.belts[belt].way, worth: 100, look: 0, id: belt }); bringHome(run, 'lucky');
+  assert.ok(run.riders.every((rider) => rider.kind === 'gilded' && rider.worth === GOLD_WORTH)); const made = run.made; for (const belt of run.belts) belt.want = 200; until(run, false, (now) => now.made > made + 3, 4); assert.ok(run.riders.filter((rider) => rider.id > made).every((rider) => rider.worth === GOLD_WORTH));
+  until(run, false, (now) => !now.toys.on, 6); const after = run.made; until(run, false, (now) => now.made > after, 4); assert.equal(run.riders.find((rider) => rider.id > after).kind, 'sushi', 'and then it is over');
 });
 
 test('teeth that close on a toy keep it, and it comes again', () => {

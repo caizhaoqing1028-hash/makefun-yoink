@@ -2,7 +2,7 @@
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
-import { TOY_FROM_BELT, friedOnArrival, isToy, toyDue, toySetsOut } from './4-toys-ice-bubble-magnet-wasabi.js';
+import { TOY_FROM_BELT, changedOnArrival, isToy, toyDue, toySetsOut } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 export const LEVEL_SECONDS = 12;
 export const LEVELS = [
@@ -31,7 +31,7 @@ export function put(run, belt, kind) {
   const line = run.belts[belt];
   const worth = kind === 'gold' ? GOLD_WORTH : kind === 'sushi' ? beltWorth(belt) : 0;
   const rider = { kind, belt, y: entry(line.way), worth, look: Math.floor(run.random.next() * 3), done: false, id: (run.made += 1) };
-  friedOnArrival(run, rider); run.riders.push(rider); line.room = isToy(kind) ? -TOY_LEAD : 0; if (isToy(kind)) run.events.push({ type: 'toy-comes', kind, belt });
+  changedOnArrival(run, rider); run.riders.push(rider); line.room = isToy(kind) ? -TOY_LEAD : 0; if (isToy(kind)) run.events.push({ type: 'toy-comes', kind, belt });
   return rider;
 }
 
@@ -47,7 +47,7 @@ export function layTheTable(run) {
 /** Nobody else gets on this belt for now. A life that was next in line will be back. */
 export function sendAway(run, line) { if (line.queue.includes('life')) lifeWaits(run); line.queue.length = 0; }
 
-/** A belt turns round and what lay behind the arm comes back at it. Teeth that have only just gone by have had their go. */
+/** A belt turns round and what lay behind the arm comes back at it. Teeth that are near the arm at that moment have had their go. */
 function turnBelt(run, belt) {
   const line = run.belts[belt];
   line.way = -line.way; line.turning = 0;
@@ -57,6 +57,7 @@ function turnBelt(run, belt) {
     if (rider.belt !== belt) continue;
     nearest = Math.min(nearest, Math.abs(rider.y - entry(line.way)));
     if ((ARM_Y - rider.y) * line.way > TURN_WARNS * LEVELS[run.level].belt) rider.done = false;
+    else if (!rider.done) { rider.done = true; rider.doneAt = run.moved; }
   }
   line.room = nearest;
   run.events.push({ type: 'turn', belt });

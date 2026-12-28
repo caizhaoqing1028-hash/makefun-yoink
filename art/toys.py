@@ -3,6 +3,7 @@ import random
 
 from paints import *
 from sushi import slab_mesh
+import levels
 
 
 def glassy(name, color, edge, middle=0.16, rim=1.0, power=1.4, start=0.35):
@@ -97,6 +98,45 @@ def wasabi():
     tube('grin', [[(x, front(x, -0.42) - 0.06, -0.43 + 0.05 * math.cos(x * 9)) for x in [k * 0.05 - 0.2 for k in range(9)]]], 0.04, paint('ink'), root)
     leaf = stuff('leaf', '#0e7a4a', rough=0.45, coat=0.4, edge='#5dffb0', edge_power=1.2, edge_from=0.55)
     solid('leaf', lambda w: ball(w, (0, 0.2, -0.7), (0.84, 0.6, 0.12)), leaf, root)
+    return root
+
+
+def rocket():
+    """A small rocket for a paw, on its way up and to the left."""
+    root = empty('rocket')
+    body = stuff('hull', '#e8fbff', rough=0.18, coat=0.9, edge='#ffffff', edge_power=1.6, edge_from=0.5, second=('#6fc6ff', 0.5, -0.8), glow=0.25, glow_color='#a8e4ff')
+    trim = stuff('trim', '#12b0f4', rough=0.2, coat=0.9, edge='#c8fbff', edge_power=1.6, edge_from=0.45, second=('#1460e0', 0.2, -0.8), glow=0.35, glow_color='#10a0ff')
+    fire = lamp_stuff('fire', '#ffb428', 2.2)
+    core = lamp_stuff('core', '#fff2b0', 2.6)
+    tilt = empty('tilt'); tilt.parent = root; tilt.rotation_euler = (0, -0.62, 0)
+
+    def hull(w):
+        for k in range(26):
+            t = k / 25
+            r = 0.36 * math.sin(math.pi * (0.16 + 0.74 * t)) ** 0.7
+            ball(w, (0, 0, -0.42 + t * 1.16), (r, r, 0.09), rings=16)
+    blob('hull', hull, body, tilt, 0.03, 3)
+    solid('nose', lambda w: horn(w, (0, 0, 0.52), (0, 0, 0.98), 0.25, 0.03, 0.7, count=16), trim, tilt)
+    for s in (-1, 1):
+        solid('fin', lambda w: horn(w, (s * 0.24, 0, -0.2), (s * 0.66, 0, -0.66), 0.2, 0.06, 0.6, count=14, bend=(s * 0.08, 0, 0.1)), trim, tilt)
+    solid('fin', lambda w: horn(w, (0, -0.3, -0.24), (0, -0.52, -0.62), 0.14, 0.05, 0.6, count=12), trim, tilt)
+    solid('window', lambda w: ball(w, (0, -0.3, 0.2), (0.2, 0.12, 0.2), rings=24), trim, tilt)
+    solid('glass', lambda w: ball(w, (0, -0.37, 0.2), (0.135, 0.09, 0.135), rings=24), stuff('glass', '#0a2a7a', rough=0.04, coat=1.0, edge='#6ae4ff', edge_power=1.4, edge_from=0.4), tilt)
+    solid('glint', lambda w: ball(w, (-0.05, -0.46, 0.26), (0.045, 0.02, 0.03)), paint('spark'), tilt)
+    solid('flame', lambda w: horn(w, (0, 0, -0.46), (0, 0, -1.12), 0.24, 0.02, 0.9, count=18), fire, tilt)
+    solid('heart of the flame', lambda w: horn(w, (0, -0.16, -0.46), (0, -0.16, -0.84), 0.13, 0.02, 0.9, count=14), core, tilt)
+    return root
+
+
+def lucky():
+    """The lucky cat of the vault, small enough to steal, its paw in the air."""
+    root = empty('lucky')
+    gold = stuff('new gold', '#ffd83c', rough=0.2, coat=0.9, edge='#fffbd0', edge_power=1.8, edge_from=0.45, second=('#ff9a10', 0.2, -1.4), glow=0.5, glow_color='#ffb41a')
+    for part, place, lean in ((levels.lucky_cat(gold), (-0.06, 0, 0.1), 0.0), (levels.lucky_paw(gold), (0.4, 0.05, 0.02), 0.16)):
+        part.parent = root
+        part.scale = (0.74,) * 3
+        part.location = place
+        part.rotation_euler = (0, lean, 0)
     return root
 
 

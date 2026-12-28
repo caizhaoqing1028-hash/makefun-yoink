@@ -3,7 +3,7 @@
 import { ARM_Y, BELTS, BELT_WIDE, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
-import { isSafe } from './4-toys-ice-bubble-magnet-wasabi.js';
+import { isSafe } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { putDanger, shine } from './neon-ink.js';
 
 export const OCTOPUS_PATIENCE = 0.85; // seconds of arm until the third turn is tight

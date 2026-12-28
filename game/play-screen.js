@@ -5,7 +5,7 @@ import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.j
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { mostUrgent, nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
 import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
-import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawToyClock, isSafe, isToy } from './4-toys-ice-bubble-magnet-wasabi.js';
+import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawRocket, drawToyClock, isSafe, isToy } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { drawSnapper } from './danger-1-snapper-bites.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish-charges.js';
 import { drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
@@ -29,14 +29,14 @@ const BELTS_X = (BELT_LEFT + BELT_RIGHT) / 2;
 /** Words about the arm stay off the cat and off the sum above it. */
 const OVER_BELTS = [6, BELT_RIGHT + 60];
 const SUSHI = ['sushi-egg', 'sushi-roll', 'sushi-corn'];
-const PICTURES = { gold: 'sushi-gold', life: 'sushi-life', fried: 'snapper-fried' };
+const PICTURES = { gold: 'sushi-gold', gilded: 'sushi-gold', life: 'sushi-life', fried: 'snapper-fried' };
 export const pictureFor = (piece) => PICTURES[piece.kind] ?? (isToy(piece.kind) ? `toy-${piece.kind}` : SUSHI[piece.look]);
 /** A fried snapper is modelled as big as a live one. */
 const sizeOf = (piece) => (piece.kind === 'fried' ? 0.44 : 1);
 /** What a piece glows with, if it is something special. */
-const GLOWS = { gold: 'rgba(255,190,40,0.75)', fried: 'rgba(255,190,40,0.75)', life: 'rgba(40,225,255,0.85)' };
+const GLOWS = { gold: 'rgba(255,190,40,0.75)', fried: 'rgba(255,190,40,0.75)', gilded: 'rgba(255,190,40,0.55)', life: 'rgba(40,225,255,0.85)' };
 for (const kind of Object.keys(TOYS)) GLOWS[kind] = GLOWS.life;
-const TRAILS = { snapper: '255,84,50', gold: '255,214,90', life: '110,240,255', sushi: '130,170,255', fried: '255,214,90' };
+const TRAILS = { snapper: '255,84,50', gold: '255,214,90', life: '110,240,255', sushi: '130,170,255', fried: '255,214,90', gilded: '255,214,90' };
 /** How long the lift takes to the next level. */
 const LIFT_SECONDS = 1.05;
 /** From the paw coming home to the first bite. */
@@ -52,7 +52,7 @@ export function newView(best = 0) {
   return {
     best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
-    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES[0], before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
+    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES[0], before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, thrust: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
 }
 
@@ -204,6 +204,8 @@ function toyGoesOff(view, run, kind) {
   if (kind === 'ice') { jolt(feel, 9, 0.3, '#c8f6ff'); for (let belt = 0; belt < run.belts.length; belt += 1) burst(feel, 'chip', beltX(belt), 300 + belt * 60, 9, { speed: 560, up: 120, life: 0.8 }); setMood(view, 'happy', 0.7); }
   if (kind === 'bubble') { burst(feel, 'bubble', PAW_HOME, ARM_Y, 30, { speed: 420, up: 60, life: 1.1 }); setMood(view, 'burp', 0.6); }
   if (kind === 'magnet') { ring(feel, PAW_HOME - 40, ARM_Y, '#8ff6ff', 420); jolt(feel, 6); setMood(view, 'star', 0.7); }
+  if (kind === 'rocket') { ring(feel, PAW_HOME, ARM_Y, '#ffcf5a', 380); burst(feel, 'smoke', PAW_HOME + 30, ARM_Y + 20, 16, { speed: 360, up: 40, life: 0.8 }); jolt(feel, 12, 0.2, '#ffe0a0'); setMood(view, 'fire', 0.5); }
+  if (kind === 'lucky') { jolt(feel, 8, 0.3, '#ffe36a'); setMood(view, 'star', 0.9); for (const rider of run.riders) if (rider.kind === 'gilded') burst(feel, 'star', beltX(rider.belt), rider.y, 5, { speed: 360, up: 160, life: 0.6 }); }
   if (kind === 'wasabi') { view.blaze = 0; jolt(feel, 20, 0.3, '#d8ff6a'); setMood(view, 'fire', 0.8); for (const rider of run.riders) if (rider.kind === 'fried') view.later.push({ at: view.time + fireAt(rider.belt) - TOY_AT, act: () => { burst(feel, 'star', beltX(rider.belt), rider.y, 8, { speed: 420, up: 180, life: 0.6 }); ring(feel, beltX(rider.belt), rider.y, '#ffe36a', 170); } }); }
 }
 
@@ -236,7 +238,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);
-  view.cold = drawn(view.cold, toys.on === 'ice', 9); view.film = drawn(view.film, toys.bubble, 12); view.pull = drawn(view.pull, toys.on === 'magnet', 12); view.blaze = Math.min(1, view.blaze + dt / 0.75);
+  view.cold = drawn(view.cold, toys.on === 'ice', 9); view.film = drawn(view.film, toys.bubble, 12); view.pull = drawn(view.pull, toys.on === 'magnet', 12); view.thrust = drawn(view.thrust, toys.on === 'rocket', 12); view.blaze = Math.min(1, view.blaze + dt / 0.75);
   view.fresh = Math.max(0, view.fresh - dt * 1.1); view.jackpot += dt; view.rich += ((run.row ? 1 : 0) - view.rich) * Math.min(1, dt * 6);
   view.fat += (fatness(run.eaten) - view.fat) * Math.min(1, dt * 5);
   // blinking and looking
@@ -295,14 +297,15 @@ function drawGoldRow(pen, run, view) {
 export function drawRiders(pen, run, view) {
   for (const rider of run.riders) {
     if (rider.kind === 'snapper') continue;
-    if (run.moved - rider.friedAt < fireAt(rider.belt)) { for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer); continue; } // the fire is on its way
+    if (rider.kind === 'fried' && run.moved - rider.changedAt < fireAt(rider.belt)) { for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer); continue; } // the fire is on its way
     const x = beltX(rider.belt); const bob = Math.sin(view.time * 5 + rider.id) * 0.03;
     const past = ((rider.y - ARM_Y) * (run.belts[rider.belt].way) - 50) / 70; // out of reach, and it looks it
     pen.save(); pen.globalAlpha *= 1 - 0.68 * Math.min(1, Math.max(0, past));
     if (isToy(rider.kind)) { drawCapsule(pen, x, rider.y, view.time); put(pen, pictureFor(rider), x, rider.y, Math.sin(view.time * 3 + rider.id) * 0.16, 0.6 * BIG * (1 + 0.05 * Math.sin(view.time * 9))); twinkle(pen, x, rider.y, view.time); pen.restore(); continue; }
     put(pen, 'plate', x, rider.y, 0, 0.86 * BIG);
     const glow = GLOWS[rider.kind]; if (glow) shine(pen, x, rider.y, 110 * BIG, glow);
-    const beat = rider.kind === 'life' ? 1 + 0.12 * Math.max(0, Math.sin(view.time * 9)) ** 3 : 1;
+    const turned = rider.kind === 'gilded' ? run.moved - (rider.changedAt ?? -9) : 9; // a hop when the gold gets there
+    const beat = turned < 0.3 ? 1 + 0.45 * Math.sin((Math.PI * turned) / 0.3) : rider.kind === 'life' ? 1 + 0.12 * Math.max(0, Math.sin(view.time * 9)) ** 3 : 1;
     put(pen, pictureFor(rider), x, rider.y - 3, bob, 0.92 * BIG * beat * sizeOf(rider));
     if (glow) twinkle(pen, x, rider.y, view.time);
     pen.restore();
@@ -430,6 +433,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   drawFire(pen, view.line, Math.min(4, view.fire) * (1 + 0.5 * view.flare), view.time, view.drift);
   drawPaw(pen, view.line, { hurt, size: 1.1, grab: run.arm.phase === 'yoink' ? 1 : 0 });
   if (view.film > 0.02) { pen.save(); pen.globalAlpha = view.film; drawBubbles(pen, view.line, view.time); pen.restore(); }
+  if (view.thrust > 0.02) drawRocket(pen, view.line, run.arm.phase, view.time, view.thrust);
   if (view.pull > 0.02) drawMagnet(pen, view.line, run.arm.paw, view.time, view.pull);
   drawBlaze(pen, MOUTH_AT, view.blaze);
   if (run.octopus) drawTurns(pen, run.octopus, armHeightAt(view.line, run.octopus.x), view.time);

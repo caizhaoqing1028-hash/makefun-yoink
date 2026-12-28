@@ -9,7 +9,7 @@ import { stepOctopus } from './danger-3-octopus-ties-the-arm.js';
 import { stepChef } from './danger-4-chef-chops-it-all.js';
 import { bubbleBursts, goldenNow, homeAgain, lessonRate, letGo, nextTimes, shutOnAir } from './a-close-call-doubles-the-haul.js';
 import { lifeHome, lifeLost } from './lose-a-life-steal-it-back.js';
-import { isSafe, newToys, pullSushi, stepToys, toysHome } from './4-toys-ice-bubble-magnet-wasabi.js';
+import { isSafe, newToys, pullSushi, stepToys, toysHome } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 
 export const LIVES = 3;
@@ -20,8 +20,9 @@ const HURT_SECONDS = 0.6;
 
 /** `lessons`: how many golden moments still go slowly, for somebody who has never let go in one. */
 export function newRun(seed, lessons = 0) {
+  const random = createRandom(seed);
   const run = {
-    seed, random: createRandom(seed),
+    seed, random,
     clock: 0, // seconds on the wall
     moved: 0, // seconds the bar has moved: none in a freeze, few in slow motion
     freeze: 0, slow: 0, level: 0, over: '', by: '',
@@ -30,7 +31,7 @@ export function newRun(seed, lessons = 0) {
     nextWave: 0.6, lastWave: -1, waved: -9, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
     row: null, rows: 0, calm: false, hush: false, lastCall: false, // the rows of gold
     owed: 0, lifeDue: 0, chances: 0, // lives that will ride by
-    toys: newToys(), // which toy is on, and for how much longer
+    toys: newToys(random, lessons > 0), // which toy is on, and for how much longer
     golden: null, dares: 0, lessons, // what a close call would be with right now, and how many there have been in a row
     events: [],
   };

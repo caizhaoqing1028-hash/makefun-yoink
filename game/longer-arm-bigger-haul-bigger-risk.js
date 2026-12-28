@@ -23,16 +23,16 @@ const WORTH = [100, 200, 300, 500];
 export const beltWorth = (belt) => WORTH[belt];
 
 export function newArm() {
-  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], weighs: 0, close: 0, flees: null, hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9) };
+  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], swift: 1, pace: 0, close: 0, flees: null, hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9) };
 }
 
 export const armIsOut = (arm) => arm.phase === 'reach' || arm.phase === 'yoink';
 /** Is there arm across the middle of this belt for teeth to close on? */
 export const armCrosses = (arm, x) => armIsOut(arm) && arm.paw <= x + BITE_REACH;
 
-const homeSpeed = (arm) => (PAW_HOME - PAW_FULL) / (YOINK_SECONDS + YOINK_WEIGHT * (arm.phase === 'yoink' ? arm.weighs : arm.load.length));
-/** Home it goes, as fast as its load allows. */
-export function yoink(arm) { arm.weighs = arm.load.length; arm.phase = 'yoink'; }
+const homeSpeed = (arm) => (arm.phase === 'yoink' ? arm.pace : (arm.swift * (PAW_HOME - PAW_FULL)) / (YOINK_SECONDS + YOINK_WEIGHT * arm.load.length));
+/** Home it goes, all the way as fast as it was when it was let go. */
+export function yoink(arm) { arm.pace = homeSpeed(arm); arm.phase = 'yoink'; }
 /** Seconds until an arm that is let go of now is clear of x. */
 export const clearsIn = (arm, x) => Math.max(0, (x + BITE_REACH - arm.paw) / homeSpeed(arm));
 
@@ -62,7 +62,7 @@ export function stepArm(run, dt, held, letGo = () => {}) {
       letGo(run); yoink(arm);
       run.events.push({ type: 'let-go', count: arm.load.length });
     } else {
-      arm.speed = Math.min(REACH_SPEED, arm.speed + REACH_GAIN * dt);
+      arm.speed = Math.min(REACH_SPEED * arm.swift, arm.speed + REACH_GAIN * arm.swift * dt);
       arm.paw = Math.max(PAW_FULL, arm.paw - arm.speed * dt);
     }
   }

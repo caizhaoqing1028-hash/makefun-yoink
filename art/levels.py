@@ -350,10 +350,10 @@ def scale_belt():
     return root
 
 
-def lucky_cat():
+def lucky_cat(gold=None):
     """The chef's lucky cat. The paw that waves is a picture of its own."""
     root = empty('lucky cat')
-    gold = stuff('lucky gold', '#ffb52a', rough=0.18, coat=0.8, metal=0.55, edge='#fff0b0', edge_power=1.2, edge_from=0.5, second=('#b8560a', 0.2, -1.3), glow=0.18, glow_color='#ff9a1a')
+    gold = gold or stuff('lucky gold', '#ffb52a', rough=0.18, coat=0.8, metal=0.55, edge='#fff0b0', edge_power=1.2, edge_from=0.5, second=('#b8560a', 0.2, -1.3), glow=0.18, glow_color='#ff9a1a')
 
     def body(w):
         ball(w, (0, 0, -0.62), (0.62, 0.5, 0.66))
@@ -377,9 +377,9 @@ def lucky_cat():
     return root
 
 
-def lucky_paw():
+def lucky_paw(gold=None):
     root = empty('lucky paw')
-    gold = stuff('lucky gold', '#ffb52a', rough=0.18, coat=0.8, metal=0.55, edge='#fff0b0', edge_power=1.2, edge_from=0.5, second=('#d87a14', 0.6, -0.2), glow=0.18, glow_color='#ff9a1a')
+    gold = gold or stuff('lucky gold', '#ffb52a', rough=0.18, coat=0.8, metal=0.55, edge='#fff0b0', edge_power=1.2, edge_from=0.5, second=('#d87a14', 0.6, -0.2), glow=0.18, glow_color='#ff9a1a')
     blob('arm', lambda w: (horn(w, (0, 0, 0), (0.05, -0.05, 0.62), 0.17, 0.17), ball(w, (0.03, -0.1, 0.72), (0.23, 0.2, 0.2))), gold, root, grain=0.035, smooth=4)
     return root
 

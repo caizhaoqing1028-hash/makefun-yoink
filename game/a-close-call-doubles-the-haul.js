@@ -8,7 +8,7 @@ import { JAWS, bitesIn } from './danger-1-snapper-bites.js';
 import { stabsIn } from './danger-2-swordfish-charges.js';
 import { tiesIn } from './danger-3-octopus-ties-the-arm.js';
 import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef-chops-it-all.js';
-import { isSafe } from './4-toys-ice-bubble-magnet-wasabi.js';
+import { isSafe } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** The way the belts go while it is gold. They get faster, so the moment gets shorter: half a second on level 1, which is time
  * enough to see it and let go, and 0.30 on level 5, where it takes seeing it coming. On one level it is the same every time,

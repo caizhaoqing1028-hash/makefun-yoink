@@ -99,7 +99,7 @@ add('level-beam', levels.beam, (-6.4, 0.68, 6.4, -0.68), light=9, power=1.6)
 import toys
 
 TOY = (-1.0, 1.0, 1.0, -1.0)
-for kind in ('ice', 'bubble', 'magnet', 'wasabi'):
+for kind in ('ice', 'bubble', 'magnet', 'wasabi', 'rocket', 'lucky'):
     add(f'toy-{kind}', getattr(toys, kind), TOY, scale=1.2)
 add('ice-block', toys.ice_block, FISH)
 add('snapper-fried', toys.fried, FISH)

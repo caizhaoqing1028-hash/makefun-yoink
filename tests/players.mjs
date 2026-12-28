@@ -8,7 +8,7 @@ import { CHEF_WARNS } from '../game/danger-4-chef-chops-it-all.js';
 import { newRun, stepRun } from '../game/a-60-second-run.js';
 import { secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { createRandom } from '../game/random.js';
-import { isSafe, isToy } from '../game/4-toys-ice-bubble-magnet-wasabi.js';
+import { isSafe, isToy } from '../game/6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Every danger on the screen: where along the arm it strikes and in how many seconds. */
 export function dangersInSight(run) {

@@ -1,21 +1,30 @@
-// Every floor above the bar has a toy of its own. It rides by in a cyan bubble with teeth right behind it, and goes off as
-// soon as it is home: ICE freezes everything that bites, a BUBBLE round the arm bursts between the teeth, the MAGNET pulls
-// in the sushi from far and near, and WASABI breath fries the fish that were after the arm. Then they are food.
+// Every floor above the bar has a toy to steal, another one every night. It rides by in a cyan bubble with teeth right
+// behind it, and goes off as soon as it is home: ICE freezes everything that bites, a BUBBLE round the arm bursts between
+// the teeth, the MAGNET pulls in the sushi from far and near, WASABI breath fries the fish that were after the arm, so that
+// they are food, a ROCKET makes the paw faster than any teeth, and the LUCKY CAT turns all the sushi to gold.
 import { ARM_Y, BELT_WIDE, BELTS, BELT_LEFT, TOP_EDGE, beltX } from './sushi-bar.js';
-import { armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
+import { GOLD_WORTH, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LEVELS, LEVEL_SECONDS } from './5-levels-each-faster-with-a-new-danger.js';
 import { bitesIn } from './danger-1-snapper-bites.js';
 import { goldLandsIn } from './a-row-of-gold-teeth-right-behind.js';
 import { put, shine } from './neon-ink.js';
 
 export const TOYS = {
-  ice: { level: 1, seconds: 4.5, shout: 'FROZEN!', tells: 'NOTHING CAN BITE' },
-  bubble: { level: 2, seconds: 0, shout: 'BUBBLE!', tells: 'LET THEM BITE' }, // until something does
-  magnet: { level: 3, seconds: 6, shout: 'MAGNET!', tells: 'SUSHI FLIES TO YOU' },
-  wasabi: { level: 4, seconds: 5, shout: 'WASABI!', tells: 'THE TEETH ARE FRIED' },
+  ice: { seconds: 4.5, shout: 'FROZEN!', tells: 'NOTHING CAN BITE' },
+  bubble: { seconds: 0, shout: 'BUBBLE!', tells: 'LET THEM BITE' }, // until something does
+  magnet: { seconds: 6, shout: 'MAGNET!', tells: 'SUSHI FLIES TO YOU' },
+  wasabi: { seconds: 5, shout: 'WASABI!', tells: 'THE TEETH ARE FRIED' },
+  rocket: { seconds: 6, shout: 'ROCKET!', tells: 'FASTER THAN TEETH' },
+  lucky: { seconds: 5, shout: 'LUCKY CAT!', tells: 'ALL SUSHI IS GOLD' },
 };
 export const isToy = (kind) => kind in TOYS;
-export const newToys = () => ({ on: '', left: 0, bubble: false, home: [] });
+
+/** Four of the six for the four floors above the bar. Somebody new to it gets the first four, in this order. */
+export function newToys(random, first) {
+  const box = Object.keys(TOYS); const floors = [];
+  while (floors.length < LEVELS.length - 1) floors.push(...box.splice(first ? 0 : Math.floor(random.next() * box.length), 1));
+  return { floors, on: '', left: 0, bubble: false, home: [] };
+}
 
 /** It never rides on the belt beside the cat, and not before the level has shown its new danger. */
 export const TOY_FROM_BELT = 1; const TOY_AFTER = 1.1;
@@ -31,7 +40,7 @@ export const isSafe = (run) => run.toys.on === 'ice' || run.toys.on === 'wasabi'
 
 /** The toy of this level, if it is time for it to set out: one at a time, until one of them has come home. */
 export function toyDue(run) {
-  const kind = Object.keys(TOYS).find((name) => TOYS[name].level === run.level);
+  const kind = run.toys.floors[run.level - 1];
   const since = run.clock - run.level * LEVEL_SECONDS; const ride = (ARM_Y - TOP_EDGE) / LEVELS[run.level].belt; // it must be there before the level is over
   if (!kind || run.lastCall || run.calm || run.toys.home.includes(kind) || since < TOY_AFTER || since > LEVEL_SECONDS - ride - 1) return '';
   const coming = run.riders.some((rider) => isToy(rider.kind) && (rider.y - ARM_Y) * run.belts[rider.belt].way < 60) || run.arm.load.some((piece) => piece.kind === kind) || run.belts.some((line) => line.queue.includes(kind));
@@ -41,8 +50,14 @@ export function toyDue(run) {
 export const toySetsOut = (run, belt) => (belt >= TOY_FROM_BELT ? toyDue(run) : '');
 
 const fry = (rider) => Object.assign(rider, { kind: 'fried', worth: FRIED_WORTH, done: false });
-/** A snapper that gets on a belt while the wasabi burns is fried before it has opened its mouth. Not those that guard a row of gold. */
-export const friedOnArrival = (run, rider) => { if (rider.kind === 'snapper' && run.toys.on === 'wasabi' && !run.row) fry(rider); };
+const gild = (rider) => Object.assign(rider, { kind: 'gilded', worth: GOLD_WORTH });
+/** A snapper that gets on a belt while the wasabi burns is fried before it has opened its mouth, though not those that guard a row of gold; and while the lucky cat waves every piece of sushi is a piece of gold. */
+export function changedOnArrival(run, rider) {
+  if (rider.kind === 'snapper' && run.toys.on === 'wasabi' && !run.row) fry(rider);
+  if (rider.kind === 'sushi' && run.toys.on === 'lucky') gild(rider);
+}
+/** The rocket makes the arm this much faster, out and home. */
+export const ROCKET_SPEED = 1.6;
 
 /** Everything that does not ride on a belt has to go. */
 function clearTheBar(run) {
@@ -62,13 +77,14 @@ export function toysHome(run) {
     if (toys.on === 'ice') thaw(run);
     toys.on = kind; toys.left = TOYS[kind].seconds;
     if (isSafe(run)) clearTheBar(run);
-    if (kind === 'wasabi') for (const rider of run.riders) if (rider.kind === 'snapper') fry(rider).friedAt = run.moved;
+    if (kind === 'wasabi') for (const rider of run.riders) if (rider.kind === 'snapper') fry(rider).changedAt = run.moved;
+    if (kind === 'lucky') for (const rider of run.riders) if (rider.kind === 'sushi') gild(rider).changedAt = run.moved;
   }
   return found.length;
 }
 
 export function stepToys(run, dt) {
-  const { toys } = run; if (!toys.on) return;
+  const { toys } = run; run.arm.swift = toys.on === 'rocket' ? ROCKET_SPEED : 1; if (!toys.on) return;
   const before = toys.left; toys.left -= dt;
   if (run.row?.laid && isSafe(run)) toys.left = Math.min(toys.left, goldLandsIn(run) - BEFORE_THE_GOLD);
   if (before > 1 && toys.left <= 1) run.events.push({ type: 'toy-fades', kind: toys.on });
@@ -128,10 +144,24 @@ export function drawMagnet(pen, line, paw, time, strength) {
   shine(pen, x - 66, y, 130, 'rgba(60,210,255,0.8)', strength); put(pen, 'toy-magnet', x - 62 + shake, y, -Math.PI / 2, 0.92 * strength);
 }
 
+/** The rocket on the back of the paw, and its fire: to the right while the arm shoots out, to the left while it shoots home. */
+export function drawRocket(pen, line, phase, time, strength) {
+  const [x, y] = line[line.length - 1]; const way = phase === 'reach' ? 1 : phase === 'yoink' ? -1 : 0; const shake = Math.sin(time * 70) * 2;
+  if (way) {
+    pen.save(); pen.translate(x + way * 74, y - 6); pen.globalCompositeOperation = 'lighter'; shine(pen, way * 70, 0, 190, 'rgba(255,150,30,0.75)', strength, 0.7);
+    for (const [color, long, half] of [['rgba(255,110,10,0.75)', 250, 58], ['rgba(255,190,50,0.85)', 180, 40], ['rgba(255,250,210,0.95)', 104, 22]]) for (const [aside, late] of [[-0.42, 0], [0, 1.9], [0.42, 3.4]]) {
+      const far = long * strength * (0.72 + 0.28 * Math.sin(time * 47 + late * 3 + long)) * (aside ? 0.66 : 1); const middle = aside * half * 1.1; const wide = half * (aside ? 0.6 : 0.8);
+      pen.fillStyle = color; pen.beginPath(); pen.moveTo(0, middle - wide); pen.quadraticCurveTo(way * far * 0.5, middle - wide * 0.9, way * far, middle * 1.7 + Math.sin(time * 31 + late) * 9); pen.quadraticCurveTo(way * far * 0.5, middle + wide * 0.9, 0, middle + wide); pen.closePath(); pen.fill();
+    }
+    pen.restore();
+  }
+  put(pen, 'toy-rocket', x + 34 + shake, y - 62, way < 0 ? 2.19 : -0.95, 0.78 * strength);
+}
+
 /** How much longer it lasts: light in the rails of the belts, sinking to the counter. */
 export function drawToyClock(pen, toys, low, time) {
   if (!toys.on) return;
-  const share = Math.max(0, toys.left / TOYS[toys.on].seconds); const color = toys.on === 'wasabi' ? '#b8ff3a' : '#a8f6ff'; const top = low - (low - 128) * share;
+  const share = Math.max(0, toys.left / TOYS[toys.on].seconds); const color = { wasabi: '#b8ff3a', lucky: '#ffd84a', rocket: '#ffb040' }[toys.on] ?? '#a8f6ff'; const top = low - (low - 128) * share;
   pen.save(); pen.lineCap = 'round'; pen.globalAlpha = toys.left < 1 ? 0.55 + 0.45 * Math.sin(time * 38) : 1;
   for (let edge = 0; edge <= BELTS; edge += 1) {
     const x = BELT_LEFT + edge * BELT_WIDE;
