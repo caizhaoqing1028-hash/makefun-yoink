@@ -3,17 +3,17 @@
 import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from './sushi-bar.js';
 
 /** How fast the arm grows (units a second) and how it starts from rest. */
-const REACH_SPEED = 640;
-const REACH_START = 260;
-const REACH_GAIN = 2600;
+const REACH_SPEED = 690;
+const REACH_START = 280;
+const REACH_GAIN = 2800;
 
 /** Letting go brings a bare arm home from the far belt in this many seconds; every piece it carries adds a little. */
 const YOINK_SECONDS = 0.2;
 const YOINK_WEIGHT = 0.026;
 
 /** Sushi counts as touched a little early, teeth a little late: every mistake goes the player's way. */
-const STICK_REACH = 48;
-const STICK_HIGH = 54;
+const STICK_REACH = 52;
+const STICK_HIGH = 58;
 const BITE_REACH = 12;
 
 export const GOLD_WORTH = 1000;
@@ -68,7 +68,7 @@ export function stepArm(run, dt, held) {
   if (arm.phase === 'yoink') {
     // the paw sweeps the pieces home in front of it, like beads on a string
     const beads = arm.load.slice().sort((a, b) => a.x - b.x);
-    beads.forEach((piece, order) => { piece.x = Math.max(piece.x, arm.paw + 40 + order * 30); });
+    beads.forEach((piece, order) => { piece.x = Math.max(piece.x, arm.paw + 44 + order * 33); });
     if (arm.paw >= PAW_HOME) { arm.paw = PAW_HOME; arm.phase = 'home'; return true; }
   }
   return false;
@@ -85,7 +85,7 @@ export function stickToArm(run) {
     if (arm.paw > x + STICK_REACH || Math.abs(piece.y - ARM_Y) > STICK_HIGH) continue;
     run.riders.splice(index, 1);
     const crowd = arm.load.filter((other) => other.belt === piece.belt).length;
-    arm.load.push({ kind: piece.kind, look: piece.look, worth: piece.worth, belt: piece.belt, x: x + [0, 44, -44, 22, -22, 64, -64][crowd % 7], y: piece.y, stuckAt: run.moved });
+    arm.load.push({ kind: piece.kind, look: piece.look, worth: piece.worth, belt: piece.belt, x: x + [0, 48, -48, 24, -24, 70, -70][crowd % 7], y: piece.y, stuckAt: run.moved });
     run.events.push({ type: 'stick', kind: piece.kind, belt: piece.belt, x, count: arm.load.length, worth: haulWorth(arm.load) });
   }
 }

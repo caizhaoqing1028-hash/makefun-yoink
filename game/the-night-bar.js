@@ -2,7 +2,6 @@
 import { BELTS, BELT_LEFT, BELT_RIGHT, BELT_WIDE, BIG, HIGH, WIDE, beltX } from './sushi-bar.js';
 import { beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, pictureOf, frameOf, getDetail, gradient, newSheet, shine } from './neon-ink.js';
-import { say } from './labels.js';
 import { write } from './lettering.js';
 
 export const NIGHTS = [
@@ -105,8 +104,16 @@ export function neonRail(pen, x, color, strength = 1) {
   pen.restore();
 }
 
-/** The counter's front edge, with the price of each belt on it. */
-export function drawCounter(pen, night, { prices = 1, lit = 0, pay = 1 } = {}) {
+/** What a piece from each belt is worth, painted on the belt like the distance on a running track. The ones the arm has reached light up. */
+export function drawPrices(pen, night, { lit = 0, pay = 1 } = {}) {
+  for (let belt = 0; belt < BELTS; belt += 1) {
+    const text = String(beltWorth(belt) * pay); const on = belt < lit;
+    pen.save(); pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = on ? 0.8 : 0.5; write(pen, text, beltX(belt), 668, 56, on ? '#ffd84a' : night.rail, { align: 0.5, weight: 0.2 }); pen.restore();
+  }
+}
+
+/** The counter's front edge. */
+export function drawCounter(pen, night) {
   put(pen, 'bar-counter', 640, COUNTER_Y - 2, 0, 1, 1);
   pen.save(); pen.globalCompositeOperation = 'color'; pen.globalAlpha = 0.5; pen.fillStyle = night.wash; pen.fillRect(0, COUNTER_Y, WIDE, HIGH - COUNTER_Y); pen.restore();
   // what the lacquer mirrors: the rails, and the light the cat gives off
@@ -114,9 +121,4 @@ export function drawCounter(pen, night, { prices = 1, lit = 0, pay = 1 } = {}) {
   for (let edge = 0; edge <= BELTS; edge += 1) shine(pen, BELT_LEFT + edge * BELT_WIDE, COUNTER_Y + 6, 54, night.rail, 0.5, 0.9);
   shine(pen, 1040, COUNTER_Y + 4, 250, '#2ee6ff', 0.42, 0.24); shine(pen, 1200, COUNTER_Y + 10, 130, '#ff5ad8', 0.3, 0.4);
   pen.restore();
-  if (prices > 0) {
-    pen.save(); pen.globalAlpha = prices;
-    for (let belt = 0; belt < BELTS; belt += 1) say(pen, String(beltWorth(belt) * pay), beltX(belt), COUNTER_Y + 12, 34, belt < lit ? '#ffd84a' : '#c9cfff', { align: 0.5 });
-    pen.restore();
-  }
 }

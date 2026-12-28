@@ -12,6 +12,8 @@ export const RANKS = [
 export const rankOf = (score) => RANKS.reduce((found, rank, index) => (score >= rank[0] ? index : found), 0);
 const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF' };
 
+const PHOTO_X = 876;
+
 const clamp = (t) => Math.min(1, Math.max(0, t));
 const settle = (t) => 1 + 2.2 * (clamp(t) - 1) ** 3 + 1.2 * (clamp(t) - 1) ** 2;
 
@@ -27,7 +29,7 @@ function station(pen, time) { // the wall with the height marks, in the light of
 
 function getaway(pen, time) { // nobody caught it: gold light, and it is raining sushi
   pen.fillStyle = gradient(pen, 0, 0, 0, HIGH, '#7a1fc8', '#4a12a0', '#24085e'); pen.fillRect(0, 0, WIDE, HIGH);
-  pen.save(); pen.translate(898, 420); pen.rotate(time * 0.12); pen.fillStyle = roundGradient(pen, 0, 0, 60, 800, '#fff2a8', [0.42, '#ffbe3d'], [0.7, '#ff7a5e'], [1, '#9a2fd0']);
+  pen.save(); pen.translate(PHOTO_X, 420); pen.rotate(time * 0.12); pen.fillStyle = roundGradient(pen, 0, 0, 60, 800, '#fff2a8', [0.42, '#ffbe3d'], [0.7, '#ff7a5e'], [1, '#9a2fd0']);
   for (let ray = 0; ray < 12; ray += 1) { const from = (ray * Math.PI) / 6; pen.beginPath(); pen.moveTo(0, 0); pen.lineTo(Math.cos(from) * 1100, Math.sin(from) * 1100); pen.lineTo(Math.cos(from + 0.25) * 1100, Math.sin(from + 0.25) * 1100); pen.closePath(); pen.fill(); }
   pen.restore();
   for (let drop = 0; drop < 12; drop += 1) { const x = 640 + ((drop * 211) % 640); const y = ((time * (150 + (drop % 4) * 34) + drop * 197) % 960) - 80; put(pen, ['sushi-egg', 'sushi-roll', 'sushi-corn', 'sushi-gold'][drop % 4], x, y, time * (drop % 2 ? 1.1 : -0.9) + drop, 0.62); }
@@ -54,17 +56,17 @@ export function drawGameOver(pen, result, age, time) {
   const { score, best, record, eaten, bestHaul, bestCount, how, by } = result; const caught = how === 'caught';
   if (caught) station(pen, time); else getaway(pen, time);
   const drop = (1 - settle(age / 0.34)) * 240;
-  drawCat(pen, 898, 392 + drop, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035 });
-  if (!caught) put(pen, 'shades', 898, 378 + drop, Math.sin(time * 1.6) * 0.035, 1.05);
+  drawCat(pen, PHOTO_X, 392 + drop, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035 });
+  if (!caught) put(pen, 'shades', PHOTO_X, 378 + drop, Math.sin(time * 1.6) * 0.035, 1.05);
   // the board in its paws: who it is and what it did
   const by_ = 668 + drop * 1.4; const rank = rankOf(score); const name = RANKS[rank][1];
-  put(pen, 'slate', 898, by_, 0.02, 1.16, 1.2);
-  pen.save(); pen.translate(898, by_ + 4); pen.rotate(0.02);
-  const tall = Math.min(46, (46 * 352) / measure(name, 46, 0.25));
-  say(pen, name, -18, -22 - tall / 2, tall, '#ffd84a', { align: 0.5, weight: 0.25 }); pair(pen, 'STOLE', `${eaten} SUSHI`, '#ffffff', -18, 26, { size: 32, room: 346, center: true });
+  put(pen, 'slate', PHOTO_X, by_, 0.02, 1.16, 1.2);
+  pen.save(); pen.translate(PHOTO_X, by_ + 4); pen.rotate(0.02);
+  const tall = Math.min(46, (46 * 330) / measure(name, 46, 0.25));
+  say(pen, name, -36, -22 - tall / 2, tall, '#ffd84a', { align: 0.5, weight: 0.25 }); pair(pen, 'STOLE', `${eaten} SUSHI`, '#ffffff', -36, 26, { size: 32, room: 326, center: true });
   pen.restore();
-  put(pen, 'cat-grip', 720, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', 1076, by_ - 90, 0.12, 0.74);
-  if (caught) culpritPicture(pen, by, 1210, 676 + drop * 1.8, time);
+  put(pen, 'cat-grip', PHOTO_X - 178, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', PHOTO_X + 178, by_ - 90, 0.12, 0.74);
+  if (caught) culpritPicture(pen, by, 1172, 684 + drop * 1.8, time);
   // what it came to
   pen.fillStyle = gradient(pen, 0, 0, 660, 0, 'rgba(5,8,44,0.93)', [0.82, 'rgba(5,10,48,0.8)'], [1, 'rgba(5,14,54,0)']); pen.fillRect(0, 0, 664, HIGH);
   const slide = (delay) => (1 - settle((age - delay) / 0.24)) * -640;
@@ -77,7 +79,7 @@ export function drawGameOver(pen, result, age, time) {
   if (next) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
     for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ffd84a', Math.max(24, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 520 - grow, long + grow * 2, 30 + grow * 2, 15 + grow); pen.fill(); }
-    pair(pen, `${commas(next[0] - score)} TO`, 'NEXT RANK', '#ffffff', x, 570, { size: 44 });
+    pair(pen, `${commas(next[0] - score)} TO`, next[1], '#ffffff', x, 570, { size: 44 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });

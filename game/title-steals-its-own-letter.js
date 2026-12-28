@@ -8,14 +8,17 @@ import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders } from './pl
 import { FEELINGS, drawCat } from './cat.js';
 import { frameOf, newSheet, pictureOf, put, putDanger, shine, walk } from './neon-ink.js';
 import { commas, say } from './labels.js';
+import { drawClock } from './hud-score-clock-speed-lives.js';
 import { write } from './lettering.js';
 
 /** Seconds from the key to the first moment of play. */
 export const START_SECONDS = 0.62;
 const O_AT = [346, 214];
-const REACH_LINE = [[966, 830], [942, 704], [896, 616], [814, 566], [700, 528], [582, 486], [490, 420], [430, 330]];
+/** On the title the cat sits closer; it moves to its place at the bar as the first run begins. */
+const CLOSE = { cat: [1082, 536], size: 0.81, grip: [1222, 742], gripSize: 0.8 };
+const REACH_LINE = [[1006, 830], [984, 712], [938, 628], [852, 576], [722, 536], [596, 492], [496, 420], [430, 326]];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
-const SNAPPER_AT = [700, 500];
+const SNAPPER_AT = [716, 506];
 
 const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -64,7 +67,8 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   if (sy < 1100) { shine(pen, sx, sy, 300, 'rgba(255,50,20,0.6)'); putDanger(pen, bites ? (gone > 0.34 ? 'snapper-sulks' : 'snapper-0') : 'snapper-3', sx, sy, 0.03, big * (1 + push + snap * 0.14), big * (1 - push - snap * 0.12), { size: 1, hot: gone > 0.34 ? 0 : 1 }); }
   const mood = waiting ? 'alarmed' : gone < 0.24 ? 'terror' : 'full';
   const glance = waiting ? Math.sin(time * 0.9) : -1; const look = glance > 0.55 ? [-0.98, -0.62] : [-0.95, 0.12];
-  drawCat(pen, CAT_AT[0], CAT_AT[1], CAT_SIZE, { ...FEELINGS[mood], look, dryLeft: true }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
+  const seat = ease(clamp(gone / 0.42)); const between = (from, to) => from + (to - from) * seat;
+  drawCat(pen, between(CLOSE.cat[0], CAT_AT[0]), between(CLOSE.cat[1], CAT_AT[1]), between(CLOSE.size, CAT_SIZE), { ...FEELINGS[mood], look, dryLeft: true }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
   // the arm, through the teeth
   const strain = REACH_LINE.map(([x, y], index) => [x + Math.sin(time * 31 + index) * 1.2 * tremble, y + Math.cos(time * 27 + index * 2) * 1.6 * tremble]);
   let line = walk(strain, 4); const pulled = ease(clamp(gone / 0.22));
@@ -79,13 +83,14 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   }
   if (waiting) put(pen, 'cat-paw-up', px - 2, py - 6, Math.sin(time * 29) * 0.02, 1.1); else drawPaw(pen, line, { size: 1.05, grab: 1 });
   if (sy < 1100 && !bites) put(pen, 'snapper-teeth-3', sx, sy, 0.03, big * (1 + push), big * (1 - push));
-  drawCounter(pen, night, { prices: 1 - left });
-  put(pen, 'cat-grip', GRIP_AT[0], GRIP_AT[1], 0, GRIP_SIZE);
+  drawCounter(pen, night);
+  put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
-    const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 184 + slide;
-    for (const [line, words, color] of [[0, 'HOLD TO REACH.', '#ffffff'], [1, 'LET GO TO YOINK!', '#ffd84a'], [2, 'DON\'T GET BITTEN!', '#ff6a50']]) say(pen, words, 50 + slide, 472 + line * 59, 41, color, { weight: 0.22 });
+    const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 178 + slide;
+    for (const [line, words, color] of [[0, 'HOLD TO REACH.', '#ffffff'], [1, 'LET GO TO YOINK!', '#ffd84a'], [2, 'DON\'T GET BITTEN!', '#ff6a50']]) say(pen, words, 44 + slide, 472 + line * 59, 41, color, { weight: 0.22 });
     shine(pen, keyX, 690, 210, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 684 + press, 0, 1.14, 1.02); say(pen, 'SPACE', keyX, 662 + press, 43, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-    say(pen, `${RUN_SECONDS} SECONDS`, 346 + slide, best ? 650 : 669, 30, '#d5dcff', { weight: 0.2 }); if (best) say(pen, `BEST ${commas(best)}`, 346 + slide, 694, 26, '#ffd84a', { weight: 0.2 });
+    drawClock(pen, 380 + slide, 690, 0.76, RUN_SECONDS);
+    say(pen, 'SECONDS', 440 + slide, best ? 654 : 676, 28, '#ffffff', { weight: 0.22 }); if (best) say(pen, `BEST ${commas(best)}`, 440 + slide, 698, 25, '#ffd84a', { weight: 0.2 });
     if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
   return go;

@@ -12,20 +12,21 @@ function armSlice() {
   return slice;
 }
 
-const SHOULDER = [[966, 830], [942, 704], [906, 604]];
+const SHOULDER = [[982, 830], [962, 712], [926, 622]];
 const ELBOW = BELT_RIGHT - 14; // from here on it lies flat across the belts
 
 /** The line of the arm for a paw at x: up from behind the counter, then out along the belts. */
 export function armLine(paw, { sag = 0, wave = 0, time = 0, lift = 0 } = {}) {
   const points = SHOULDER.map((point) => point.slice());
   if (paw > ELBOW - 6) {
-    points.push([Math.max(ELBOW + 76, paw + 16), ARM_Y + 84 - lift * 0.4], [paw, ARM_Y + 6 - lift]);
+    points.push([Math.max(ELBOW + 58, paw + 10), ARM_Y + 90 - lift * 0.4], [paw, ARM_Y + 6 - lift]);
   } else {
-    points.push([ELBOW + 72, ARM_Y + 58], [ELBOW, ARM_Y + 6]);
-    const long = ELBOW - paw; const count = Math.max(1, Math.round(long / 90));
+    points.push([ELBOW + 58, ARM_Y + 62], [ELBOW - 14, ARM_Y + 6]);
+    const bend = ELBOW - 14;
+    const long = bend - paw; const count = Math.max(1, Math.round(long / 90));
     for (let index = 1; index <= count; index += 1) {
       const t = index / count;
-      points.push([ELBOW - long * t, ARM_Y + Math.sin(Math.PI * t) * sag + Math.sin(t * 9 - time * 30) * wave * (1 - t * 0.6)]);
+      points.push([bend - long * t, ARM_Y + Math.sin(Math.PI * t) * sag + Math.sin(t * 9 - time * 30) * wave * (1 - t * 0.6)]);
     }
   }
   return walk(points, 4);
