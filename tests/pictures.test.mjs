@@ -2,9 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NIGHT, newNight, playNight, thief } from './camera.js';
-import { atStake, secondsLeft } from '../game/src/a-60-second-run.js';
-import { SPEEDS } from '../game/src/5-speeds-each-adds-a-danger.js';
-import { commas } from '../game/src/labels.js';
+import { atStake } from '../game/a-60-second-run.js';
+import { secondsLeft } from '../game/last-10-seconds-pay-double.js';
+import { SPEEDS } from '../game/5-speeds-each-adds-a-danger.js';
+import { commas } from '../game/labels.js';
 
 test('the gameplay picture tells the truth', () => {
   const run = newNight(); playNight(run, thief(), NIGHT.shutter);

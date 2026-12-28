@@ -1,0 +1,87 @@
+// One run at the sushi bar: 60 seconds on a real clock, three lives, one key.
+import { createRandom } from './random.js';
+import { haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
+import { layTheTable, newBelts, runBelts, speedAt } from './5-speeds-each-adds-a-danger.js';
+import { stepSnappers } from './danger-1-snapper-bites.js';
+import { stepSwordfish } from './danger-2-swordfish-charges.js';
+import { stepOctopus } from './danger-3-octopus-ties-the-arm.js';
+import { stepChef } from './danger-4-chef-chops-it-all.js';
+import { closeCall } from './a-close-call-doubles-the-haul.js';
+import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
+
+export const LIVES = 3;
+const BITE_FREEZE = 0.42;
+const EAT_FREEZE = 0.05;
+const SLOW_RATE = 0.28;
+const HURT_SECONDS = 0.6;
+
+export function newRun(seed) {
+  const run = {
+    seed, random: createRandom(seed),
+    clock: 0, // seconds on the wall
+    moved: 0, // seconds the bar has moved: none in a freeze, few in slow motion
+    freeze: 0, slow: 0, speed: 0, over: '', by: '',
+    score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0, lastHaul: null,
+    arm: newArm(), belts: newBelts(), riders: [], made: 0,
+    nextWave: 1.2, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
+    events: [],
+  };
+  layTheTable(run);
+  return run;
+}
+
+/** What letting go now would pay. */
+export const atStake = (run) => haulWorth(run.arm.load) * payRate(run) * (run.arm.close ? 2 : 1);
+
+function eat(run) {
+  const { arm } = run;
+  const count = arm.load.length;
+  if (count) {
+    const paid = atStake(run);
+    run.score += paid; run.eaten += count; run.hauls += 1;
+    if (paid > run.bestHaul) { run.bestHaul = paid; run.bestCount = count; }
+    run.lastHaul = { paid, count, at: run.moved, close: Boolean(arm.close) };
+    run.freeze = count >= 3 ? EAT_FREEZE : 0;
+    run.events.push({ type: 'eat', count, paid, close: Boolean(arm.close), gold: arm.load.some((piece) => piece.kind === 'gold'), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
+  } else run.events.push({ type: 'empty' });
+  arm.load = []; arm.close = false;
+}
+
+/** A danger has struck: on the arm, or on the air where the arm may just have been. */
+function strike(run, danger, x, hit, armLeftAt) {
+  if (!hit) { run.events.push({ type: 'miss', danger, x }); closeCall(run, danger, x, armLeftAt); return; }
+  const { arm } = run;
+  run.events.push({ type: 'bite', danger, x, lost: atStake(run), dropped: arm.load.map((piece) => ({ ...piece })) });
+  arm.load = []; arm.close = false; arm.phase = 'hurt'; arm.hurt = HURT_SECONDS;
+  run.lives -= 1; run.freeze = BITE_FREEZE; run.slow = 0; run.by = danger;
+  if (run.lives <= 0) { run.over = 'caught'; run.events.push({ type: 'over', how: 'caught', by: danger }); }
+}
+
+export function stepRun(run, seconds, held) {
+  if (run.over) return;
+  const before = secondsLeft(run);
+  run.clock = Math.min(RUN_SECONDS, run.clock + seconds);
+  const left = secondsLeft(run);
+  if (left <= LAST_SECONDS && before > LAST_SECONDS) run.events.push({ type: 'last-rush' });
+  if (Math.ceil(left) !== Math.ceil(before) && left > 0 && left <= LAST_SECONDS) run.events.push({ type: 'tick', left: Math.ceil(left) });
+  let dt = seconds;
+  if (run.freeze > 0) { run.freeze -= seconds; dt = 0; } else if (run.slow > 0) { run.slow -= seconds; dt *= SLOW_RATE; }
+  if (dt > 0) {
+    run.moved += dt;
+    const speed = speedAt(run.clock);
+    if (speed !== run.speed) { run.speed = speed; run.events.push({ type: 'speed', speed }); }
+    runBelts(run, dt);
+    const home = stepArm(run, dt, held);
+    stickToArm(run);
+    if (home) eat(run);
+    stepSnappers(run, strike);
+    if (!run.over) stepSwordfish(run, dt, strike);
+    if (!run.over) stepOctopus(run, dt, strike);
+    if (!run.over) stepChef(run, dt, strike);
+  }
+  if (!run.over && left <= 0) {
+    if (run.arm.load.length) eat(run); // whatever is on the arm when the bell goes is yours
+    run.over = 'time';
+    run.events.push({ type: 'over', how: 'time' });
+  }
+}

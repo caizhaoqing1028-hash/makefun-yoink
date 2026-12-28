@@ -1,20 +1,20 @@
 // Draws a run while it is being played, and turns what happens in it into faces, jolts, words and sound.
 import { ARM_Y, PAW_HOME, beltX } from './sushi-bar.js';
-import { atStake, isLastRush, payRate, secondsLeft } from './a-60-second-run.js';
+import { atStake } from './a-60-second-run.js';
+import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
-import { drawSnapper } from './danger-1-snapper-bites-the-arm.js';
-import { SWORD_WARNS, drawSwordfish } from './danger-2-swordfish-charges-down-a-flashing-belt.js';
-import { OCTOPUS_PATIENCE, drawOctopus, drawTurns } from './danger-3-octopus-ties-up-an-arm-that-lingers.js';
-import { CHEF_WARNS, drawChef, drawChefHimself } from './danger-4-the-chef-chops-the-whole-bar.js';
+import { drawSnapper } from './danger-1-snapper-bites.js';
+import { SWORD_WARNS, drawSwordfish } from './danger-2-swordfish-charges.js';
+import { OCTOPUS_PATIENCE, drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
+import { CHEF_WARNS, drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { armHeightAt, armLine, drawArm, drawPaw } from './the-arm.js';
 import { NIGHTS, RUSH, drawBelts, drawCounter, drawCountdown, drawRoom } from './the-night-bar.js';
 import { FEELINGS, drawCat } from './cat.js';
-import { put } from './pictures.js';
-import { INK, commas, gold, goldWidth, measure, say, shout } from './labels.js';
-import { shine } from './ink.js';
-import { drawHud } from './score-clock-speed-and-lives-on-top.js';
-import { burst, drawBits, drawFlash, drawWords, fly, jolt, newFeel, ring, shaken, spring, stepFeel, word } from './hit-stop-squash-and-flying-rice.js';
+import { put, shine } from './neon-ink.js';
+import { INK, commas, drawWords, gold, goldWidth, measure, say, shout } from './labels.js';
+import { drawHud } from './hud-score-clock-speed-lives.js';
+import { burst, drawBits, drawFlash, fly, jolt, newFeel, ring, shaken, spring, stepFeel, word } from './hit-stop-squash-flying-rice.js';
 
 export const CAT_AT = [1018, 512];
 export const CAT_SIZE = 0.93;
@@ -233,7 +233,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.octopus) drawTurns(pen, run.octopus, armHeightAt(view.line, run.octopus.x), view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
-  if (run.chef) drawChef(pen, run.chef, view.time);
+  if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
   drawCounter(pen, view.night, { pay: payRate(run), lit: armIsOut(run.arm) ? [0, 1, 2, 3, 4].filter((belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
   put(pen, 'cat-grip', 1188, 742, 0, 0.92);
   drawBits(pen, feel);

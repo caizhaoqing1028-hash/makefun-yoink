@@ -1,6 +1,6 @@
 // Words and sums on the screen, all in the game's own hand.
 import { letterLine, measure, write } from './lettering.js';
-import { put } from './pictures.js';
+import { put } from './neon-ink.js';
 
 export const INK = '#0a0530';
 
@@ -20,6 +20,14 @@ export function shout(pen, text, x, y, size, { face = '#ffffff', side = '#4a1fd0
   write(pen, text, 0, top + size * 0.1, size, side, { weight, thicker: size * 0.07, align: 0.5 });
   write(pen, text, 0, top, size, face, { weight, align: 0.5 });
   pen.restore();
+}
+
+/** Every shout that is still in the air. */
+export function drawWords(pen, feel) {
+  for (const { text, x, y, size, age, life, rise, face, side, turn = 0 } of feel.words) {
+    const t = age / life; const grow = age < 0.09 ? 0.4 + (age / 0.09) * 0.85 : 1 + 0.25 * Math.max(0, 1 - (age - 0.09) / 0.12);
+    shout(pen, text, x, y - rise * t, size, { face, side, turn, grow, alpha: Math.min(1, (1 - t) * 4) });
+  }
 }
 
 const NAMES = { ',': 'comma', '+': 'plus', '×': 'times' };

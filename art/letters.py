@@ -5,7 +5,7 @@ import random
 from paints import *
 from sushi import grains_over
 
-SHAPES = letter_lines(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game', 'src', 'lettering.js'), encoding='utf-8').read())
+SHAPES = letter_lines(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game', 'lettering.js'), encoding='utf-8').read())
 
 
 def rounded(root, name, paths, radius, mat, shift=(0, 0, 0), fine=12):

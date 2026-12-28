@@ -45,9 +45,9 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 Plain ES modules and a 2D canvas: no library, no build step, no network. The files are named after the rules they hold,
 such as `longer-arm-bigger-haul-bigger-risk.js`.
 
-- `game/src/` has the game. The rules know nothing about the screen, so the same files run in the browser and in the tests.
+- `game/` has the game. The rules know nothing about the screen, so the same files run in the browser and in the tests.
 - `game/art/` has the pictures. They were modelled and rendered by the Blender scripts in `art/`.
-- The sound and the music are made in the browser from oscillators and noise (`game/src/sound.js`).
+- The sound and the music are made in the browser from oscillators and noise (`game/sound.js`).
 - `tests/` has the rules' tests, a test for every number on the screenshots, a test that presses keys on the real page, and
   pretend players that show what greed and good judgement are worth: `node tests/measure.mjs`.
 

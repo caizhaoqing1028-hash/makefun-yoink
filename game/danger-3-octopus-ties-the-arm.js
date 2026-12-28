@@ -3,8 +3,7 @@
 import { ARM_Y, BELT_WIDE, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
-import { put } from './pictures.js';
-import { shine } from './ink.js';
+import { put, shine } from './neon-ink.js';
 
 export const OCTOPUS_PATIENCE = 0.85; // seconds of arm until the third turn is tight
 export const TURNS = 3;

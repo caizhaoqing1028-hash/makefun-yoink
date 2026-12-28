@@ -1,10 +1,11 @@
 // node --test tests/ : the promises the game makes on its screens, checked against its rules
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LAST_SECONDS, LIVES, RUN_SECONDS, atStake, newRun, payRate, secondsLeft, stepRun } from '../game/src/a-60-second-run.js';
-import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/src/5-speeds-each-adds-a-danger.js';
-import { GOLD_WORTH, armIsOut, beltWorth, haulWorth } from '../game/src/longer-arm-bigger-haul-bigger-risk.js';
-import { ARM_Y, BELTS, PAW_HOME, beltX } from '../game/src/sushi-bar.js';
+import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
+import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
+import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/5-speeds-each-adds-a-danger.js';
+import { GOLD_WORTH, armIsOut, beltWorth, haulWorth } from '../game/longer-arm-bigger-haul-bigger-risk.js';
+import { ARM_Y, BELTS, PAW_HOME, beltX } from '../game/sushi-bar.js';
 import { holdsForever, masher, play, timid, watchful } from './players.mjs';
 
 const STEP = 1 / 120;

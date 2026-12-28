@@ -1,0 +1,103 @@
+// The thief, put together from its modelled parts: any ears, any eyes, any mouth, and pupils that go where they are told.
+import { put, smooth } from './neon-ink.js';
+
+const TAU = Math.PI * 2;
+export const CAT_LIGHT = '#41f3ff';
+const EYES = [[-100, -18], [100, -18]];
+const [EYE_WIDE, EYE_TALL] = [95, 104];
+
+/** What a face is made of. Leave out what should stay calm. */
+export const CALM = { ears: 'up', eyes: 'open', mouth: 'smirk', look: [0, 0], pupil: 1, lid: 0, lidTilt: 0, brow: 0, browTilt: 0, cheeks: 0, squint: 0, sweat: 0, blink: 0 };
+
+function neonLine(pen, path, width, color, strength = 1) {
+  pen.save();
+  pen.lineCap = 'round'; pen.lineJoin = 'round';
+  pen.globalCompositeOperation = 'lighter';
+  pen.strokeStyle = color; for (let step = 0; step < 12; step += 1) { pen.globalAlpha = (0.012 + step * 0.0055) * strength; pen.lineWidth = width * (4.4 - step * 0.28); pen.stroke(path); }
+  pen.globalCompositeOperation = 'source-over';
+  pen.globalAlpha = 1; pen.lineWidth = width; pen.stroke(path);
+  pen.globalAlpha = 0.85; pen.strokeStyle = '#ffffff'; pen.lineWidth = width * 0.34; pen.stroke(path);
+  pen.restore();
+}
+
+function drawEye(pen, side, face, time) {
+  const [x, y] = EYES[side];
+  if (face.eyes === 'joy' || face.eyes === 'dizzy') { put(pen, `cat-eye-${face.eyes}`, x, y, face.eyes === 'dizzy' ? time * (side ? 5 : -5) : 0); return; }
+  const open = Math.max(0.06, 1 - face.blink);
+  const tall = open * (1 - face.squint * 0.3);
+  put(pen, 'cat-eye', x, y, 0, 1, tall);
+  pen.save();
+  pen.translate(x, y); pen.scale(1, tall);
+  pen.beginPath(); pen.ellipse(0, 0, EYE_WIDE - 2, EYE_TALL - 2, 0, 0, TAU); pen.clip();
+  const reach = 1 - 0.32 * Math.min(1.4, face.pupil);
+  const px = face.look[0] * EYE_WIDE * reach * 0.78; const py = face.look[1] * EYE_TALL * reach * 0.72;
+  if (face.eyes === 'star') put(pen, 'cat-eye-star', px * 0.4, py * 0.4, Math.sin(time * 6) * 0.12, 1 + 0.08 * Math.sin(time * 11));
+  else put(pen, 'cat-pupil', px, py, 0, face.pupil, face.pupil);
+  if (face.lid > 0) { // the upper lid comes down like a shutter
+    const down = -EYE_TALL + face.lid * EYE_TALL * 2; const lean = (side ? 1 : -1) * face.lidTilt * 60;
+    const lid = new Path2D(); lid.moveTo(-130, -140); lid.lineTo(130, -140); lid.lineTo(130, down - lean); lid.quadraticCurveTo(0, down + 20, -130, down + lean); lid.closePath();
+    pen.fillStyle = '#080420'; pen.save(); pen.translate(0, 12); pen.fill(lid); pen.restore();
+    const paint = pen.createLinearGradient(0, -110, 0, 60); paint.addColorStop(0, '#2b2199'); paint.addColorStop(1, '#19126a'); pen.fillStyle = paint; pen.fill(lid);
+    pen.strokeStyle = '#4a48e0'; pen.lineWidth = 4; pen.stroke(lid);
+  }
+  pen.restore();
+}
+
+function drawBrow(pen, side, face) {
+  const out = side ? 1 : -1; const lift = -140 - face.brow * 34; const tilt = face.browTilt * 34;
+  const line = smooth([[out * 34, lift + 8 - tilt], [out * 104, lift - 18], [out * 176, lift + 14 + tilt]]);
+  neonLine(pen, line, 14, CAT_LIGHT);
+}
+
+function drawWhiskers(pen, face, time) {
+  for (const out of [-1, 1]) for (let index = 0; index < 3; index += 1) {
+    const y = 60 + index * 22; const drop = [-26, 4, 36][index] + Math.sin(time * 7 + index + out) * 3 - face.brow * 6;
+    const line = new Path2D(); line.moveTo(out * 150, y); line.quadraticCurveTo(out * 236, y + drop * 0.35, out * 312, y + drop);
+    pen.save(); pen.lineCap = 'round'; pen.strokeStyle = CAT_LIGHT; pen.globalAlpha = 0.95; pen.lineWidth = 4.5; pen.stroke(line); pen.restore();
+  }
+}
+
+export function drop(pen, x, y, size, turn = 0) {
+  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(size, size);
+  const shape = smooth([[0, -34, 1], [18, 4], [0, 23], [-18, 4]], true);
+  pen.lineWidth = 7; pen.lineJoin = 'round'; pen.strokeStyle = '#0a0530'; pen.stroke(shape);
+  const water = pen.createLinearGradient(-14, -30, 14, 22); water.addColorStop(0, '#ffffff'); water.addColorStop(0.5, '#b8f2ff'); water.addColorStop(1, '#52c8ff');
+  pen.fillStyle = water; pen.fill(shape);
+  pen.fillStyle = '#ffffff'; pen.beginPath(); pen.ellipse(-6, 6, 4, 7, 0.4, 0, TAU); pen.fill();
+  pen.restore();
+}
+
+/** Head and body. (x, y) is the middle of the head; size 1 is a head about 480 wide. */
+export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, tall = 1, body = true, lean = 0 } = {}) {
+  const face = { ...CALM, ...feeling };
+  pen.save();
+  pen.translate(x, y); pen.scale(size, size);
+  if (body) put(pen, 'cat-body', 0, 0, 0, 1 + (1 - tall) * 0.3 + face.cheeks * 0.05, 1);
+  pen.translate(lean, 130); pen.rotate(tilt); pen.scale(wide, tall); pen.translate(0, -130);
+  drawWhiskers(pen, face, time);
+  put(pen, `cat-head-${face.ears}`);
+  if (face.mouth) put(pen, `cat-mouth-${face.mouth}`);
+  drawEye(pen, 0, face, time); drawEye(pen, 1, face, time);
+  if (face.eyes !== 'joy') { drawBrow(pen, 0, face); drawBrow(pen, 1, face); }
+  if (face.sweat > 0) {
+    const slide = (time * 1.3) % 1;
+    if (!face.dryLeft) drop(pen, -262 - slide * 12, -96 + slide * 46, 0.9 * Math.min(1, face.sweat * 1.4), -0.5);
+    drop(pen, 236 + slide * 10, -150 + slide * 50, 1.0 * Math.min(1, face.sweat * 1.4), 0.5);
+  }
+  pen.restore();
+}
+
+/** Ready-made feelings. */
+export const FEELINGS = {
+  calm: {},
+  hunting: { mouth: 'smirk', pupil: 1.18, brow: 0.1, browTilt: -0.55 },
+  greedy: { mouth: 'greedy', pupil: 1.42, brow: 0.7, browTilt: 0.25 },
+  alarmed: { ears: 'back', mouth: 'teeth', pupil: 0.82, brow: 0.6, browTilt: 0.8, sweat: 1 },
+  terror: { ears: 'back', mouth: 'scream', pupil: 0.46, brow: 0.9, browTilt: 1, sweat: 1 },
+  gulp: { mouth: 'scream', pupil: 1.5, brow: 0.8, browTilt: 0.2 },
+  full: { mouth: 'full', eyes: 'joy', cheeks: 1 },
+  happy: { mouth: 'happy', eyes: 'joy' },
+  star: { mouth: 'happy', eyes: 'star', brow: 0.6 },
+  dizzy: { ears: 'limp', eyes: 'dizzy', mouth: 'sad', brow: 0.3, browTilt: 0.9 },
+  relief: { mouth: 'oh', lid: 0.4, lidTilt: 0.35, pupil: 1.0, brow: 0.2, browTilt: 0.7, sweat: 0.5 },
+};

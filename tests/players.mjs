@@ -1,12 +1,13 @@
 // Pretend players, used to find out whether the rules reward good judgement. Each one looks only at what a person could
 // see on the screen, and answers one question 60 times a second: is the key down?
-import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from '../game/src/sushi-bar.js';
-import { SPEEDS } from '../game/src/5-speeds-each-adds-a-danger.js';
-import { OCTOPUS_PATIENCE } from '../game/src/danger-3-octopus-ties-up-an-arm-that-lingers.js';
-import { SWORD_WARNS } from '../game/src/danger-2-swordfish-charges-down-a-flashing-belt.js';
-import { CHEF_WARNS } from '../game/src/danger-4-the-chef-chops-the-whole-bar.js';
-import { newRun, secondsLeft, stepRun } from '../game/src/a-60-second-run.js';
-import { createRandom } from '../game/src/random.js';
+import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
+import { SPEEDS } from '../game/5-speeds-each-adds-a-danger.js';
+import { OCTOPUS_PATIENCE } from '../game/danger-3-octopus-ties-the-arm.js';
+import { SWORD_WARNS } from '../game/danger-2-swordfish-charges.js';
+import { CHEF_WARNS } from '../game/danger-4-chef-chops-it-all.js';
+import { newRun, stepRun } from '../game/a-60-second-run.js';
+import { secondsLeft } from '../game/last-10-seconds-pay-double.js';
+import { createRandom } from '../game/random.js';
 
 /** Every danger on the screen: where along the arm it strikes and in how many seconds. */
 export function dangersInSight(run) {
