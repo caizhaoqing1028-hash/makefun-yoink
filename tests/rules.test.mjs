@@ -5,7 +5,7 @@ import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
 import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/5-speeds-each-adds-a-danger.js';
 import { GOLD_WORTH, armIsOut, beltWorth, haulWorth } from '../game/longer-arm-bigger-haul-bigger-risk.js';
-import { ARM_Y, BELTS, PAW_HOME, beltX } from '../game/sushi-bar.js';
+import { ARM_Y, BELTS, BELT_RIGHT, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
 import { holdsForever, masher, play, timid, watchful } from './players.mjs';
 
 const STEP = 1 / 120;
@@ -75,4 +75,9 @@ test('timing beats mashing, and beats both fear and greed without looking', () =
   const long = []; for (let seed = 1; seed <= 60; seed += 1) long.push(play(masher(seed), seed).clock); const caught = long.sort((a, b) => a - b)[30]; assert.ok(caught > 12 && caught < 30, `mashing lasts ${caught}`);
 });
 
-test('the same night twice is the same night', () => { const once = play(watchful({ seed: 4 }), 9); const twice = play(watchful({ seed: 4 }), 9); assert.equal(once.score, twice.score); assert.equal(PAW_HOME, 806); });
+test('the same night twice is the same night', () => { const once = play(watchful({ seed: 4 }), 9); const twice = play(watchful({ seed: 4 }), 9); assert.equal(once.score, twice.score); assert.deepEqual(once.log, twice.log); });
+
+test('the paw rests off the belts, and at full stretch it is past the far one and still whole on the screen', () => {
+  const pawHalf = 98; // the left half of cat-paw-left.webp as it is drawn
+  assert.ok(PAW_HOME > BELT_RIGHT); assert.ok(PAW_FULL < beltX(BELTS - 1)); assert.ok(PAW_FULL - pawHalf >= 0);
+});

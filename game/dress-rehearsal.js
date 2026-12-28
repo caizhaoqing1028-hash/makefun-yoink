@@ -1,0 +1,23 @@
+// Before the doors open the whole night is played once under the loading bar, much too fast for anyone to see. Every
+// picture, edge and light has then been painted already, and none of them can hold up a frame in the middle of a run.
+import { newRun, stepRun } from './a-60-second-run.js';
+import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
+import { drawPlay, newView, stepView } from './play-screen.js';
+import { drawGameOver } from './game-over-police-photo-and-rank.js';
+
+const nextFrame = () => new Promise((done) => { window.requestAnimationFrame(done); });
+
+/** `loading(share)` covers up what was painted and shows how far along it is. */
+export async function rehearse(pen, loading) {
+  const run = newRun(8); const view = newView();
+  for (let second = 0; second < RUN_SECONDS; second += 1) {
+    for (let step = 0; step < 120; step += 1) {
+      run.lives = 2; stepRun(run, 1 / 120, step % 90 < 62);
+      if (step % 4 === 3) stepView(view, run, 1 / 30);
+      if (step % 60 === 59) drawPlay(pen, run, view);
+    }
+    if (second % 6 === 5) { loading((second + 1) / RUN_SECONDS); await nextFrame(); }
+  }
+  for (const by of ['snapper', 'swordfish', 'octopus', 'chef', '']) drawGameOver(pen, { score: 1234567890, best: 1234567890, record: !by, eaten: 5, bestHaul: 100, how: by ? 'caught' : 'time', by }, 1, 1);
+  loading(1); await nextFrame();
+}

@@ -20,6 +20,7 @@ import { HIGH, WIDE } from './sushi-bar.js';
 import { loadPictures, bloom, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
 import { paintNights } from './the-night-bar.js';
+import { rehearse } from './dress-rehearsal.js';
 import { say, shout } from './labels.js';
 
 const STEP = 1 / 120;
@@ -108,8 +109,8 @@ function loading(share) {
 
 async function open() {
   fit(); window.addEventListener('resize', fit);
-  await loadPictures('./art/', loading);
-  paintNights(); openSound();
+  await loadPictures('./art/', (share) => loading(share * 0.4));
+  paintNights(); openSound(); await rehearse(pen, (share) => loading(0.4 + share * 0.6));
   tell('YOINK! Hold Space to reach, let go to yoink. Press Space to start.');
   document.addEventListener('visibilitychange', () => { if (document.hidden && game.screen === 'play') { game.paused = true; playMusic('off'); } });
   window.__ready = true;

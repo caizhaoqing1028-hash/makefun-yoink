@@ -81,20 +81,3 @@ def plate():
     solid('plate', lambda w: ball(w, (0, 0.2, 0), (0.7, 0.2, 0.7), rings=40), paint('plate'), root)
     tube('ring', [[(math.cos(a) * 0.52, 0.06, math.sin(a) * 0.52) for a in [TAU * k / 64 for k in range(65)]]], 0.028, paint('stripe'), root)
     return root
-
-
-def big_roll():
-    """The O of the title: the same roll, big enough to steal."""
-    root = empty('big roll')
-    dice = random.Random(4)
-    solid('nori', lambda w: drum(w, 1.2, -0.5, 0.6), paint('nori'), root)
-    solid('bed', lambda w: drum(w, 1.04, -0.56, 0.4, 0.1), paint('rice'), root)
-    places = []
-    for i in range(330):
-        a, r = i * 2.39996, math.sqrt((i + 0.5) / 330) * 1.0
-        if r > 0.5:
-            places.append((math.cos(a) * r, -0.57 - dice.random() * 0.05, math.sin(a) * r))
-    grains_over(root, places, dice, size=0.95)
-    solid('yolk', lambda w: ball(w, (0, -0.5, 0), (0.52, 0.34, 0.52), rings=36), paint('gold'), root)
-    root.rotation_euler = (0.1, 0, -0.2)
-    return root

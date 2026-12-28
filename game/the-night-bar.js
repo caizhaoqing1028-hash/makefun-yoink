@@ -1,5 +1,5 @@
 // The room: belts, wall and counter. Each speed has its own night colour; none of them is ever red or gold.
-import { BELTS, BELT_WIDE, BIG, HIGH, WIDE, beltX } from './sushi-bar.js';
+import { BELTS, BELT_LEFT, BELT_RIGHT, BELT_WIDE, BIG, HIGH, WIDE, beltX } from './sushi-bar.js';
 import { beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, pictureOf, frameOf, getDetail, gradient, newSheet, shine } from './neon-ink.js';
 import { say } from './labels.js';
@@ -15,8 +15,6 @@ export const NIGHTS = [
 /** The last ten seconds: everything pays double, so the whole bar turns gold. */
 export const RUSH = { wash: '#ff8a08', rail: '#ffd84a', deep: '#2a0c2a', shade: '#a18ad0', belt: '#5a1fd0', dark: 0.2, gold: true };
 export const COUNTER_Y = 744;
-export const BELT_LEFT = beltX(BELTS - 1) - BELT_WIDE / 2;
-export const BELT_RIGHT = beltX(0) + BELT_WIDE / 2;
 
 const rooms = new Map();
 const links = new Map();
@@ -35,10 +33,10 @@ function room(night) {
   const detail = getDetail(); const sheet = newSheet(WIDE * detail, HIGH * detail); const pen = sheet.getContext('2d');
   pen.scale(detail, detail);
   pen.fillStyle = night.deep; pen.fillRect(0, 0, WIDE, HIGH);
-  pen.save(); pen.filter = `blur(${2.2 * detail}px)`; put(pen, 'bar-wall', 1015, 400); pen.restore();
+  pen.save(); pen.filter = `blur(${2.2 * detail}px)`; put(pen, 'bar-wall', 1046, 400); pen.restore();
   pen.save(); pen.globalCompositeOperation = 'multiply'; pen.fillStyle = gradient(pen, 0, 90, 0, HIGH, '#b8b0ff', '#8f86f0'); pen.fillRect(BELT_RIGHT, 0, WIDE, HIGH); pen.restore();
   washed(sheet, night.wash, 0.78);
-  shine(pen, 1030, 520, 470, night.wash, 0.66);
+  shine(pen, 1056, 520, 470, night.wash, 0.66);
   pen.fillStyle = gradient(pen, 0, 0, 0, 170, 'rgba(6,3,30,0.92)', 'rgba(6,3,30,0)'); pen.fillRect(BELT_RIGHT, 0, WIDE, 170);
   rooms.set(key, sheet);
   return sheet;
@@ -62,7 +60,7 @@ export function paintNights() { for (const night of [...NIGHTS, RUSH]) { room(ni
 export function drawRoom(pen, night) { pen.drawImage(room(night), 0, 0, WIDE, HIGH); }
 
 /** The belts stay dark and their inner rails quiet: what rides on them has to be the bright thing. */
-export function drawBelts(pen, belts, night, { dim = night.dark, time = 0 } = {}) {
+export function drawBelts(pen, belts, night, { dim = night.dark, time = 0, arrows: marks = 1 } = {}) {
   const tile = link(night); const high = 96 * BIG;
   pen.save();
   pen.beginPath(); pen.rect(BELT_LEFT, 0, BELT_WIDE * BELTS, COUNTER_Y); pen.clip();
@@ -70,7 +68,7 @@ export function drawBelts(pen, belts, night, { dim = night.dark, time = 0 } = {}
     const x = beltX(belt); const { moved, way } = belts[belt]; const shift = ((moved % high) + high) % high;
     for (let y = shift - high; y < HIGH; y += high) pen.drawImage(tile, x - BELT_WIDE / 2, y, BELT_WIDE, high + 0.5);
     const arrows = high * 2; const slide = ((moved % arrows) + arrows) % arrows;
-    pen.save(); pen.globalAlpha = 0.32;
+    pen.save(); pen.globalAlpha = 0.32 * marks;
     for (let y = slide - arrows + (belt % 2) * high; y < HIGH; y += arrows) put(pen, 'bar-arrow', x, y, way > 0 ? 0 : Math.PI, BIG);
     pen.restore();
   }
@@ -114,7 +112,7 @@ export function drawCounter(pen, night, { prices = 1, lit = 0, pay = 1 } = {}) {
   // what the lacquer mirrors: the rails, and the light the cat gives off
   pen.save(); pen.beginPath(); pen.rect(0, COUNTER_Y + 5, WIDE, HIGH); pen.clip();
   for (let edge = 0; edge <= BELTS; edge += 1) shine(pen, BELT_LEFT + edge * BELT_WIDE, COUNTER_Y + 6, 54, night.rail, 0.5, 0.9);
-  shine(pen, 1010, COUNTER_Y + 4, 260, '#2ee6ff', 0.42, 0.24); shine(pen, 1200, COUNTER_Y + 10, 130, '#ff5ad8', 0.3, 0.4);
+  shine(pen, 1040, COUNTER_Y + 4, 250, '#2ee6ff', 0.42, 0.24); shine(pen, 1200, COUNTER_Y + 10, 130, '#ff5ad8', 0.3, 0.4);
   pen.restore();
   if (prices > 0) {
     pen.save(); pen.globalAlpha = prices;

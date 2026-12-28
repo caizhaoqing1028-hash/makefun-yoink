@@ -3,7 +3,7 @@
 import { ARM_Y, BELTS, BELT_WIDE, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
-import { put, shine } from './neon-ink.js';
+import { putDanger, shine } from './neon-ink.js';
 
 export const OCTOPUS_PATIENCE = 0.85; // seconds of arm until the third turn is tight
 export const TURNS = 3;
@@ -46,7 +46,7 @@ export function drawOctopus(pen, octopus, time) {
   pen.save(); pen.globalAlpha *= Math.min(1, up * 1.6);
   shine(pen, octopus.x, y, 120 * BIG, 'rgba(255,40,20,0.5)');
   const grip = octopus.tied > 0; const shake = octopus.tied * 3 * Math.sin(time * 70);
-  put(pen, grip ? 'octopus-holds' : 'octopus', octopus.x + shake, y, Math.sin(time * 3) * 0.04, 0.54 * BIG * spring, 0.54 * BIG * (2 - spring));
+  putDanger(pen, grip ? 'octopus-holds' : 'octopus', octopus.x + shake, y, Math.sin(time * 3) * 0.04, 0.54 * BIG * spring, 0.54 * BIG * (2 - spring), { size: 0.675 });
   pen.restore();
 }
 
@@ -56,6 +56,6 @@ export function drawTurns(pen, octopus, height, time) {
     const done = Math.min(1, Math.max(0, octopus.tied * TURNS - turn));
     if (done <= 0) continue;
     const pull = 1.12 - 0.12 * done; const at = octopus.x + [2, -42, 47][turn];
-    pen.save(); pen.globalAlpha *= Math.min(1, done * 3); put(pen, 'octopus-coil', at, height + Math.sin(time * 40 + turn) * octopus.tied * 1.5, 0, 0.95 * BIG * pull, (0.4 + 0.62 * done) * BIG * pull); pen.restore();
+    pen.save(); pen.globalAlpha *= Math.min(1, done * 3); putDanger(pen, 'octopus-coil', at, height + Math.sin(time * 40 + turn) * octopus.tied * 1.5, 0, 0.95 * BIG * pull, (0.4 + 0.62 * done) * BIG * pull, { size: 1.2, hot: 0.85 }); pen.restore();
   }
 }

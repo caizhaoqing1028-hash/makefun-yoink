@@ -2,7 +2,7 @@
 // light and falling sushi. Either way: score, best, what got you, best yoink, rank, how far to the next, and one key.
 import { WIDE, HIGH } from './sushi-bar.js';
 import { FEELINGS, drawCat } from './cat.js';
-import { put, gradient, roundGradient, shine } from './neon-ink.js';
+import { put, putDanger, gradient, roundGradient, shine } from './neon-ink.js';
 import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
 
 export const RANKS = [
@@ -37,7 +37,7 @@ function culpritPicture(pen, danger, x, y, time) {
   const nod = Math.sin(time * 4) * 0.05;
   pen.save(); pen.translate(x, y); pen.rotate(nod);
   shine(pen, 0, 0, 170, 'rgba(255,50,20,0.5)');
-  if (danger === 'octopus') { put(pen, 'octopus', 0, 0, 0, 0.74); put(pen, 'cap', 0, -84, -0.06, 0.74); } else if (danger === 'swordfish') { put(pen, 'swordfish-up', 0, -236, 0, 0.6); put(pen, 'cap', 0, -176, -0.08, 0.6); } else if (danger === 'chef') { put(pen, 'chef-bare', 0, 22, 0, 0.66); put(pen, 'cap', 0, -92, -0.06, 0.78); } else { put(pen, 'snapper-0', 0, 0, 0, 0.56); put(pen, 'cap', 0, -84, -0.08, 0.72); }
+  if (danger === 'octopus') { putDanger(pen, 'octopus', 0, 0, 0, 0.74, 0.74, { size: 0.74 }); put(pen, 'cap', 0, -84, -0.06, 0.74); } else if (danger === 'swordfish') { putDanger(pen, 'swordfish-up', 0, -236, 0, 0.6, 0.6, { size: 0.6 }); put(pen, 'cap', 0, -176, -0.08, 0.6); } else if (danger === 'chef') { putDanger(pen, 'chef-bare', 0, 22, 0, 0.66, 0.66, { size: 0.66 }); put(pen, 'cap', 0, -92, -0.06, 0.78); } else { putDanger(pen, 'snapper-0', 0, 0, 0, 0.56, 0.56, { size: 0.56 }); put(pen, 'cap', 0, -84, -0.08, 0.72); }
   pen.restore();
 }
 
@@ -71,18 +71,21 @@ export function drawGameOver(pen, result, age, time) {
   shout(pen, caught ? 'GAME OVER' : 'GOT AWAY!', 316 + slide(0.02), 88, 78, { face: '#ffffff', side: caught ? '#e01230' : '#0a8fd8', turn: -0.025 });
   const count = score * clamp((age - 0.08) / 0.4); const text = commas(count);
   gold(pen, text, 44 + slide(0.05), 230, Math.min(156, (560 * 100) / goldWidth(commas(score), 100)), { align: 0, hop: (index) => Math.max(0, Math.sin(time * 5 - index * 0.6)) * (record ? 9 : 0) });
-  if (record) shout(pen, 'NEW BEST!', 236 + slide(0.1), 346, 58, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.04 * Math.sin(time * 9) }); else say(pen, `BEST ${commas(best)}`, 56 + slide(0.1), 332, 46, '#ffd84a', { weight: 0.21 });
-  if (caught) pair(pen, 'CAUGHT BY', CULPRITS[by], '#ff7a5c', 56 + slide(0.14), 414); else say(pen, 'NOBODY SAW A THING', 56 + slide(0.14), 416, 38, '#a9deff', { weight: 0.21 });
-  pair(pen, 'BEST YOINK', `+${commas(bestHaul)}`, '#ffd84a', 56 + slide(0.17), 484);
+  if (record) shout(pen, 'NEW BEST!', 252 + slide(0.1), 352, 64, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.04 * Math.sin(time * 9) }); else say(pen, `BEST ${commas(best)}`, 56 + slide(0.1), 330, 52, '#ffd84a', { weight: 0.21 });
+  pair(pen, 'BEST YOINK', `+${commas(bestHaul)}`, '#ffd84a', 56 + slide(0.14), 428, { size: 44 });
   const next = RANKS[rank + 1];
   if (next) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
-    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ffd84a', Math.max(24, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 560 - grow, long + grow * 2, 24 + grow * 2, 12 + grow); pen.fill(); }
-    pair(pen, `${commas(next[0] - score)} TO`, 'NEXT RANK', '#ffffff', x, 602, { size: 36 });
+    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ffd84a', Math.max(24, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 520 - grow, long + grow * 2, 30 + grow * 2, 15 + grow); pen.fill(); }
+    pair(pen, `${commas(next[0] - score)} TO`, 'NEXT RANK', '#ffffff', x, 570, { size: 44 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
-  shine(pen, 176 + slide(0.1), 728, 180, 'rgba(255,170,30,0.4)', 1, 0.5); put(pen, 'key', 176 + slide(0.1), 726 + press, 0, 0.94); say(pen, 'SPACE', 176 + slide(0.1), 709 + press, 35, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-  say(pen, 'AGAIN!', 336 + slide(0.1), 702, 48, '#ffffff', { weight: 0.23 });
+  const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
+  say(pen, 'AGAIN!', 356 + slide(0.1), 682, 60, '#ffffff', { weight: 0.24 });
+  // over the photograph: how it ended
+  const [first, last] = caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!']; const lift = (1 - settle((age - 0.1) / 0.24)) * -240;
+  shout(pen, first, 956, 46 + lift, 36, { face: '#ffffff', side: '#3a1a90', turn: 0.02 });
+  shout(pen, last, 956, 124 + lift, Math.min(84, (84 * 500) / measure(last, 84, 0.27)), { face: caught ? '#ff5a40' : '#ffe36a', side: caught ? '#7a0420' : '#b85a00', turn: 0.02 });
   // the flash of the camera
   const flash = clamp(1 - age / 0.3); if (flash > 0) { pen.save(); pen.globalAlpha = flash; pen.fillStyle = '#ffffff'; pen.fillRect(0, 0, WIDE, HIGH); pen.restore(); }
 }
