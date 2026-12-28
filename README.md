@@ -35,9 +35,12 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 | 48 | 5 of 5 | the chef chops the whole bar |
 | 50 | | the bar turns gold and sushi pays double |
 
-- Sushi is worth 100 on the belt beside the cat and 500 on the far one; a golden piece is worth 1,000.
-- Any bite costs the whole haul and one of three lives.
-- Let go at the very last moment, so that the teeth shut on air, and the haul counts twice.
+- Sushi is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every speed pays more than
+  the last: at speed 5 everything is worth five times as much.
+- Every speed ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
+- Let go at the very last moment, so that the teeth shut on air, and the haul counts twice. Do it again on the next haul
+  and it counts three times, then four, then five, and the paw is on fire.
+- Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND.
 
 ## How it is made

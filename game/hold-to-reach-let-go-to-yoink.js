@@ -4,6 +4,7 @@ import './longer-arm-bigger-haul-bigger-risk.js';
 import './a-close-call-doubles-the-haul.js';
 import './last-10-seconds-pay-double.js';
 import './5-speeds-each-adds-a-danger.js';
+import './a-row-of-gold-teeth-right-behind.js';
 import './danger-1-snapper-bites.js';
 import './danger-2-swordfish-charges.js';
 import './danger-3-octopus-ties-the-arm.js';
