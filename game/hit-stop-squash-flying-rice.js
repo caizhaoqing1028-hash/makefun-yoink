@@ -29,12 +29,14 @@ export function ring(feel, x, y, color, size = 220) { feel.rings.push({ x, y, co
 export function fly(feel, picture, from, to, { delay = 0, time = 0.2, size = 1, small = 0.4 } = {}) { feel.flyers.push({ picture, from, to, age: -delay, life: time, size, small, turn: (dice.next() - 0.5) * 1.2 }); }
 export function jolt(feel, amount, flash = 0, color = '#ffffff') { feel.shake = Math.max(feel.shake, amount); if (flash) { feel.flash = flash; feel.flashColor = color; } }
 
+/** How fast the light things fall; smoke goes up. */
+const FALLS = { spark: 300, gleam: 300, smoke: -420 };
 const alive = (list, dt) => { for (let index = list.length - 1; index >= 0; index -= 1) { list[index].age += dt; if (list[index].age >= list[index].life) list.splice(index, 1); } };
 
 /** Food and sparks keep the time of the bar and hang still in a freeze; `real` drives words, light and shaking. */
 export function stepFeel(feel, dt, real = dt) {
   feel.time += real;
-  for (const bit of feel.bits) { bit.vy += (bit.kind === 'spark' || bit.kind === 'gleam' ? 300 : 1500) * dt; bit.x += bit.vx * dt; bit.y += bit.vy * dt; bit.vx *= 1 - 1.6 * dt; bit.turn += bit.spin * dt; }
+  for (const bit of feel.bits) { bit.vy += (FALLS[bit.kind] ?? 1500) * dt; bit.x += bit.vx * dt; bit.y += bit.vy * dt; bit.vx *= 1 - 1.6 * dt; bit.turn += bit.spin * dt; }
   alive(feel.bits, dt); alive(feel.flyers, Math.max(dt, real * 0.6)); alive(feel.words, real); alive(feel.rings, real);
   feel.shake = Math.max(0, feel.shake - real * (18 + feel.shake * 5));
   feel.flash = Math.max(0, feel.flash - real * 4.5);
@@ -48,6 +50,8 @@ export function drawBits(pen, feel) {
     const left = 1 - bit.age / bit.life; pen.save(); pen.translate(bit.x, bit.y); pen.rotate(bit.turn); pen.globalAlpha = Math.min(1, left * 2.4);
     if (bit.picture) { put(pen, bit.picture, 0, 0, 0, bit.size); } else if (bit.kind === 'rice') {
       pen.fillStyle = '#8f9bf0'; pen.beginPath(); pen.ellipse(1.5, 2, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill(); pen.fillStyle = '#ffffff'; pen.beginPath(); pen.ellipse(0, 0, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill();
+    } else if (bit.kind === 'smoke') {
+      pen.globalAlpha = Math.min(0.5, left * 0.8); pen.fillStyle = '#a9b4ff'; pen.beginPath(); pen.arc(0, 0, (14 + 26 * (1 - left)) * bit.size, 0, TAU); pen.fill();
     } else if (bit.kind === 'star') {
       pen.fillStyle = '#fff3a0'; pen.beginPath(); for (let point = 0; point < 8; point += 1) { const r = (point % 2 ? 4 : 15) * bit.size * (0.4 + 0.6 * left); pen.lineTo(Math.cos((point * TAU) / 8) * r, Math.sin((point * TAU) / 8) * r); } pen.closePath(); pen.fill();
     } else { pen.globalCompositeOperation = 'lighter'; pen.fillStyle = bit.kind === 'ember' ? '#ff5a30' : bit.kind === 'gleam' ? '#7df4ff' : '#ffd84a'; pen.beginPath(); pen.arc(0, 0, 6 * bit.size * left, 0, TAU); pen.fill(); }

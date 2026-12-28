@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
 import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/5-speeds-each-adds-a-danger.js';
-import { GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
+import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { MOST_TIMES } from '../game/a-close-call-doubles-the-haul.js';
 import { LIFE_FROM, SECOND_CHANCES } from '../game/lose-a-life-steal-it-back.js';
 import { GOLD_WORTH, armIsOut, beltWorth, haulWorth } from '../game/longer-arm-bigger-haul-bigger-risk.js';
@@ -38,7 +38,7 @@ test('hold reaches, touching sticks, letting go brings the haul home: worth time
 });
 
 test('teeth take the haul and a life', () => {
-  const run = quiet(); run.riders.push({ kind: 'sushi', belt: 1, y: meets(1), worth: 200, look: 0, id: 1 }, { kind: 'snapper', belt: 3, y: ARM_Y - 150, worth: 0, look: 0, id: 2 });
+  const run = quiet(); run.riders.push({ kind: 'sushi', belt: 1, y: meets(1), worth: 200, look: 0, id: 1 }, { kind: 'snapper', belt: 3, y: ARM_Y - 220, worth: 0, look: 0, id: 2 });
   until(run, true, (r) => r.lives < 3); assert.equal(run.lives, 2); assert.equal(run.score, 0); assert.equal(run.arm.load.length, 0); assert.equal(seen(run, 'bite')[0].danger, 'snapper');
 });
 
@@ -72,6 +72,10 @@ function dare(run, spare, behind = 210) {
   return run.score - before;
 }
 
+test('letting go at the very last moment slips the arm out from between the teeth, and a moment later is too late', () => {
+  for (const [spare, lives, paid] of [[0.05, 3, 600], [-0.05, 2, 0]]) { const run = quiet(); assert.equal(dare(run, spare), paid, `let go ${spare} seconds before`); assert.equal(run.lives, lives); }
+});
+
 test('close call after close call pays 2, 3, 4, 5 times and never more; one safe haul or one bite and it starts again at 2', () => {
   const run = quiet(); assert.equal(MOST_TIMES, 5);
   assert.deepEqual([1, 2, 3, 4, 5].map(() => dare(run, 0.17) / 300), [2, 3, 4, 5, 5]);
@@ -83,12 +87,12 @@ test('a lost life rides by on a far belt with teeth behind it; home it counts, a
   const run = quiet(3); run.riders.push({ kind: 'snapper', belt: 1, y: ARM_Y - 90, worth: 0, look: 0, id: 9 }); until(run, true, (r) => r.lives < LIVES); assert.equal(run.lives, 2);
   const riding = () => run.riders.find((rider) => rider.kind === 'life'); const from = run.moved; let teeth = false; let held = false;
   for (let t = 0; t < 40 && run.lives < LIVES; t += STEP) {
-    if (run.lifeDue && run.moved > run.lifeDue) run.nextWave = Math.min(run.nextWave, 0.5); else if (!run.lifeDue) run.nextWave = 999;
-    const life = riding(); if (life) { assert.ok(life.belt >= LIFE_FROM); assert.ok(run.moved - from > 2.6, 'not at once'); teeth ||= run.riders.some((rider) => rider.kind === 'snapper' && rider.belt === life.belt && rider.y < life.y); }
+    if (run.owed && run.moved > run.lifeDue) run.nextWave = Math.min(run.nextWave, 0.5); else if (!run.owed) run.nextWave = 999;
+    const life = riding(); if (life) { assert.ok(life.belt >= LIFE_FROM); assert.ok(run.moved - from > 2.4, 'not at once'); teeth ||= run.riders.some((rider) => rider.kind === 'snapper' && rider.belt === life.belt && rider.y < life.y); }
     held = Boolean(life && life.y >= ARM_Y - SPEEDS[run.speed].belt * ((PAW_HOME - beltX(life.belt)) / 640 + 0.03)); stepRun(run, STEP, held);
   }
   assert.equal(run.lives, LIVES); assert.ok(teeth); assert.equal(seen(run, 'life').length, 1); assert.equal(run.eaten, 0, 'a life is not sushi');
-  run.chances = SECOND_CHANCES; run.riders.push({ kind: 'snapper', belt: 1, y: ARM_Y - 90, worth: 0, look: 0, id: 9 }); until(run, true, (r) => r.lives < LIVES); assert.equal(run.lifeDue, 0, 'no third one');
+  run.chances = SECOND_CHANCES; run.riders.push({ kind: 'snapper', belt: 1, y: ARM_Y - 90, worth: 0, look: 0, id: 9 }); until(run, true, (r) => r.lives < LIVES); assert.equal(run.owed, 0, 'no third one');
 });
 
 test('speed 1 pays once, speed 5 five times, and the last 10 seconds double that; the bell pays what is on the arm', () => {
@@ -115,6 +119,18 @@ test('the row can be had by anyone at full stretch who lets go at once, and it b
     const run = newRun(5); let landed = 0; let jackpot = false;
     while (run.rows < 1 && run.lives === 3) { const near = run.row?.laid && run.row.moved > 120; if (run.row?.caught) landed ||= run.clock; stepRun(run, STEP, Boolean(near && (!landed || run.clock - landed < stay))); jackpot ||= run.events.some((event) => event.type === 'jackpot'); }
     assert.ok(jackpot); assert.equal(run.lives, lives); if (lives === 3) assert.ok(run.score >= GOLD_WORTH * BELTS * BELTS, `four gold pieces, times four: ${run.score}`);
+  }
+});
+
+test('no teeth pass so shortly before a row that an arm could not be at full stretch when it lands', () => {
+  const full = quiet(); full.rows = 99; until(full, true, (r) => r.arm.paw <= beltX(BELTS - 1) + 40); const stretch = full.arm.outFor; assert.ok(stretch < CLEAR_SECONDS - 0.1, `${stretch} s to the far belt`);
+  for (let seed = 1; seed <= 120; seed += 1) {
+    const run = newRun(seed); let last = -9; let landed = 0;
+    while (!run.over) {
+      stepRun(run, STEP, false); const past = (rider) => (rider.y - ARM_Y) * run.belts[rider.belt].way;
+      if (run.riders.some((rider) => rider.kind === 'snapper' && Math.abs(past(rider)) < 3)) { if (run.clock > landed + 2) last = run.clock; }
+      const row = run.riders.filter((rider) => rider.row); if (row.length === BELTS && past(row[0]) >= 0 && run.clock > landed + 5) { landed = run.clock; assert.ok(landed - last > CLEAR_SECONDS - 0.06, `seed ${seed}: teeth at ${last}, gold at ${landed}`); }
+    }
   }
 });
 

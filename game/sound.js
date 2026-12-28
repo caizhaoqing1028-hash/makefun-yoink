@@ -1,7 +1,7 @@
 // Every sound is made here, from oscillators and noise: no sound files. The tune gains a player with each speed, and
 // the drums come in for the last ten seconds. M turns it all off.
 let air = null; let master = null; let music = null; let hiss = null; let muted = false;
-let beat = 0; let nextAt = 0; let playing = false; let timer = 0; let stage = 0; let rush = false;
+let beat = 0; let nextAt = 0; let playing = false; let timer = 0; let stage = 0; let rush = false; let heat = 0;
 let stretch = null; let roll = null;
 const LOUD = 1.25;
 const BAND = 0.19; // the band plays under everything that matters
@@ -132,7 +132,10 @@ const SOUNDS = {
   },
 };
 
-export function hear(event) { if (!air) return; SOUNDS[event.type]?.(event); }
+export function hear(event) {
+  if (event.type === 'close') heat = event.times - 1; else if (event.type === 'cooled' || event.type === 'bite') heat = 0;
+  if (air) SOUNDS[event.type]?.(event);
+}
 
 // ---- the tune: a cat on tiptoe
 const BASS = [0, null, 7, null, 6, null, 5, 3, 0, null, 7, null, 10, 9, 8, 7];
@@ -149,6 +152,10 @@ function playStep(step, at) {
   if (stage >= 2) breath({ hz: 8000, at: when, long: place % 4 === 2 ? 0.07 : 0.025, loud: place % 4 === 2 ? 0.12 : 0.07, kind: 'highpass', out: music });
   if (stage >= 3 && (place === 3 || place === 6 || place === 11)) for (const step_ of [12, 15, 19]) note({ hz: pitch(step_, root * 2), at: when, long: 0.09, loud: 0.05, shape: 'sawtooth', low: 1900, out: music });
   if (stage >= 4) { const top = BRIGHT[place]; if (top !== null) note({ hz: pitch(top, root * 2), at: when, long: 0.18, loud: 0.07, shape: 'square', low: 3200, out: music }); }
+  if (heat >= 1) { // the paw is on fire, and somebody claps along
+    if (place % 4 === 2) breath({ hz: 6800, to: 5200, at: when, long: 0.08, loud: 0.12 + 0.03 * heat, kind: 'highpass', out: music });
+    if (heat >= 2 && (place === 4 || place === 12 || heat >= 4 && place === 14)) for (const late of [0, 0.013, 0.027]) breath({ hz: 1500, to: 1100, at: when + late, long: late ? 0.09 : 0.02, loud: 0.34, sharp: 1.6, out: music });
+  }
   if (rush || stage >= 4 && place % 8 === 0) { if (place % 4 === 0) { note({ hz: 150, to: 44, at: when, long: 0.18, loud: 0.62, shape: 'sine', out: music }); } if (rush && place % 8 === 4) breath({ hz: 1900, to: 900, at: when, long: 0.12, loud: 0.42, out: music }); if (rush) breath({ hz: 9000, at: when, long: 0.03, loud: 0.1, kind: 'highpass', out: music }); }
 }
 
@@ -162,6 +169,6 @@ export function pump(ahead = 0.16) {
 export function playMusic(how, fresh = false) {
   if (!air) return;
   if (how === 'off') { playing = false; window.clearInterval(timer); stopStretch(); stopRoll(); return; }
-  if (fresh) { beat = 0; stage = 0; rush = false; }
+  if (fresh) { beat = 0; stage = 0; rush = false; heat = 0; }
   playing = true; nextAt = air.currentTime + 0.04; window.clearInterval(timer); timer = window.setInterval(() => pump(), 40); pump();
 }

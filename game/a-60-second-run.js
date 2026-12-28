@@ -26,8 +26,8 @@ export function newRun(seed) {
     score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0, lastHaul: null,
     arm: newArm(), belts: newBelts(), riders: [], made: 0,
     nextWave: 1.2, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
-    row: null, rows: 0, hush: false, // the rows of gold
-    lifeDue: 0, chances: 0,
+    row: null, rows: 0, calm: false, hush: false, // the rows of gold
+    owed: 0, lifeDue: 0, chances: 0, // lives that will ride by
     dares: 0, cools: 0, // close calls in a row
     events: [],
   };

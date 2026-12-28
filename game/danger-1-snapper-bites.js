@@ -1,4 +1,5 @@
-// The red snapper rides the belt with its mouth opening wider and wider, and snaps when it gets to the arm.
+// The red snapper rides the belt with its mouth opening wider and wider, and snaps when it gets to the arm. An arm that
+// is already on its way home slips out from between the teeth, unless they are right over it.
 import { ARM_Y, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, putDanger, shine } from './neon-ink.js';
@@ -14,12 +15,13 @@ export function stepSnappers(run, strike) {
     if (rider.kind !== 'snapper' || rider.done) continue;
     const past = (rider.y - ARM_Y) * run.belts[rider.belt].way;
     if (past < -JAWS) continue;
-    const x = beltX(rider.belt); const left = run.arm.lastOut[rider.belt];
+    const x = beltX(rider.belt); const left = run.arm.lastOut[rider.belt]; const there = armCrosses(run.arm, x);
+    if (there && run.arm.phase === 'yoink' && past < 0) continue;
     if (!rider.near) { // the arm was here a blink ago: it snaps at nothing, and that is a close call
       rider.near = true;
-      if (!armCrosses(run.arm, x) && run.moved - left < FOOLED_SECONDS) { rider.done = true; rider.doneAt = run.moved; strike(run, 'snapper', x, false, left); continue; }
+      if (!there && run.moved - left < FOOLED_SECONDS) { rider.done = true; rider.doneAt = run.moved; strike(run, 'snapper', x, false, left); continue; }
     }
-    if (past <= JAWS) { if (armCrosses(run.arm, x)) { rider.done = true; rider.doneAt = run.moved; rider.bit = true; strike(run, 'snapper', x, true); } continue; }
+    if (past <= JAWS) { if (there) { rider.done = true; rider.doneAt = run.moved; rider.bit = true; strike(run, 'snapper', x, true); } continue; }
     rider.done = true; rider.doneAt = run.moved;
     strike(run, 'snapper', x, false, left);
   }

@@ -1,15 +1,15 @@
 // Every 12 seconds the bar runs faster and something new joins in.
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
-import { lifeSetsOut } from './lose-a-life-steal-it-back.js';
+import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
 
 export const SPEED_SECONDS = 12;
 export const SPEEDS = [
-  { adds: 'SNAPPERS BITE', belt: 150, wave: 3.6, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
-  { adds: 'SWORDFISH CHARGE', belt: 176, wave: 3.3, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
-  { adds: 'THE OCTOPUS TIES', belt: 200, wave: 3.0, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
-  { adds: 'BELTS TURN', belt: 220, wave: 2.7, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
-  { adds: 'THE CHEF CHOPS', belt: 240, wave: 2.5, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
+  { adds: 'SNAPPERS BITE', belt: 160, wave: 3.0, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
+  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 2.8, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
+  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 2.6, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
+  { adds: 'BELTS TURN', belt: 240, wave: 2.3, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
+  { adds: 'THE CHEF CHOPS', belt: 264, wave: 2.0, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
 ];
 export const speedAt = (clock) => Math.min(SPEEDS.length - 1, Math.floor(clock / SPEED_SECONDS));
 
@@ -39,11 +39,14 @@ export function layTheTable(run) {
   }
 }
 
+/** Nobody else gets on this belt for now. A life that was next in line will be back. */
+export function sendAway(run, line) { if (line.queue.includes('life')) lifeWaits(run); line.queue.length = 0; }
+
 /** A belt turns round: what lay behind the arm comes back at it. */
 function turnBelt(run, belt) {
   const line = run.belts[belt];
   line.way = -line.way;
-  line.queue.length = 0;
+  sendAway(run, line);
   let nearest = Math.abs(LOW_EDGE - TOP_EDGE);
   for (const rider of run.riders) {
     if (rider.belt !== belt) continue;
@@ -58,8 +61,9 @@ function turnBelt(run, belt) {
 function chooseBelts(run, count) {
   const early = run.clock < 7;
   const free = run.belts.map((_, belt) => belt).filter((belt) => (!early || belt > 0) && belt !== run.lastWave && !run.belts[belt].queue.length);
-  const chosen = [];
-  while (chosen.length < count && free.length) chosen.push(free.splice(Math.floor(run.random.next() * free.length), 1)[0]);
+  const chosen = []; const take = (from) => { const belt = from[Math.floor(run.random.next() * from.length)]; chosen.push(belt); free.splice(free.indexOf(belt), 1); };
+  const far = free.filter((belt) => belt >= LIFE_FROM); if (far.length && lifeIsDue(run)) take(far); // there is a life to chase
+  while (chosen.length < count && free.length) take(free);
   return chosen;
 }
 
@@ -80,7 +84,7 @@ export function runBelts(run, dt) {
   if (run.hush) return;
   // teeth come in waves, and between the waves there is time to be greedy
   run.nextWave -= dt;
-  if (run.nextWave <= 0) {
+  if (run.nextWave <= 0 && !run.calm) {
     run.nextWave = speed.wave * run.random.between(0.82, 1.16);
     const chosen = chooseBelts(run, run.random.pick(speed.fish));
     for (const belt of chosen) {
@@ -92,7 +96,7 @@ export function runBelts(run, dt) {
     }
   }
   for (let belt = 0; belt < BELTS; belt += 1) {
-    const line = run.belts[belt];
+    const line = run.belts[belt]; if (run.calm) sendAway(run, line);
     if (line.queue.length) {
       if (line.room >= ROOM) { put(run, belt, line.queue.shift()); line.want = run.random.between(...speed.sushi); }
     } else if (line.room >= line.want) {

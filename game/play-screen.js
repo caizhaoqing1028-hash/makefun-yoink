@@ -38,7 +38,7 @@ const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', c
 /** `best` is the score to beat, 0 if there is none yet. */
 export function newView(best = 0) {
   return {
-    best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, paw: PAW_HOME, drift: 0,
+    best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, paw: PAW_HOME, drift: 0, side: 1,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
     tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], chatter: 0, night: NIGHTS[0], before: null, change: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
@@ -136,6 +136,7 @@ function feelEvent(view, run, event) {
       setMood(view, 'terror', 0.3);
       break;
     }
+    case 'cooled': burst(feel, 'smoke', view.paw - 10, ARM_Y - 60, 9, { speed: 150, up: 150, life: 0.75 }); break;
     case 'bite': {
       jolt(feel, 26, 0.5, '#ff2a1a'); view.lost = 1; view.culprit = { x: event.x, danger: event.danger, at: view.time };
       burst(feel, 'ember', event.x, ARM_Y, 26, { speed: 760, life: 0.8 }); ring(feel, event.x, ARM_Y, '#ff4a30', 330);
@@ -271,12 +272,13 @@ function drawHaul(pen, run, view) {
   }
 }
 
-/** Every piece multiplies the whole haul: the number grows under the paw as the arm fills up. */
+/** Every piece multiplies the whole haul: the number grows at the paw as the arm fills up, on the side nothing comes from. */
 function drawTimes(pen, run, view) {
   const count = run.arm.load.length; if (count < 2 || !armIsOut(run.arm)) return;
   const [x, y] = view.line[view.line.length - 1]; const high = 56 + Math.min(10, count) * 4;
   const text = `×${count}`; const half = measure(text, high, 0.27) / 2 + high * 0.24;
-  shout(pen, text, Math.max(half + 6, x + 4), y + 80 + high / 2, high, { face: '#ffe36a', side: '#8a3a00', turn: -0.05, grow: 0.7 + 0.3 * view.stake.at });
+  const side = run.belts[run.belts.length - 1].way; view.side += (side - view.side) * 0.2;
+  shout(pen, text, Math.max(half + 6, x + 4), y + (80 + high / 2) * view.side, high, { face: '#ffe36a', side: '#8a3a00', turn: -0.05, grow: 0.7 + 0.3 * view.stake.at });
 }
 
 /** As tall as wished, but never wider than the space above the cat. */
