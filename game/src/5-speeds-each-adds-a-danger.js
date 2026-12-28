@@ -28,6 +28,15 @@ function put(run, belt, kind) {
   line.room = 0;
 }
 
+/** The bar has been open for a while: there is something to grab from the very first second. */
+export function layTheTable(run) {
+  for (let belt = 0; belt < BELTS; belt += 1) {
+    const line = run.belts[belt]; let y = LOW_EDGE - run.random.between(20, 200);
+    while (y > TOP_EDGE + 40) { put(run, belt, 'sushi'); run.riders[run.riders.length - 1].y = y; line.room = y - TOP_EDGE; y -= run.random.between(...SPEEDS[0].sushi); }
+    line.want = run.random.between(...SPEEDS[0].sushi);
+  }
+}
+
 /** A belt turns round: what lay behind the arm comes back at it. */
 function turnBelt(run, belt) {
   const line = run.belts[belt];

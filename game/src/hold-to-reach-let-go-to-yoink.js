@@ -1,7 +1,7 @@
 // YOINK! One key. Title, 60 seconds of play, police photo, and the same key starts again.
 import { START_SECONDS, drawTitle } from './title-screen-steals-its-own-letter.js';
 import { newRun, stepRun } from './a-60-second-run.js';
-import { dangerIn, drawPlay, newView, stepView } from './play-screen.js';
+import { dangerIn, drawPlay, newView, ringTheBell, stepView } from './play-screen.js';
 import { drawGameOver } from './game-over-is-a-police-photo.js';
 import { listen } from './one-key.js';
 import { newBelts } from './5-speeds-each-adds-a-danger.js';
@@ -20,7 +20,7 @@ const pen = canvas.getContext('2d', { alpha: false });
 const said = document.getElementById('said');
 const key = listen(canvas);
 
-const game = { screen: 'title', time: 0, since: 0, run: null, view: null, spare: 0, paused: false, taught: false, belts: newBelts(), best: readBest(), result: null };
+const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, belts: newBelts(), best: readBest(), result: null };
 
 function readBest() { try { return Number(window.localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } }
 function keepBest(score) { try { window.localStorage.setItem(BEST_KEY, String(score)); } catch { /* then it lasts until the page closes */ } }
@@ -28,8 +28,10 @@ const tell = (words) => { said.textContent = words; };
 
 function go(screen) { game.screen = screen; game.since = 0; }
 
-export function startRun(seed = Math.floor(Math.random() * 4294967296)) {
-  game.run = newRun(seed); game.view = newView(); game.spare = 0;
+const anySeed = () => Math.floor(Math.random() * 4294967296);
+
+export function startRun(seed) {
+  game.run = game.next && seed === undefined ? game.next : newRun(seed ?? anySeed()); game.next = null; game.view = newView(); game.spare = 0;
   go('play'); tell('Go! 60 seconds, 3 lives.');
 }
 
@@ -49,7 +51,7 @@ function update(dt) {
   game.time += dt; game.since += dt;
   if (game.screen === 'title') {
     for (const belt of game.belts) belt.moved += 60 * dt;
-    if (pressed) { go('starting'); hear({ type: 'first-yoink' }); }
+    if (pressed) { game.next = newRun(anySeed()); go('starting'); hear({ type: 'first-yoink' }); }
   } else if (game.screen === 'starting') {
     if (game.since >= START_SECONDS) { startRun(); playMusic('on', true); }
   } else if (game.screen === 'play') {
@@ -57,7 +59,7 @@ function update(dt) {
     while (game.spare >= STEP) { stepRun(game.run, STEP, key.held); game.spare -= STEP; if (game.run.over) break; }
     stepView(game.view, game.run, dt, hear);
     if (game.run.hauls > 0) game.taught = true;
-    if (game.run.over) { go('ending'); playMusic('off'); if (game.run.over === 'time') game.view.banner = { big: 'TIME!', age: 0, middle: true }; }
+    if (game.run.over) { go('ending'); playMusic('off'); if (game.run.over === 'time') ringTheBell(game.view); }
   } else if (game.screen === 'ending') {
     game.run.freeze = Math.max(0, game.run.freeze - dt); stepView(game.view, game.run, dt, hear);
     if (game.since > LAST_LOOK[game.run.over]) finish();
@@ -74,9 +76,9 @@ function hint() {
 export function draw() {
   const scale = canvas.width / WIDE;
   pen.setTransform(scale, 0, 0, scale, 0, 0);
-  if (game.screen === 'title' || game.screen === 'starting') drawTitle(pen, { time: game.time, gone: game.screen === 'starting' ? game.since : -1, best: game.best, belts: game.belts, sound: !isMuted() });
+  if (game.screen === 'title' || game.screen === 'starting') drawTitle(pen, { time: game.time, gone: game.screen === 'starting' ? game.since : -1, best: game.best, belts: game.screen === 'starting' ? game.next.belts : game.belts, run: game.next, sound: !isMuted() });
   else if (game.screen === 'over') drawGameOver(pen, game.result, game.since, game.time);
-  else drawPlay(pen, game.run, game.view, { hint: hint() });
+  else drawPlay(pen, game.run, game.view, { hint: hint(), hud: game.screen === 'play' ? Math.min(1, game.since / 0.22) : 1 });
   if (game.paused) { pen.fillStyle = 'rgba(6,3,34,0.66)'; pen.fillRect(0, 0, WIDE, HIGH); shout(pen, 'PAUSED', 640, 360, 130, { face: '#ffffff', side: '#3a22d8' }); say(pen, 'SPACE: BACK TO THE SUSHI', 640, 470, 36, '#ffd84a', { align: 0.5 }); }
   bloom(pen, canvas, 0.32, 12 * scale);
 }

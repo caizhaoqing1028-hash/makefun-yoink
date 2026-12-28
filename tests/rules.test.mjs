@@ -9,7 +9,7 @@ import { holdsForever, masher, play, timid, watchful } from './players.mjs';
 
 const STEP = 1 / 120;
 /** A run with an empty bar, for putting things on it by hand. */
-function quiet(seed = 1) { const run = newRun(seed); run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; for (const belt of run.belts) belt.want = 99999; return run; }
+function quiet(seed = 1) { const run = newRun(seed); run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; for (const belt of run.belts) belt.want = 99999; return run; }
 /** Where a piece must be now to be under the paw when an arm that starts now gets to its belt. */
 const meets = (belt) => ARM_Y - SPEEDS[0].belt * ((PAW_HOME - beltX(belt)) / 640 + 0.03);
 const until = (run, held, stop, limit = 5) => { for (let t = 0; t < limit && !stop(run); t += STEP) stepRun(run, STEP, held); return run; };

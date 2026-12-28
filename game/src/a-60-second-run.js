@@ -1,7 +1,7 @@
 // One run at the sushi bar: 60 seconds on a real clock, three lives, one key.
 import { createRandom } from './random.js';
 import { haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
-import { newBelts, runBelts, speedAt } from './5-speeds-each-adds-a-danger.js';
+import { layTheTable, newBelts, runBelts, speedAt } from './5-speeds-each-adds-a-danger.js';
 import { stepSnappers } from './danger-1-snapper-bites-the-arm.js';
 import { stepSwordfish } from './danger-2-swordfish-charges-down-a-flashing-belt.js';
 import { stepOctopus } from './danger-3-octopus-ties-up-an-arm-that-lingers.js';
@@ -17,7 +17,7 @@ const SLOW_RATE = 0.28;
 const HURT_SECONDS = 0.6;
 
 export function newRun(seed) {
-  return {
+  const run = {
     seed, random: createRandom(seed),
     clock: 0, // seconds on the wall
     moved: 0, // seconds the bar has moved: none in a freeze, few in slow motion
@@ -27,6 +27,8 @@ export function newRun(seed) {
     nextWave: 1.2, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
     events: [],
   };
+  layTheTable(run);
+  return run;
 }
 
 export const secondsLeft = (run) => Math.max(0, RUN_SECONDS - run.clock);

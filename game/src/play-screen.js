@@ -28,7 +28,7 @@ const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', c
 export function newView() {
   return {
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
-    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], night: NIGHTS[0], before: null, change: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
+    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], chatter: 0, night: NIGHTS[0], before: null, change: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
 }
 
@@ -46,6 +46,14 @@ export function dangerIn(run) {
 }
 
 function setMood(view, mood, seconds) { view.mood = mood; view.moodUntil = view.time + seconds; }
+
+/** Sixty seconds are up: whatever was being shouted, this is louder. */
+export function ringTheBell(view) {
+  view.feel.words.length = 0; view.culprit = null; view.lost = 0;
+  view.banner = { big: 'TIME!', age: 0, middle: true };
+  setMood(view, 'star', 2); view.squash.kick(4); jolt(view.feel, 10, 0.35, '#ffe36a');
+  for (const x of [150, 384, 620]) burst(view.feel, 'star', x, 400, 14, { speed: 760, up: 320, life: 0.9 });
+}
 
 /** One thing that happened: show it. */
 function feelEvent(view, run, event) {
@@ -112,6 +120,8 @@ export function stepView(view, run, dt, hear = () => {}) {
   const away = Math.hypot(goal[0] - CAT_AT[0], goal[1] - CAT_AT[1]) || 1; const wish = [((goal[0] - CAT_AT[0]) / away) * 0.95, ((goal[1] - CAT_AT[1]) / away) * 0.9];
   for (const axis of [0, 1]) view.look[axis] += (wish[axis] - view.look[axis]) * Math.min(1, dt * 14);
   view.danger = danger;
+  // teeth chatter faster and faster as they close in on an arm
+  view.chatter -= dt; if (armIsOut(run.arm) && danger.soon < 1 && view.chatter <= 0 && !run.over && run.freeze <= 0) { view.chatter = 0.055 + 0.15 * danger.soon; hear({ type: 'near', soon: danger.soon }); }
   view.line = armLine(run.arm.paw, { sag: Math.min(16, run.arm.load.length * 2.4), wave: view.wave, time: view.time, lift: run.arm.phase === 'home' ? Math.sin(view.time * 3.2) * 5 : 0 });
 }
 
@@ -129,7 +139,7 @@ function faceNow(view, run) {
   return face;
 }
 
-function drawRiders(pen, run, view) {
+export function drawRiders(pen, run, view) {
   for (const rider of run.riders) {
     if (rider.kind === 'snapper') continue;
     const x = beltX(rider.belt); const bob = Math.sin(view.time * 5 + rider.id) * 0.03;
@@ -234,7 +244,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   drawWords(pen, feel);
   pen.restore();
   drawFlash(pen, feel);
-  if (hud) drawHud(pen, run, view.shown, { hop: view.hop, time: view.time, lost: view.lost });
+  if (hud) { pen.save(); pen.translate(0, -150 * (1 - hud) ** 2); drawHud(pen, run, view.shown, { hop: view.hop, time: view.time, lost: view.lost }); pen.restore(); }
   if (hint) drawHint(pen, hint, view.time);
 }
 

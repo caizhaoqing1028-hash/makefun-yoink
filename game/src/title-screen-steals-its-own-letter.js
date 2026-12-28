@@ -4,12 +4,11 @@ import { RUN_SECONDS } from './a-60-second-run.js';
 import { PAW_HOME, beltX } from './sushi-bar.js';
 import { BELT_LEFT, BELT_RIGHT, COUNTER_Y, NIGHTS, drawBelts, drawCounter, drawRoom } from './the-night-bar.js';
 import { armLine, drawArm, drawPaw } from './the-arm.js';
-import { CAT_AT, CAT_SIZE, MOUTH_AT } from './play-screen.js';
+import { CAT_AT, CAT_SIZE, MOUTH_AT, drawRiders } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
 import { put } from './pictures.js';
 import { shine, walk } from './ink.js';
 import { commas, say } from './labels.js';
-import { drawBits } from './hit-stop-squash-and-flying-rice.js';
 
 /** Seconds from the key to the first moment of play. */
 export const START_SECONDS = 0.62;
@@ -33,10 +32,11 @@ function drawFarSushi(pen, belts, left) {
 }
 
 /** `gone` is how long ago the key went down; below zero the title is waiting. */
-export function drawTitle(pen, { time, gone = -1, best = 0, belts, feel, sound = true }) {
+export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = true }) {
   const night = NIGHTS[0]; const go = clamp(gone / START_SECONDS); const left = gone > 0 ? 1 - ease(clamp(gone / 0.5)) : 1; const waiting = gone < 0;
   drawRoom(pen, night);
   drawBelts(pen, belts, night, { dim: 0.6 * left });
+  if (run && go > 0) { pen.save(); pen.globalAlpha = go; drawRiders(pen, run, { time }); pen.restore(); } // the run that is about to begin
   if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 620, 470, 'rgba(5,2,34,0.9)', left, 0.5, 'source-over'); }
   if (left > 0) { pen.save(); pen.globalAlpha = left; put(pen, 'bar-no-cats', 1184, 116 - (1 - left) * 260, 0.06 * Math.sin(time * 1.3) + 0.05, 0.92); pen.restore(); }
   const tremble = waiting ? 1 : 0;
@@ -79,6 +79,5 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, feel, sound =
     say(pen, `${RUN_SECONDS} SECONDS`, 332 + slide, best ? 648 : 667, 30, '#d5dcff', { weight: 0.2 }); if (best) say(pen, `BEST ${commas(best)}`, 332 + slide, 692, 26, '#ffd84a', { weight: 0.2 });
     if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
-  if (feel) drawBits(pen, feel);
   return go;
 }
