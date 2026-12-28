@@ -5,9 +5,9 @@ import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-stea
 
 export const SPEED_SECONDS = 12;
 export const SPEEDS = [
-  { adds: 'SNAPPERS BITE', belt: 160, wave: 3.0, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
-  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 2.8, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
-  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 2.6, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
+  { adds: 'SNAPPERS BITE', belt: 160, wave: 2.2, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
+  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 2.4, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
+  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 2.4, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
   { adds: 'BELTS TURN', belt: 240, wave: 2.3, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
   { adds: 'THE CHEF CHOPS', belt: 264, wave: 2.0, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
 ];
@@ -92,8 +92,8 @@ export function runBelts(run, dt) {
     const chosen = chooseBelts(run, run.random.pick(speed.fish));
     for (const belt of chosen) {
       // gold rides just in front of a snapper: worth it, if you dare
-      const gold = belt >= 2 && run.random.chance(speed.gold);
-      if (lifeSetsOut(run, belt)) run.belts[belt].queue.push('life'); else if (gold) run.belts[belt].queue.push('gold');
+      const gold = belt >= 2 && run.random.chance(speed.gold) && !run.lastCall;
+      if (!run.lastCall && lifeSetsOut(run, belt)) run.belts[belt].queue.push('life'); else if (gold) run.belts[belt].queue.push('gold');
       run.belts[belt].queue.push('snapper');
       run.lastWave = belt;
     }

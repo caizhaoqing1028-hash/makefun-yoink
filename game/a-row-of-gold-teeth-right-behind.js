@@ -10,6 +10,8 @@ const TEETH = [1, 2, 3, 4, 4];
 const BEHIND = 196;
 /** The last teeth before a row are gone this long before it lands: time enough for an arm to get all the way out. */
 export const CLEAR_SECONDS = 1.35;
+/** For so long before the way is cleared, a wave that is due soon comes at once instead of not at all: no lull before the gold. */
+const LAST_CALL = 0.85; const DUE_SOON = 1.6;
 /** Everything in the row starts this far from the arm, whichever way its belt runs. */
 const FAR = ARM_Y - TOP_EDGE;
 
@@ -20,7 +22,8 @@ const FAR = ARM_Y - TOP_EDGE;
 export function stepGoldRow(run, dt) {
   const { belt: pace } = SPEEDS[run.speed];
   if (!run.row) {
-    const due = GOLD_ROWS[run.rows]; run.calm = run.clock > due - FAR / pace - CLEAR_SECONDS;
+    const due = GOLD_ROWS[run.rows]; const clears = due - FAR / pace - CLEAR_SECONDS; run.calm = run.clock > clears; run.lastCall = !run.calm && run.clock > clears - LAST_CALL;
+    if (run.lastCall && run.nextWave < DUE_SOON) run.nextWave = 0;
     if (due === undefined || run.clock < due - (FAR + ROOM) / pace) return;
     run.row = { moved: -ROOM, caught: 0, laid: false, bitten: false }; run.hush = true;
     for (const line of run.belts) sendAway(run, line);
