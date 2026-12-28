@@ -38,7 +38,7 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 - Sushi is worth 100 on the belt beside the cat and 500 on the far one; a golden piece is worth 1,000.
 - Any bite costs the whole haul and one of three lives.
 - Let go at the very last moment, so that the teeth shut on air, and the haul counts twice.
-- Every night ends in a police photograph with a rank, from HUNGRY KITTEN to LEGEND OF THE NIGHT.
+- Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND.
 
 ## How it is made
 

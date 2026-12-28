@@ -45,6 +45,26 @@ export function dangerIn(run) {
   return { soon, at };
 }
 
+/** Where on the arm something is about to strike, and how nearly: what the arm shows in red. */
+export function heatOnArm(run) {
+  const { arm } = run; const hot = []; if (!armIsOut(arm)) return hot;
+  const rise = (seconds, from) => Math.min(1, Math.max(0, 1 - seconds / from)) ** 0.7;
+  for (const rider of run.riders) if (rider.kind === 'snapper' && !rider.done && armCrosses(arm, beltX(rider.belt))) hot.push([beltX(rider.belt), rise(Math.max(0, ((ARM_Y - rider.y) * run.belts[rider.belt].way - 26) / SPEEDS[run.speed].belt), 1.1)]);
+  if (run.sword && !run.sword.done && armCrosses(arm, beltX(run.sword.belt))) hot.push([beltX(run.sword.belt), rise(SWORD_WARNS - run.sword.warn, SWORD_WARNS)]);
+  if (run.octopus && !run.octopus.leaving && armCrosses(arm, run.octopus.x)) hot.push([run.octopus.x, Math.min(1, run.octopus.tied * 1.2), 56]);
+  if (run.chef && !run.chef.down) hot.push([400, rise(CHEF_WARNS - run.chef.warn, CHEF_WARNS), 700]);
+  return hot;
+}
+
+/** The same warning over the haul, so that a full arm does not hide it. */
+function heatGlow(pen, hot, view) {
+  for (const [x, heat, half = 74] of hot) {
+    if (heat < 0.15 || half > 200) continue;
+    const beat = heat > 0.6 ? 0.82 + 0.18 * Math.sin(view.time * 44) : 1;
+    shine(pen, x, armHeightAt(view.line, x), half * 1.45, 'rgba(255,36,16,1)', Math.min(1, (heat - 0.15) * 1.25) * beat, 0.62);
+  }
+}
+
 function setMood(view, mood, seconds) { view.mood = mood; view.moodUntil = view.time + seconds; }
 
 /** Sixty seconds are up: whatever was being shouted, this is louder. */
@@ -227,8 +247,10 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const squash = view.squash.at;
   if (cat) drawCat(pen, CAT_AT[0], CAT_AT[1], CAT_SIZE, faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash });
   const hurt = run.lives < 3;
-  drawArm(pen, view.line);
+  const hot = heatOnArm(run);
+  drawArm(pen, view.line, 1, hot);
   drawHaul(pen, run, view);
+  heatGlow(pen, hot, view);
   drawPaw(pen, view.line, { hurt, size: 0.86, grab: run.arm.phase === 'yoink' ? 1 : 0 });
   if (run.octopus) drawTurns(pen, run.octopus, armHeightAt(view.line, run.octopus.x), view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');

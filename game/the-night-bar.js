@@ -61,7 +61,10 @@ export function paintNights() { for (const night of [...NIGHTS, RUSH]) { room(ni
 
 export function drawRoom(pen, night) { pen.drawImage(room(night), 0, 0, WIDE, HIGH); }
 
-export function drawBelts(pen, belts, night, { dim = 0, time = 0 } = {}) {
+/** The belts stay dark and their inner rails quiet: what rides on them has to be the bright thing. */
+const DARK = 0.34;
+
+export function drawBelts(pen, belts, night, { dim = DARK, time = 0 } = {}) {
   const tile = link(night); const high = 96;
   pen.save();
   pen.beginPath(); pen.rect(BELT_LEFT, 0, BELT_WIDE * BELTS, COUNTER_Y); pen.clip();
@@ -69,7 +72,7 @@ export function drawBelts(pen, belts, night, { dim = 0, time = 0 } = {}) {
     const x = beltX(belt); const { moved, way } = belts[belt]; const shift = ((moved % high) + high) % high;
     for (let y = shift - high; y < HIGH; y += high) pen.drawImage(tile, x - BELT_WIDE / 2, y, BELT_WIDE, high + 0.5);
     const arrows = 192; const slide = ((moved % arrows) + arrows) % arrows;
-    pen.save(); pen.globalAlpha = 0.38;
+    pen.save(); pen.globalAlpha = 0.32;
     for (let y = slide - arrows + (belt % 2) * 96; y < HIGH; y += arrows) put(pen, 'bar-arrow', x, y, way > 0 ? 0 : Math.PI, 1);
     pen.restore();
   }
@@ -78,7 +81,7 @@ export function drawBelts(pen, belts, night, { dim = 0, time = 0 } = {}) {
   pen.fillStyle = gradient(pen, 0, COUNTER_Y - 90, 0, COUNTER_Y, 'rgba(6,3,34,0)', 'rgba(6,3,34,0.7)'); pen.fillRect(BELT_LEFT, COUNTER_Y - 90, BELT_WIDE * BELTS, 90);
   if (dim) { pen.fillStyle = `rgba(7,4,40,${dim})`; pen.fillRect(BELT_LEFT, 0, BELT_WIDE * BELTS, HIGH); }
   pen.restore();
-  for (let edge = 0; edge <= BELTS; edge += 1) { neonRail(pen, BELT_LEFT + edge * BELT_WIDE, night.rail, 1 - dim * 0.75); if (night.gold) chase(pen, BELT_LEFT + edge * BELT_WIDE, time, edge % 2 ? 1 : -1); }
+  for (let edge = 0; edge <= BELTS; edge += 1) { neonRail(pen, BELT_LEFT + edge * BELT_WIDE, night.rail, edge % BELTS ? 0.75 - dim * 0.75 : 1 - dim * 0.4); if (night.gold) chase(pen, BELT_LEFT + edge * BELT_WIDE, time, edge % 2 ? 1 : -1); }
 }
 
 /** The number of seconds left, as wide as three belts, beating behind the sushi. */

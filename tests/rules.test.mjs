@@ -39,6 +39,13 @@ test('teeth take the haul and a life', () => {
   until(run, true, (r) => r.lives < 3); assert.equal(run.lives, 2); assert.equal(run.score, 0); assert.equal(run.arm.load.length, 0); assert.equal(seen(run, 'bite')[0].danger, 'snapper');
 });
 
+test('no belt is safe: snapper and swordfish can bite on all five, the dearest too', () => {
+  for (let belt = 0; belt < BELTS; belt += 1) {
+    const run = quiet(); run.riders.push({ kind: 'snapper', belt, y: ARM_Y - 330, worth: 0, look: 0, id: 2 }); until(run, true, (r) => r.lives < 3, 4); assert.equal(run.lives, 2, `snapper on belt ${belt + 1}`);
+    const next = quiet(); until(next, true, (r) => r.arm.outFor > 1.3); next.sword = { belt, way: 1, warn: 0, nose: 20, done: false }; until(next, true, (r) => r.lives < 3, 4); assert.equal(next.lives, 2, `swordfish on belt ${belt + 1}`);
+  }
+});
+
 test('a snapper only bites an arm that lies across its own belt', () => {
   const run = quiet(); run.riders.push({ kind: 'snapper', belt: 3, y: ARM_Y - 60, worth: 0, look: 0, id: 2 });
   for (let t = 0; t < 1.2; t += STEP) stepRun(run, STEP, run.arm.paw > beltX(2)); assert.equal(run.lives, 3);

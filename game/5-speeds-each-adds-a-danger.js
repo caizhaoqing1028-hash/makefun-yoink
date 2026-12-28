@@ -4,11 +4,11 @@ import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 
 export const SPEED_SECONDS = 12;
 export const SPEEDS = [
-  { adds: 'SNAPPERS BITE', belt: 150, wave: 2.7, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [150, 330], gold: 0.25 },
-  { adds: 'SWORDFISH CHARGE', belt: 176, wave: 2.6, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [150, 330], gold: 0.4 },
-  { adds: 'THE OCTOPUS TIES', belt: 200, wave: 2.6, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [145, 320], gold: 0.45 },
-  { adds: 'BELTS TURN', belt: 220, wave: 2.4, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [140, 310], gold: 0.5 },
-  { adds: 'THE CHEF CHOPS', belt: 240, wave: 2.4, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [130, 260], gold: 0.6 },
+  { adds: 'SNAPPERS BITE', belt: 150, wave: 3.6, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [150, 330], gold: 0.25 },
+  { adds: 'SWORDFISH CHARGE', belt: 176, wave: 3.3, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [150, 330], gold: 0.4 },
+  { adds: 'THE OCTOPUS TIES', belt: 200, wave: 3.0, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [145, 320], gold: 0.45 },
+  { adds: 'BELTS TURN', belt: 220, wave: 2.7, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [140, 310], gold: 0.5 },
+  { adds: 'THE CHEF CHOPS', belt: 240, wave: 2.5, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [130, 260], gold: 0.6 },
 ];
 export const speedAt = (clock) => Math.min(SPEEDS.length - 1, Math.floor(clock / SPEED_SECONDS));
 

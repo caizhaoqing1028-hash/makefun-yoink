@@ -14,7 +14,7 @@ const YOINK_WEIGHT = 0.026;
 /** Sushi counts as touched a little early, teeth a little late: every mistake goes the player's way. */
 const STICK_REACH = 40;
 const STICK_HIGH = 46;
-const BITE_REACH = -6;
+const BITE_REACH = 10;
 
 export const GOLD_WORTH = 1000;
 /** Sushi from the belt beside the cat is worth 100, from the far one 500. */

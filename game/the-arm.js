@@ -1,6 +1,6 @@
 // The long arm: one slice of the modelled arm, laid along a bending line hundreds of times.
 import { ARM_Y, PAW_HOME } from './sushi-bar.js';
-import { pictureOf, frameOf, put, newSheet, walk } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, put, shine, walk } from './neon-ink.js';
 
 let slice = null;
 /** The colours across the arm, one picture column wide. */
@@ -30,14 +30,24 @@ export function armLine(paw, { sag = 0, wave = 0, time = 0, lift = 0 } = {}) {
   return walk(points, 4);
 }
 
-export function drawArm(pen, line, wide = 1) {
+const CYAN = [65, 243, 255]; const RED = [255, 52, 30];
+const HALF = 36; // from the middle of the arm to the outside of its neon edge
+
+/** `hot` lists where something is about to strike, as [x, 0 to 1]: there the arm's own light turns from cyan to red. */
+export function drawArm(pen, line, wide = 1, hot = []) {
   const sheet = armSlice(); const high = frameOf('cat-arm')[3] * wide;
+  const heatAt = (x) => { let most = 0; for (const [at, heat, half = 74] of hot) { const near = 1 - Math.abs(x - at) / half; if (near > 0) most = Math.max(most, heat * Math.min(1, near * 2.2)); } return most; };
   pen.save();
   // light spilling off the neon edge
   pen.globalCompositeOperation = 'lighter'; pen.lineCap = 'round'; pen.lineJoin = 'round';
   pen.beginPath(); line.forEach(([x, y], index) => (index ? pen.lineTo(x, y) : pen.moveTo(x, y)));
-  for (let step = 0; step < 12; step += 1) { pen.strokeStyle = `rgba(40,190,255,${0.008 + step * 0.0028})`; pen.lineWidth = (112 - step * 4.4) * wide; pen.stroke(); }
+  for (let step = 0; step < 12; step += 1) { pen.strokeStyle = `rgba(40,190,255,${0.012 + step * 0.0042})`; pen.lineWidth = (118 - step * 4.6) * wide; pen.stroke(); }
   pen.restore();
+  for (const [x, heat, half = 74] of hot) if (heat > 0.02) shine(pen, x, armHeightAt(line, x), half * 1.7, 'rgba(255,44,20,0.95)', heat, 0.8);
+  for (const [x, y, angle] of line) {
+    const warm = Math.min(1, Math.max(0, (heatAt(x) - 0.12) / 0.3)); const tint = CYAN.map((part, index) => Math.round(part + (RED[index] - part) * warm));
+    pen.save(); pen.translate(x, y); pen.rotate(angle + Math.PI); pen.fillStyle = `rgb(${tint})`; pen.fillRect(-3.6, -HALF * wide, 7.2, HALF * 2 * wide); pen.restore();
+  }
   for (const [x, y, angle] of line) {
     pen.save(); pen.translate(x, y); pen.rotate(angle + Math.PI);
     pen.drawImage(sheet, 1, 0, 2, sheet.height, -3.4, -high / 2, 6.8, high);
