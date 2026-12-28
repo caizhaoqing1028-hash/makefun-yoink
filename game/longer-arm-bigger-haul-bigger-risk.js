@@ -22,12 +22,16 @@ const WORTH = [100, 200, 300, 500];
 export const beltWorth = (belt) => WORTH[belt];
 
 export function newArm() {
-  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], close: 0, hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9), lastAway: -9 };
+  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], close: 0, flees: null, hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9) };
 }
 
 export const armIsOut = (arm) => arm.phase === 'reach' || arm.phase === 'yoink';
 /** Is there arm across the middle of this belt for teeth to close on? */
 export const armCrosses = (arm, x) => armIsOut(arm) && arm.paw <= x + BITE_REACH;
+
+const homeSpeed = (arm) => (PAW_HOME - PAW_FULL) / (YOINK_SECONDS + YOINK_WEIGHT * arm.load.length);
+/** Seconds until an arm that is let go of now is clear of x. */
+export const clearsIn = (arm, x) => Math.max(0, (x + BITE_REACH - arm.paw) / homeSpeed(arm));
 
 /** What the haul pays: the worth of every piece, times the number of pieces. */
 export function haulWorth(load) {
@@ -37,7 +41,7 @@ export function haulWorth(load) {
 }
 
 /** Moves the arm. Returns true when it has just come home. */
-export function stepArm(run, dt, held) {
+export function stepArm(run, dt, held, letGo = () => {}) {
   const { arm } = run;
   if (arm.phase === 'hurt') {
     arm.hurt -= dt;
@@ -52,7 +56,7 @@ export function stepArm(run, dt, held) {
   if (arm.phase === 'reach') {
     arm.outFor += dt;
     if (!held) {
-      arm.phase = 'yoink';
+      letGo(run); arm.phase = 'yoink';
       run.events.push({ type: 'let-go', count: arm.load.length });
     } else {
       arm.speed = Math.min(REACH_SPEED, arm.speed + REACH_GAIN * dt);
@@ -60,11 +64,9 @@ export function stepArm(run, dt, held) {
     }
   }
   if (arm.phase === 'yoink') {
-    const seconds = YOINK_SECONDS + YOINK_WEIGHT * arm.load.length;
-    arm.paw += ((PAW_HOME - PAW_FULL) / seconds) * dt;
+    arm.paw += homeSpeed(arm) * dt;
   }
   for (let belt = 0; belt < BELTS; belt += 1) if (armCrosses(arm, beltX(belt))) arm.lastOut[belt] = run.moved;
-  if (armIsOut(arm) && arm.paw < PAW_HOME - 40) arm.lastAway = run.moved;
   if (arm.phase === 'yoink') {
     // the paw sweeps the pieces home in front of it, like beads on a string
     const beads = arm.load.slice().sort((a, b) => a.x - b.x);

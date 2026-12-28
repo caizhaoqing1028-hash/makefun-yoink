@@ -7,7 +7,7 @@ import { stepSnappers } from './danger-1-snapper-bites.js';
 import { stepSwordfish } from './danger-2-swordfish-charges.js';
 import { stepOctopus } from './danger-3-octopus-ties-the-arm.js';
 import { stepChef } from './danger-4-chef-chops-it-all.js';
-import { closeCall, coolDown, playedSafe } from './a-close-call-doubles-the-haul.js';
+import { goldenNow, homeAgain, letGo, nextTimes, shutOnAir } from './a-close-call-doubles-the-haul.js';
 import { lifeHome, lifeLost } from './lose-a-life-steal-it-back.js';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 
@@ -23,12 +23,12 @@ export function newRun(seed) {
     clock: 0, // seconds on the wall
     moved: 0, // seconds the bar has moved: none in a freeze, few in slow motion
     freeze: 0, slow: 0, speed: 0, over: '', by: '',
-    score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0, lastHaul: null,
+    score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0,
     arm: newArm(), belts: newBelts(), riders: [], made: 0,
     nextWave: 1.2, lastWave: -1, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0,
     row: null, rows: 0, calm: false, hush: false, // the rows of gold
     owed: 0, lifeDue: 0, chances: 0, // lives that will ride by
-    dares: 0, cools: 0, // close calls in a row
+    golden: null, dares: 0, // what a close call would be with right now, and how many there have been in a row
     events: [],
   };
   layTheTable(run);
@@ -36,7 +36,7 @@ export function newRun(seed) {
 }
 
 /** What letting go now would pay. */
-export const atStake = (run) => haulWorth(run.arm.load) * payRate(run) * (run.arm.close || 1);
+export const atStake = (run) => haulWorth(run.arm.load) * payRate(run) * (run.arm.close || (run.golden ? nextTimes(run) : 1));
 
 function eat(run) {
   const { arm } = run;
@@ -45,11 +45,11 @@ function eat(run) {
     const paid = atStake(run);
     run.score += paid; run.eaten += count - lifeHome(run, LIVES); run.hauls += 1;
     if (paid > run.bestHaul) { run.bestHaul = paid; run.bestCount = count; }
-    run.lastHaul = { paid, count, at: run.moved, close: arm.close }; playedSafe(run);
+    homeAgain(run);
     run.freeze = count >= 3 ? EAT_FREEZE : 0;
     run.events.push({ type: 'eat', count, paid, close: arm.close, gold: arm.load.some((piece) => piece.kind === 'gold'), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
   } else run.events.push({ type: 'empty' });
-  arm.load = []; arm.close = 0;
+  arm.load = []; arm.close = 0; arm.flees = null;
 }
 
 /** After a bite the others have had their fun: the bar is safe for as long as it takes to get over it. */
@@ -61,12 +61,12 @@ function everyoneBacksOff(run, danger) {
   run.nextWave = Math.max(run.nextWave, 0.8); run.nextSword = Math.max(run.nextSword, 2.2); run.nextChef = Math.max(run.nextChef, 1.6); run.nextOctopus = Math.max(run.nextOctopus, 1.6);
 }
 
-/** A danger has struck: on the arm, or on the air where the arm may just have been. */
-function strike(run, danger, x, hit, armLeftAt) {
-  if (!hit) { run.events.push({ type: 'miss', danger, x }); closeCall(run, danger, x, armLeftAt); return; }
+/** A danger has struck: the arm, or the air where the arm may just have been. */
+function strike(run, danger, x, hit) {
+  if (!hit) { run.events.push({ type: 'miss', danger, x }); shutOnAir(run, danger); return; }
   const { arm } = run;
   run.events.push({ type: 'bite', danger, x, lost: atStake(run), dropped: arm.load.map((piece) => ({ ...piece })) });
-  arm.load = []; arm.close = 0; run.dares = run.cools = 0; arm.phase = 'hurt'; arm.hurt = HURT_SECONDS;
+  arm.load = []; arm.close = 0; arm.flees = null; run.dares = 0; arm.phase = 'hurt'; arm.hurt = HURT_SECONDS;
   run.lives -= 1; run.freeze = BITE_FREEZE; run.slow = 0; run.by = danger;
   everyoneBacksOff(run, danger); lifeLost(run);
   if (run.lives <= 0) { run.over = 'caught'; run.events.push({ type: 'over', how: 'caught', by: danger }); }
@@ -87,14 +87,14 @@ export function stepRun(run, seconds, held) {
     if (speed !== run.speed) { run.speed = speed; run.events.push({ type: 'speed', speed }); }
     runBelts(run, dt);
     stepGoldRow(run, dt);
-    const home = stepArm(run, dt, held);
+    const home = stepArm(run, dt, held, letGo);
     stickToArm(run, goldRowCaught);
     if (home) eat(run);
-    coolDown(run);
-    stepSnappers(run, strike);
+    stepSnappers(run, dt, strike);
     if (!run.over) stepSwordfish(run, dt, strike);
     if (!run.over) stepOctopus(run, dt, strike);
     if (!run.over) stepChef(run, dt, strike);
+    run.golden = goldenNow(run);
   }
   if (!run.over && left <= 0) {
     if (run.arm.load.length) eat(run); // whatever is on the arm when the bell goes is yours

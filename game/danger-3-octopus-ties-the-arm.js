@@ -9,6 +9,8 @@ export const OCTOPUS_PATIENCE = 0.85; // seconds of arm until the third turn is 
 export const TURNS = 3;
 const CLIMBS = 0.5;
 const STAYS = 5;
+/** Seconds until the last turn is tight round an arm that stays where it is. */
+export const tiesIn = (octopus) => (1 - octopus.tied) * OCTOPUS_PATIENCE + Math.max(0, CLIMBS - octopus.age);
 
 export function stepOctopus(run, dt, strike) {
   const every = SPEEDS[run.speed].octopus;
@@ -35,7 +37,7 @@ export function stepOctopus(run, dt, strike) {
     if (Math.ceil(octopus.tied * TURNS) > before && octopus.tied < 1) run.events.push({ type: 'octopus-winds', x: octopus.x, turn: before + 1 });
     if (octopus.tied >= 1) { octopus.tied = 1; octopus.held = true; octopus.leaving = true; strike(run, 'octopus', octopus.x, true); }
   } else {
-    if (octopus.tied > 0.7) { octopus.leaving = true; strike(run, 'octopus', octopus.x, false, run.moved); }
+    if (run.arm.flees?.danger === 'octopus') { octopus.leaving = true; strike(run, 'octopus', octopus.x, false); }
     octopus.tied = Math.max(0, octopus.tied - dt / 0.35);
   }
 }

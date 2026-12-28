@@ -33,7 +33,7 @@ const pen = canvas.getContext('2d', { alpha: false });
 const said = document.getElementById('said');
 const key = listen(canvas);
 
-const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, belts: newBelts(), best: readBest(), result: null };
+const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, dared: false, belts: newBelts(), best: readBest(), result: null };
 
 function readBest() { try { return Number(window.localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } }
 function keepBest(score) { try { window.localStorage.setItem(BEST_KEY, String(score)); } catch { /* then it lasts until the page closes */ } }
@@ -72,6 +72,7 @@ function update(dt) {
     while (game.spare >= STEP) { stepRun(game.run, STEP, key.held); game.spare -= STEP; if (game.run.over) break; }
     stepView(game.view, game.run, dt, hear);
     if (game.run.hauls > 0) game.taught = true;
+    if (game.run.closeCalls > 0) game.dared = true;
     if (game.run.over) { go('ending'); playMusic('off'); if (game.run.over === 'time') ringTheBell(game.view); }
   } else if (game.screen === 'ending') {
     game.run.freeze = Math.max(0, game.run.freeze - dt); stepView(game.view, game.run, dt, hear);
@@ -79,9 +80,11 @@ function update(dt) {
   } else if (game.screen === 'over' && pressed && game.since > 0.4) { startRun(); game.view.feel.flash = 0.7; playMusic('on', true); }
 }
 
+/** What a newcomer is told, once: hold, let go, and then the trick that pays. */
 function hint() {
-  if (game.taught || game.screen !== 'play') return '';
+  if (game.taught && game.dared || game.screen !== 'play') return '';
   const { run } = game;
+  if (game.taught) return run.arm.phase !== 'reach' || !run.arm.load.length ? '' : run.golden ? 'now' : dangerIn(run).soon < 1.2 ? 'wait' : '';
   if (run.arm.phase === 'home' && run.arm.load.length === 0) return 'hold';
   return run.arm.phase === 'reach' && (run.arm.load.length >= 2 || dangerIn(run).soon < 1) ? 'let go' : '';
 }

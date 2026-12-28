@@ -29,11 +29,12 @@ function clearIn(run, x) {
 
 /**
  * Lets go when the nearest teeth would leave less than `spare` seconds, give or take `shaky`; overlooks a danger now and
- * then; goes home anyway once it carries `enough` pieces.
+ * then; goes home anyway once it carries `enough` pieces. With `reacts` it does not judge the distance: it waits for gold
+ * and lets go that many seconds, give or take `late`, after it lights up.
  */
-export function watchful({ spare = 0.15, shaky = 0.05, blind = 0, enough = 99, wait = 0.5, seed = 1 } = {}) {
+export function watchful({ spare = 0.15, shaky = 0.05, blind = 0, enough = 99, wait = 0.5, reacts = 0, late = 0.035, seed = 1 } = {}) {
   const random = createRandom(seed); let margin = spare; let held = false; const missed = new Set(); const seen = new Set();
-  const wobble = () => spare + shaky * (random.next() + random.next() + random.next() - 1.5) * 1.6;
+  let lit = 0; let slow = reacts; const wobble = () => spare + shaky * (random.next() + random.next() + random.next() - 1.5) * 1.6;
   return (run) => {
     const dangers = dangersInSight(run).filter((d) => {
       if (d.id !== 'chef' && d.id !== 'sword') { if (!seen.has(d.id)) { seen.add(d.id); if (random.next() < blind) missed.add(d.id); } }
@@ -45,6 +46,10 @@ export function watchful({ spare = 0.15, shaky = 0.05, blind = 0, enough = 99, w
       let danger = Infinity;
       for (const d of dangers) { if (d.x < arm.paw - 60) continue; danger = Math.min(danger, d.after - clearIn(run, d.x)); }
       if (run.octopus && !run.octopus.leaving && arm.paw < run.octopus.x) danger = Math.min(danger, (1 - run.octopus.tied) * OCTOPUS_PATIENCE - clearIn(run, run.octopus.x));
+      if (reacts && arm.load.length) { // eyes on the colour
+        if (run.golden) { lit ||= run.moved; if (run.moved - lit >= slow) { held = false; lit = 0; slow = reacts + late * (random.next() + random.next() + random.next() - 1.5) * 2; } } else lit = 0;
+        return held;
+      }
       if (danger < margin || arm.load.length >= enough) { held = false; margin = wobble(); }
       return held;
     }

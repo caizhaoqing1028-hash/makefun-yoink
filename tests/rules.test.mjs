@@ -5,7 +5,7 @@ import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
 import { SPEEDS, SPEED_SECONDS, speedAt } from '../game/5-speeds-each-adds-a-danger.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
-import { MOST_TIMES } from '../game/a-close-call-doubles-the-haul.js';
+import { MOST_TIMES, goldenSeconds, nextTimes } from '../game/a-close-call-doubles-the-haul.js';
 import { LIFE_FROM, SECOND_CHANCES } from '../game/lose-a-life-steal-it-back.js';
 import { GOLD_WORTH, armIsOut, beltWorth, haulWorth } from '../game/longer-arm-bigger-haul-bigger-risk.js';
 import { ARM_Y, BELTS, BELT_RIGHT, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
@@ -62,6 +62,24 @@ test('a close call doubles the haul', () => {
   assert.equal(run.lives, 3); assert.equal(run.closeCalls, 1); assert.equal(run.score, 600);
 });
 
+test('gold tells the truth: let go while it is gold and nothing bites, and the haul pays what the screen says', () => {
+  let tried = 0; const by = {};
+  for (let seed = 1; seed <= 40; seed += 1) {
+    const golden = []; const keys = []; const run = newRun(seed); const player = watchful({ spare: 0.02, shaky: 0.12, seed }); // somebody who often waits too long
+    while (!run.over) { const from = run.golden; if (from) golden.push([keys.length, atStake(run), from.danger]); const held = player(run); keys.push(held); stepRun(run, STEP, held); }
+    for (let pick = 0; pick < golden.length; pick += 13) {
+      const [step, promised, danger] = golden[pick]; const again = newRun(seed); for (let index = 0; index < step; index += 1) stepRun(again, STEP, keys[index]);
+      if (secondsLeft(again) < 0.7) continue; again.events.length = 0; const { score, lives, speed } = again; const times = nextTimes(again);
+      let paid = 0; let close = 0; for (let t = 0; t < 1.2 && !paid; t += STEP) { stepRun(again, STEP, false); for (const event of again.events) { if (event.type === 'eat') paid = event.paid; if (event.type === 'close') close = event.times; assert.notEqual(event.type, 'bite', `seed ${seed} step ${step}: ${danger}`); } again.events.length = 0; }
+      if (again.speed !== speed || payRate(again) !== payRate(run) && secondsLeft(again) <= LAST_SECONDS && secondsLeft(again) > LAST_SECONDS - 1.2) continue; // the prices changed on the way home
+      assert.ok(paid >= promised, `seed ${seed} step ${step}: ${danger}: ${paid} for ${promised}`); assert.equal(close, times); assert.equal(again.score - score, paid); assert.ok(again.lives >= lives); tried += 1; by[danger] = (by[danger] ?? 0) + 1;
+    }
+  }
+  assert.ok(tried > 400, `${tried}`); assert.deepEqual(Object.keys(by).sort(), ['chef', 'octopus', 'snapper', 'swordfish'], JSON.stringify(by));
+});
+
+test('the golden moment gets shorter with every speed', () => { const run = quiet(); const long = SPEEDS.map((_, speed) => { run.speed = speed; return goldenSeconds(run); }); for (let index = 1; index < long.length; index += 1) assert.ok(long[index] < long[index - 1]); assert.ok(long[0] > 0.38 && long[4] > 0.23 && long[4] < 0.27, `${long}`); });
+
 /** One piece from the third belt with teeth right behind it, let go `spare` seconds before they shut. Returns the points. */
 function dare(run, spare, behind = 210) {
   run.clock = 1; run.rows = 99; // still the first speed, and no gold tonight
@@ -79,7 +97,7 @@ test('letting go at the very last moment slips the arm out from between the teet
 test('close call after close call pays 2, 3, 4, 5 times and never more; one safe haul or one bite and it starts again at 2', () => {
   const run = quiet(); assert.equal(MOST_TIMES, 5);
   assert.deepEqual([1, 2, 3, 4, 5].map(() => dare(run, 0.17) / 300), [2, 3, 4, 5, 5]);
-  assert.equal(dare(run, 0.5, 300), 300, 'this one was safe'); assert.equal(dare(run, 0.17), 600); assert.equal(dare(run, 0.17), 900);
+  assert.equal(dare(run, 0.75, 330), 300, 'this one was safe'); assert.equal(dare(run, 0.17), 600); assert.equal(dare(run, 0.17), 900);
   assert.equal(dare(run, -1), 0, 'this one was bitten'); assert.equal(run.lives, 2); assert.equal(dare(run, 0.17), 600);
 });
 

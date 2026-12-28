@@ -7,6 +7,8 @@ import { gradient, putDanger } from './neon-ink.js';
 export const SWORD_WARNS = 0.95;
 const SWORD_SPEED = 1900;
 export const SWORD_LONG = 300;
+/** Seconds until its point meets an arm that stays where it is. */
+export const stabsIn = (fish) => Math.max(0, SWORD_WARNS - fish.warn) + Math.max(0, (ARM_Y - fish.nose) * fish.way) / SWORD_SPEED;
 
 export function stepSwordfish(run, dt, strike) {
   const every = SPEEDS[run.speed].sword;
@@ -27,7 +29,8 @@ export function stepSwordfish(run, dt, strike) {
   const past = (fish.nose - ARM_Y) * fish.way;
   if (!fish.done && past >= 0) {
     const x = beltX(fish.belt);
-    if (past < SWORD_LONG * 0.7) { if (armCrosses(run.arm, x)) { fish.done = true; strike(run, 'swordfish', x, true); } } else { fish.done = true; strike(run, 'swordfish', x, false, run.arm.lastOut[fish.belt]); }
+    if (armCrosses(run.arm, x)) { fish.done = true; strike(run, 'swordfish', x, true); } else if (!fish.missed) { fish.missed = true; strike(run, 'swordfish', x, false); }
+    if (past > SWORD_LONG * 0.7) fish.done = true;
   }
   if (past > 1100) run.sword = null;
 }

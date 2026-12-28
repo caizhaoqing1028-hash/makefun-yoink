@@ -5,6 +5,7 @@ const kinds = {
   'mashes the key   ': (s) => masher(s), 'never lets go    ': () => holdsForever(), 'timid, one piece ': (s) => timid(s),
   'beginner         ': (s) => watchful({ spare: 0.3, shaky: 0.28, blind: 0.22, seed: s }), 'average          ': (s) => watchful({ spare: 0.26, shaky: 0.2, blind: 0.08, seed: s }),
   'good             ': (s) => watchful({ spare: 0.18, shaky: 0.1, blind: 0.02, seed: s }), 'brave            ': (s) => watchful({ spare: 0.09, shaky: 0.05, seed: s }),
+  'gold after 0.18 s': (s) => watchful({ reacts: 0.18, seed: s }), 'gold after 0.24 s': (s) => watchful({ reacts: 0.24, seed: s }), 'gold after 0.30 s': (s) => watchful({ reacts: 0.3, seed: s }),
   'perfect          ': (s) => watchful({ spare: 0.05, shaky: 0.0, seed: s }), 'good, stops at 3 ': (s) => watchful({ spare: 0.18, shaky: 0.1, blind: 0.02, enough: 3, seed: s }),
 };
 const mid = (list) => list.slice().sort((a, b) => a - b)[Math.floor(list.length / 2)];
