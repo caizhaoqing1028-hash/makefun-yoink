@@ -3,7 +3,7 @@ import os
 import random
 
 from paints import *
-from sushi import grains_over
+from sushi import drum, grains_over
 
 SHAPES = letter_lines(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game', 'lettering.js'), encoding='utf-8').read())
 
@@ -95,6 +95,23 @@ def sushi_letter(letter, high=1.7, fat=0.43, band=None):
             bmesh.ops.bevel(w, geom=[e for e in w.edges if abs(e.calc_face_angle(0)) > 1], offset=0.04, segments=3, profile=0.5, affect='EDGES')
             bmesh.ops.transform(w, matrix=Matrix.Translation((x, -0.4, z)) @ Matrix.Rotation(turn, 4, 'Y'), verts=w.verts[:])
         solid('band', wrap, paint('nori'), root)
+    return root
+
+
+def roll_letter(r=1.27):
+    """The O is what the cat came for: a whole fat roll, end on, the same one that rides the belts."""
+    root = empty('O')
+    dice = random.Random(79)
+    solid('nori', lambda w: drum(w, r, -0.62, 0.7, 0.13), paint('nori'), root)
+    solid('bed', lambda w: drum(w, r * 0.885, -0.7, 0.2, 0.1), paint('rice'), root)
+    places = []
+    for i in range(640):
+        a, far = i * 2.39996, math.sqrt((i + 0.5) / 640) * r * 0.85
+        if far > r * 0.42:
+            places.append((math.cos(a) * far, -0.7 - dice.random() * 0.07, math.sin(a) * far))
+    grains_over(root, places, dice, size=0.92)
+    solid('yolk', lambda w: drum(w, r * 0.45, -0.8, -0.1, 0.2), paint('gold'), root)
+    root.rotation_euler = (0.16, 0, -0.3)
     return root
 
 

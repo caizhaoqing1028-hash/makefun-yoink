@@ -53,8 +53,9 @@ add('sushi-corn', sushi.corn, BITE, scale=1.6)
 add('sushi-gold', lambda: sushi.egg(True), BITE, scale=1.6)
 add('sushi-life', sushi.life, BITE, scale=1.6)
 add('plate', sushi.plate, (-0.85, 0.85, 0.85, -0.85))
-for letter, name, band in (('Y', 'y', None), ('O', 'o', None), ('I', 'i', (0, -0.08, 0)), ('N', 'n', None), ('K', 'k', None), ('!', 'bang', None)):
+for letter, name, band in (('Y', 'y', None), ('I', 'i', (0, -0.08, 0)), ('N', 'n', None), ('K', 'k', None), ('!', 'bang', None)):
     add(f'letter-{name}', lambda letter=letter, band=band: letters.sushi_letter(letter, band=band), (-1.5, 1.6, 1.5, -1.6))
+add('letter-o', letters.roll_letter, (-1.5, 1.6, 1.5, -1.6))
 for glyph, name in [(d, d) for d in '0123456789'] + [(',', 'comma'), ('+', 'plus'), ('x', 'times')]:
     add(f'gold-{name}', lambda glyph=glyph: letters.gold_glyph(glyph), (-0.75, 0.9, 0.75, -0.95), scale=1.3)
 add('key', letters.key, (-1.4, 0.7, 1.4, -0.8))
