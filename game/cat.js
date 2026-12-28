@@ -52,7 +52,7 @@ function drawBrow(pen, side, face) {
 function drawWhiskers(pen, face, time, fat) {
   for (const out of [-1, 1]) for (let index = 0; index < 3; index += 1) {
     const y = 60 + index * 22; const drop = [-26, 4, 36][index] + Math.sin(time * 7 + index + out) * 3 - face.brow * 6;
-    const far = fat * 84; const line = new Path2D(); line.moveTo(out * (150 + far), y); line.quadraticCurveTo(out * (236 + far), y + drop * 0.35, out * (312 + far), y + drop);
+    const far = fat * 128; const line = new Path2D(); line.moveTo(out * (150 + far), y); line.quadraticCurveTo(out * (236 + far), y + drop * 0.35, out * (312 + far), y + drop);
     pen.save(); pen.lineCap = 'round'; pen.strokeStyle = CAT_LIGHT; pen.globalAlpha = 0.95; pen.lineWidth = 4.5; pen.stroke(line); pen.restore();
   }
 }
@@ -67,7 +67,7 @@ export function drop(pen, x, y, size, turn = 0) {
   pen.restore();
 }
 
-const FATTEST = 1.4; const fatHeads = new Map();
+const FATTEST = 1.62; const fatHeads = new Map();
 /** The head with its cheeks filled out: row by row, the lower the wider. Ears and eyes stay what they were. */
 function putHead(pen, name, fat) {
   const level = Math.round(fat * 40); if (!level) { put(pen, name); return; }
@@ -83,13 +83,16 @@ function putHead(pen, name, fat) {
   pen.drawImage(head.sheet, (left + width / 2) - (width * FATTEST) / 2, top, width * FATTEST, height);
 }
 
+/** The belly lifts the chin by so much. */
+export const lifted = (fat) => fat * 62;
+
 /** Head and body. (x, y) is the middle of the head; size 1 is a head about 480 wide. */
 export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, tall = 1, body = true, lean = 0, fat = 0 } = {}) {
   const face = { ...CALM, ...feeling };
   pen.save();
   pen.translate(x, y); pen.scale(size, size);
-  if (body) put(pen, 'cat-body', 0, 0, 0, 1 + (1 - tall) * 0.3 + face.cheeks * 0.05 + fat * 0.62, 1 + fat * 0.06);
-  pen.translate(lean, 130); pen.rotate(tilt); pen.scale(wide, tall); pen.translate(0, -130);
+  if (body) put(pen, 'cat-body', 0, fat * -66, 0, 1 + (1 - tall) * 0.3 + face.cheeks * 0.05 + fat * 0.85, 1 + fat * 0.14);
+  pen.translate(lean, 130 - lifted(fat)); pen.rotate(tilt); pen.scale(wide, tall); pen.translate(0, -130);
   drawWhiskers(pen, face, time, fat);
   putHead(pen, `cat-head-${face.ears}`, fat);
   if (face.mouth) put(pen, `cat-mouth-${face.mouth}`);

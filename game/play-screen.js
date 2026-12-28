@@ -369,7 +369,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.chef) drawChefHimself(pen, run.chef, view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'fish');
   const squash = view.squash.at;
-  if (cat) drawCat(pen, CAT_AT[0], CAT_AT[1], CAT_SIZE, faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat });
+  if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1], CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat });
   const hurt = run.lives < 3;
   const hot = heatOnArm(run, view.golden);
   drawArm(pen, view.line, 1.2, hot);
