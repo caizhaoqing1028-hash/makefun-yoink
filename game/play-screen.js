@@ -128,6 +128,7 @@ function feelEvent(view, run, event) {
         setMood(view, close ? 'relief' : count >= 7 ? 'star' : 'full', close ? 0.6 : 0.42 + Math.min(0.3, count * 0.03));
       } });
       if (count >= 9) view.later.push({ at: view.time + 0.95, act: () => { // that was a lot of rice
+        if (view.danger?.soon < 1) return; // but this is no time for manners
         setMood(view, 'burp', 0.5); view.squash.kick(6); view.hear?.({ type: 'burp', count }); word(feel, 'BURP!', MOUTH_AT[0] - 96, MOUTH_AT[1] - 150, 44, { face: '#ffffff', side: '#0a8fd8', turn: -0.12, life: 0.7, rise: 34 });
       } });
       break;
