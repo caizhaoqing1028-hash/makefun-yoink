@@ -42,11 +42,13 @@ export function stepOctopus(run, dt, strike) {
   }
 }
 
+/** It leaps up from behind the counter, lands with a wobble, and goes back down the same way. */
 export function drawOctopus(pen, octopus, time) {
-  const up = Math.min(1, octopus.age / CLIMBS) * (1 - Math.min(1, octopus.gone / 0.45)); const spring = up < 1 ? up : 1 + Math.sin(time * 7) * 0.02;
-  const y = ARM_Y + 98 * BIG + (1 - up) * 90;
-  pen.save(); pen.globalAlpha *= Math.min(1, up * 1.6);
-  shine(pen, octopus.x, y, 120 * BIG, 'rgba(255,40,20,0.5)');
+  const leap = Math.min(1, octopus.age / CLIMBS); const down = Math.min(1, octopus.gone / 0.45); const landed = octopus.age - CLIMBS;
+  const up = (1 - (1 - leap) ** 2.6) * (1 - down * down); const y = ARM_Y + 98 * BIG + (1 - up) * 330;
+  const spring = leap < 1 ? 1 - 0.2 * Math.sin(Math.PI * leap) : 1 + 0.2 * Math.exp(-landed * 7) * Math.sin(landed * 24) + 0.02 * Math.sin(time * 7) - 0.16 * down;
+  pen.save();
+  shine(pen, octopus.x, y, 120 * BIG, 'rgba(255,40,20,0.5)', up);
   const grip = octopus.tied > 0; const shake = octopus.tied * 3 * Math.sin(time * 70);
   putDanger(pen, grip ? 'octopus-holds' : 'octopus', octopus.x + shake, y, Math.sin(time * 3) * 0.04, 0.54 * BIG * spring, 0.54 * BIG * (2 - spring), { size: 0.675 });
   pen.restore();
