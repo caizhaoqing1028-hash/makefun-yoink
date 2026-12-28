@@ -8,7 +8,8 @@ import { newBelts } from './5-speeds-each-adds-a-danger.js';
 import { HIGH, WIDE } from './sushi-bar.js';
 import { loadPictures } from './pictures.js';
 import { bloom, setDetail } from './ink.js';
-import { hear, isMuted, playMusic, toggleMute, wakeSound } from './sound.js';
+import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
+import { paintNights } from './the-night-bar.js';
 import { say, shout } from './labels.js';
 
 const STEP = 1 / 120;
@@ -96,6 +97,7 @@ function loading(share) {
 async function open() {
   fit(); window.addEventListener('resize', fit);
   await loadPictures('./art/', loading);
+  paintNights(); openSound();
   tell('YOINK! Hold Space to reach, let go to yoink. Press Space to start.');
   document.addEventListener('visibilitychange', () => { if (document.hidden && game.screen === 'play') { game.paused = true; playMusic('off'); } });
   window.__ready = true;

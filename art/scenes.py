@@ -38,6 +38,7 @@ for name, gape in (('0', 0.0), ('1', 0.35), ('2', 0.7), ('3', 1.0)):
         add(f'snapper-teeth-{name}', lambda gape=gape: dangers.snapper(gape, part='teeth'), FISH)
 add('snapper-sulks', lambda: dangers.snapper(0.0, 'sulk'), FISH)
 add('swordfish', dangers.swordfish, (-1.8, 6.4, 1.9, -0.2))
+add('swordfish-up', lambda: dangers.swordfish(True), (-1.8, 0.2, 1.9, -6.4))
 add('octopus', dangers.octopus, (-1.6, 1.75, 1.6, -1.5))
 add('octopus-holds', lambda: dangers.octopus('holds'), (-1.6, 1.75, 1.6, -1.5))
 add('octopus-coil', dangers.coil, (-0.5, 0.65, 0.5, -0.65), scale=1.6)
@@ -70,4 +71,4 @@ import station
 
 add('slate', station.slate, (-2.1, 0.95, 2.1, -0.95))
 add('cap', station.cap, (-1.4, 1.3, 1.4, -0.4))
-add('shades', station.shades, (-2.2, 0.8, 2.2, -0.9))
+add('shades', station.shades, (-2.35, 1.0, 2.35, -0.9))

@@ -57,6 +57,9 @@ function link(night) {
   return sheet;
 }
 
+/** Paints every night beforehand, so that no speed change has to wait for a brush. */
+export function paintNights() { for (const night of [...NIGHTS, RUSH]) { room(night); link(night); } }
+
 export function drawRoom(pen, night) { pen.drawImage(room(night), 0, 0, WIDE, HIGH); }
 
 export function drawBelts(pen, belts, night, { dim = 0, time = 0 } = {}) {

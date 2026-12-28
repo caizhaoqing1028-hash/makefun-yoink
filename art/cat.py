@@ -182,8 +182,15 @@ def paw(turn=0.0, bandage=False):
         solid('bean', lambda w: ball(w, (a, front(a, b) + 0.02, b), (rx, 0.1, rz)), paint('pink'), root)
     solid('pad', lambda w: (ball(w, (0, front(0, -0.1) + 0.02, -0.08), (0.26, 0.12, 0.22)), ball(w, (-0.17, front(-0.17, -0.2) + 0.03, -0.2), (0.17, 0.12, 0.15)), ball(w, (0.17, front(0.17, -0.2) + 0.03, -0.2), (0.17, 0.12, 0.15))), paint('pink'), root)
     if bandage:
-        for z, tilt in ((-0.62, 0.12), (-0.46, -0.1)):
-            made = tube('band', [[(math.cos(a) * 0.5, math.sin(a) * 0.46, z + tilt * math.cos(a)) for a in [TAU * k / 40 for k in range(41)]]], 0.11, paint('cloth'), root)
+        top = skin_of(*[o for o in root.children if o.type == 'MESH'])
+        for k, slant in enumerate((0.8, -0.75)):  # two plasters, crossed
+            line, half, fat = [], 0.42, 0.155
+            for end in (1, -1):
+                for step in range(9):
+                    turn_ = -math.pi / 2 + math.pi * step / 8
+                    px, pz = end * (half + math.cos(turn_) * fat), end * math.sin(turn_) * fat
+                    line.append((px * math.cos(slant) - pz * math.sin(slant), px * math.sin(slant) + pz * math.cos(slant) - 0.12))
+            patch('plaster', line, top, paint('plaster'), 0.05 + k * 0.05, 0.05, parent=root)
     root.rotation_euler = (0, turn, 0)
     return root
 

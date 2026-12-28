@@ -3,27 +3,36 @@
 let air = null; let master = null; let music = null; let hiss = null; let muted = false;
 let beat = 0; let nextAt = 0; let playing = false; let timer = 0; let stage = 0; let rush = false;
 let stretch = null;
+const LOUD = 1.25;
 
 export const isMuted = () => muted;
-export function toggleMute() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.85, air.currentTime, 0.02); }
+export function toggleMute() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : LOUD, air.currentTime, 0.02); }
 
-export function wakeSound() {
-  if (air) { if (air.state === 'suspended') air.resume(); return; }
+/** Opening the loudspeaker takes a quarter of a second, so it is done while the pictures load, not at the first key. */
+export function openSound() {
   const Air = window.AudioContext ?? window.webkitAudioContext;
-  if (!Air) return;
-  air = new Air();
-  const squeeze = air.createDynamicsCompressor(); squeeze.threshold.value = -14; squeeze.ratio.value = 5; squeeze.connect(air.destination);
-  master = air.createGain(); master.gain.value = muted ? 0 : 0.85; master.connect(squeeze);
-  music = air.createGain(); music.gain.value = 0.5; music.connect(master);
+  if (air || !Air) return;
+  try { air = new Air(); } catch { return; }
+  const squeeze = air.createDynamicsCompressor(); squeeze.threshold.value = -9; squeeze.knee.value = 8; squeeze.ratio.value = 8; squeeze.attack.value = 0.002; squeeze.release.value = 0.12; squeeze.connect(air.destination);
+  master = air.createGain(); master.gain.value = muted ? 0 : LOUD; master.connect(squeeze);
+  music = air.createGain(); music.gain.value = 0.27; music.connect(master);
   hiss = air.createBuffer(1, air.sampleRate, air.sampleRate); const data = hiss.getChannelData(0); let seed = 1;
   for (let index = 0; index < data.length; index += 1) { seed = (seed * 16807) % 2147483647; data[index] = (seed / 1073741823.5) - 1; }
+}
+/** A page may only make a sound once a key has been pressed. */
+export function wakeSound() { openSound(); if (air && air.state === 'suspended') air.resume(); }
+
+/** Up fast, a moment at the top, then away. */
+function swell(gain, loud, start, soft, long) {
+  gain.setValueAtTime(0, start); gain.linearRampToValueAtTime(loud, start + soft); gain.setValueAtTime(loud, start + soft + Math.min(0.03, long * 0.2));
+  gain.exponentialRampToValueAtTime(loud * 0.012, start + long); gain.linearRampToValueAtTime(0, start + long + 0.015);
 }
 
 /** One note. `to` slides the pitch; `shape` is the wave. */
 function note({ hz, to = hz, at = 0, long = 0.12, loud = 0.2, shape = 'triangle', soft = 0.004, out = master, low = 0, bend = long }) {
   const start = air.currentTime + at; const voice = air.createOscillator(); const level = air.createGain();
   voice.type = shape; voice.frequency.setValueAtTime(hz, start); if (to !== hz) voice.frequency.exponentialRampToValueAtTime(Math.max(20, to), start + bend);
-  level.gain.setValueAtTime(0.0001, start); level.gain.exponentialRampToValueAtTime(loud, start + soft); level.gain.exponentialRampToValueAtTime(0.0001, start + long);
+  swell(level.gain, loud, start, soft, long);
   let last = level; if (low) { const filter = air.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = low; level.connect(filter); last = filter; }
   voice.connect(level); last.connect(out); voice.start(start); voice.stop(start + long + 0.03);
 }
@@ -31,7 +40,7 @@ function note({ hz, to = hz, at = 0, long = 0.12, loud = 0.2, shape = 'triangle'
 function breath({ hz = 2000, to = hz, at = 0, long = 0.15, loud = 0.2, kind = 'bandpass', sharp = 1.2, out = master, soft = 0.003 }) {
   const start = air.currentTime + at; const source = air.createBufferSource(); const filter = air.createBiquadFilter(); const level = air.createGain();
   source.buffer = hiss; source.loop = true; filter.type = kind; filter.Q.value = sharp; filter.frequency.setValueAtTime(hz, start); filter.frequency.exponentialRampToValueAtTime(Math.max(40, to), start + long);
-  level.gain.setValueAtTime(0.0001, start); level.gain.exponentialRampToValueAtTime(loud, start + soft); level.gain.exponentialRampToValueAtTime(0.0001, start + long);
+  swell(level.gain, loud, start, soft, long);
   source.connect(filter); filter.connect(level); level.connect(out); source.start(start, (start * 7.3) % 0.8); source.stop(start + long + 0.03);
 }
 const pitch = (steps, from = 220) => from * 2 ** (steps / 12);
@@ -52,7 +61,7 @@ const SOUNDS = {
   'first-yoink': () => { breath({ hz: 600, to: 5200, long: 0.2, loud: 0.3 }); note({ hz: 240, to: 1100, long: 0.2, loud: 0.22, shape: 'sawtooth', low: 2600 }); note({ hz: 120, to: 60, at: 0.17, long: 0.12, loud: 0.5, shape: 'sine' }); SOUNDS.eat({ count: 4 }, 0.24); for (let index = 0; index < 5; index += 1) note({ hz: 190 - index * 14, to: 90, at: 0.34 + index * 0.06, long: 0.1, loud: 0.22, shape: 'sine' }); },
   reach: () => startStretch(),
   'let-go': ({ count }) => { stopStretch(); breath({ hz: 700, to: 4800, long: 0.16, loud: 0.16 + Math.min(0.14, count * 0.02) }); note({ hz: 260, to: 900 + count * 60, long: 0.15, loud: 0.12, shape: 'sawtooth', low: 2400 }); },
-  stick: ({ count, kind }) => { const step = CLIMB[Math.min(CLIMB.length - 1, count - 1)]; note({ hz: pitch(step, 440), long: 0.16, loud: 0.2 }); note({ hz: pitch(step, 880), long: 0.09, loud: 0.09, shape: 'sine' }); breath({ hz: 1400, to: 500, long: 0.05, loud: 0.14 }); if (kind === 'gold') for (let index = 0; index < 4; index += 1) note({ hz: pitch([12, 16, 19, 24][index], 660), at: index * 0.045, long: 0.2, loud: 0.1, shape: 'sine' }); },
+  stick: ({ count, kind }) => { const step = CLIMB[Math.min(CLIMB.length - 1, count - 1)]; note({ hz: pitch(step, 440), long: 0.2, loud: 0.3 }); note({ hz: pitch(step, 880), long: 0.12, loud: 0.12, shape: 'sine' }); breath({ hz: 1400, to: 500, long: 0.05, loud: 0.14 }); if (kind === 'gold') for (let index = 0; index < 4; index += 1) note({ hz: pitch([12, 16, 19, 24][index], 660), at: index * 0.045, long: 0.2, loud: 0.1, shape: 'sine' }); },
   eat: ({ count, close, gold }, at = 0) => {
     breath({ hz: 900, to: 240, at, long: 0.07, loud: 0.34 }); note({ hz: 170, to: 70, at, long: 0.1, loud: 0.42, shape: 'sine' }); breath({ hz: 1100, to: 300, at: at + 0.09, long: 0.06, loud: 0.22 });
     const coins = Math.min(9, 1 + count); for (let index = 0; index < coins; index += 1) note({ hz: pitch(CLIMB[Math.min(CLIMB.length - 1, index + (gold ? 3 : 0))], 660), at: at + 0.06 + index * 0.042, long: 0.18, loud: 0.13, shape: index % 2 ? 'triangle' : 'square', low: 4200 });
@@ -75,7 +84,7 @@ const SOUNDS = {
   chop: () => { note({ hz: 130, to: 40, long: 0.24, loud: 0.7, shape: 'sine' }); breath({ hz: 4200, to: 600, long: 0.1, loud: 0.4 }); for (const hz of [1870, 2790, 3950]) note({ hz, long: 0.5, loud: 0.05, shape: 'sine' }); },
   speed: ({ speed }) => { stage = speed; for (let index = 0; index < 3; index += 1) note({ hz: pitch([0, 4, 7][index] + speed * 2, 523), at: index * 0.08, long: 0.26, loud: 0.13, shape: 'square', low: 3400 }); },
   'last-rush': () => { rush = true; for (let index = 0; index < 6; index += 1) note({ hz: index % 2 ? 1568 : 1175, at: index * 0.09, long: 0.12, loud: 0.13, shape: 'square', low: 4000 }); },
-  tick: ({ left }) => note({ hz: left <= 3 ? 1760 : 1175, long: 0.07, loud: 0.13, shape: 'square', low: 4200 }),
+  tick: ({ left }) => note({ hz: left <= 3 ? 1760 : 1175, long: 0.09, loud: 0.2, shape: 'square', low: 4200 }),
   over: () => stopStretch(),
   photo: ({ how, record }) => {
     breath({ hz: 5200, to: 2600, long: 0.04, loud: 0.4 }); breath({ hz: 3800, to: 1500, at: 0.07, long: 0.05, loud: 0.34 });
@@ -104,16 +113,16 @@ function playStep(step, at) {
   if (rush || stage >= 4 && place % 8 === 0) { if (place % 4 === 0) { note({ hz: 150, to: 44, at: when, long: 0.18, loud: 0.62, shape: 'sine', out: music }); } if (rush && place % 8 === 4) breath({ hz: 1900, to: 900, at: when, long: 0.12, loud: 0.42, out: music }); if (rush) breath({ hz: 9000, at: when, long: 0.03, loud: 0.1, kind: 'highpass', out: music }); }
 }
 
-function pump() {
+export function pump(ahead = 0.16) {
   if (!playing || !air) return;
   const pace = 60 / ((rush ? 156 : 116 + stage * 8) * 4);
   if (nextAt < air.currentTime) nextAt = air.currentTime + 0.05;
-  while (nextAt < air.currentTime + 0.16) { playStep(beat, nextAt); beat += 1; nextAt += pace; }
+  while (nextAt < air.currentTime + ahead) { playStep(beat, nextAt); beat += 1; nextAt += pace; }
 }
 
 export function playMusic(how, fresh = false) {
   if (!air) return;
   if (how === 'off') { playing = false; window.clearInterval(timer); stopStretch(); return; }
   if (fresh) { beat = 0; stage = 0; rush = false; }
-  playing = true; nextAt = air.currentTime + 0.04; window.clearInterval(timer); timer = window.setInterval(pump, 40); pump();
+  playing = true; nextAt = air.currentTime + 0.04; window.clearInterval(timer); timer = window.setInterval(() => pump(), 40); pump();
 }

@@ -11,7 +11,7 @@ import { armHeightAt, armLine, drawArm, drawPaw } from './the-arm.js';
 import { NIGHTS, RUSH, drawBelts, drawCounter, drawCountdown, drawRoom } from './the-night-bar.js';
 import { FEELINGS, drawCat } from './cat.js';
 import { put } from './pictures.js';
-import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
+import { INK, commas, gold, goldWidth, measure, say, shout } from './labels.js';
 import { shine } from './ink.js';
 import { drawHud } from './score-clock-speed-and-lives-on-top.js';
 import { burst, drawBits, drawFlash, drawWords, fly, jolt, newFeel, ring, shaken, spring, stepFeel, word } from './hit-stop-squash-and-flying-rice.js';
@@ -97,8 +97,7 @@ function feelEvent(view, run, event) {
 export function stepView(view, run, dt, hear = () => {}) {
   for (const event of run.events) { feelEvent(view, run, event); hear(event, run); }
   run.events.length = 0;
-  const still = run.freeze > 0 ? 0.12 : run.slow > 0 ? 0.35 : 1; const soft = dt * still;
-  view.time += dt; stepFeel(view.feel, soft === 0 ? dt : Math.max(soft, dt * 0.12));
+  view.time += dt; stepFeel(view.feel, dt * (run.freeze > 0 ? 0.04 : run.slow > 0 ? 0.35 : 1), dt);
   view.tilt.step(dt); view.squash.step(dt); view.lean.step(dt); view.stake.step(dt);
   view.change = Math.min(1, view.change + dt * 2.4); view.wave *= Math.exp(-dt * 9); view.lost = Math.max(0, view.lost - dt * 1.6);
   for (let index = 0; index < view.later.length; index += 1) if (view.time >= view.later[index].at) { view.later.splice(index, 1)[0].act(); index -= 1; }
@@ -175,6 +174,19 @@ function drawStake(pen, run, view) {
   }
 }
 
+/** While the bite holds everything still, the light goes out around the one who did it. */
+function drawCulprit(pen, view) {
+  if (!view.culprit) return;
+  const age = view.time - view.culprit.at; if (age > 0.75) { view.culprit = null; return; }
+  const { danger } = view.culprit; const x = danger === 'chef' ? 384 : view.culprit.x; const y = danger === 'octopus' ? ARM_Y + 60 : ARM_Y; const wide = danger === 'chef' ? 330 : 116;
+  const dark = 0.72 * Math.min(1, age / 0.05) * Math.min(1, (0.75 - age) / 0.28); const close = 1 + 1.2 * Math.max(0, 1 - age / 0.14);
+  const paint = pen.createRadialGradient(x, y, wide * 0.96 * close, x, y, wide * 1.5 * close); paint.addColorStop(0, 'rgba(8,2,30,0)'); paint.addColorStop(1, `rgba(8,2,30,${dark})`);
+  pen.save(); pen.fillStyle = paint; pen.fillRect(-60, 100, 1400, 760);
+  pen.globalAlpha = Math.min(1, dark * 1.4); pen.translate(x, y); pen.rotate(age * 2.4); pen.lineCap = 'round';
+  for (const [color, width] of [[INK, 20], ['#ffffff', 10]]) { pen.strokeStyle = color; pen.lineWidth = width; pen.setLineDash([wide * 0.62, wide * 0.42 + 0.0001]); pen.beginPath(); pen.arc(0, 0, wide * close, 0, Math.PI * 2); pen.stroke(); }
+  pen.restore();
+}
+
 /** Slides in along the counter, where it hides nothing that can bite. */
 function drawBanner(pen, view) {
   if (!view.banner) return;
@@ -215,6 +227,8 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   drawCounter(pen, view.night, { pay: payRate(run), lit: armIsOut(run.arm) ? [0, 1, 2, 3, 4].filter((belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
   put(pen, 'cat-grip', 1188, 742, 0, 0.92);
   drawBits(pen, feel);
+  drawCulprit(pen, view);
+  if (view.culprit?.danger === 'snapper') for (const rider of run.riders) if (rider.bit) drawSnapper(pen, rider, 1, run.moved, view.time, 'teeth');
   drawStake(pen, run, view);
   drawBanner(pen, view);
   drawWords(pen, feel);

@@ -1,5 +1,6 @@
 // The title is the game: the cat has its arm through a snapper's jaws and a paw on the O of YOINK. Pressing the key
 // lets go, the arm snaps home with the letter, and that was the player's first yoink.
+import { RUN_SECONDS } from './a-60-second-run.js';
 import { PAW_HOME, beltX } from './sushi-bar.js';
 import { BELT_LEFT, BELT_RIGHT, COUNTER_Y, NIGHTS, drawBelts, drawCounter, drawRoom } from './the-night-bar.js';
 import { armLine, drawArm, drawPaw } from './the-arm.js';
@@ -75,7 +76,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, feel, sound =
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9;
     say(pen, 'HOLD TO REACH.', 56 + slide, 518, 42, '#ffffff', { weight: 0.21 }); say(pen, 'LET GO TO YOINK!', 56 + slide, 580, 42, '#ffd84a', { weight: 0.21 });
     shine(pen, 174 + slide, 684, 180, 'rgba(255,170,30,0.4)', 1, 0.5); put(pen, 'key', 174 + slide, 680 + press, 0, 0.98); say(pen, 'SPACE', 174 + slide, 662 + press, 36, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-    say(pen, best ? `BEST ${commas(best)}` : '60 SECONDS', 332 + slide, 667, 30, best ? '#ffd84a' : '#d5dcff', { weight: 0.2 });
+    say(pen, best ? `BEST ${commas(best)}` : `${RUN_SECONDS} SECONDS`, 332 + slide, 667, 30, best ? '#ffd84a' : '#d5dcff', { weight: 0.2 });
     if (!sound) say(pen, 'MUTED (M)', 332 + slide, 706, 20, '#8f9be0');
   }
   if (feel) drawBits(pen, feel);

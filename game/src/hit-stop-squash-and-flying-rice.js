@@ -32,12 +32,13 @@ export function jolt(feel, amount, flash = 0, color = '#ffffff') { feel.shake = 
 
 const alive = (list, dt) => { for (let index = list.length - 1; index >= 0; index -= 1) { list[index].age += dt; if (list[index].age >= list[index].life) list.splice(index, 1); } };
 
-export function stepFeel(feel, dt) {
-  feel.time += dt;
+/** Food and sparks keep the time of the bar and hang still in a freeze; `real` drives words, light and shaking. */
+export function stepFeel(feel, dt, real = dt) {
+  feel.time += real;
   for (const bit of feel.bits) { bit.vy += (bit.kind === 'spark' ? 300 : 1500) * dt; bit.x += bit.vx * dt; bit.y += bit.vy * dt; bit.vx *= 1 - 1.6 * dt; bit.turn += bit.spin * dt; }
-  alive(feel.bits, dt); alive(feel.words, dt); alive(feel.flyers, dt); alive(feel.rings, dt);
-  feel.shake = Math.max(0, feel.shake - dt * (18 + feel.shake * 5));
-  feel.flash = Math.max(0, feel.flash - dt * 3.6);
+  alive(feel.bits, dt); alive(feel.flyers, Math.max(dt, real * 0.6)); alive(feel.words, real); alive(feel.rings, real);
+  feel.shake = Math.max(0, feel.shake - real * (18 + feel.shake * 5));
+  feel.flash = Math.max(0, feel.flash - real * 4.5);
 }
 
 export const shaken = (feel) => [Math.sin(feel.time * 91) * feel.shake, Math.cos(feel.time * 77) * feel.shake * 0.8];

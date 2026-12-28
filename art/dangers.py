@@ -63,8 +63,9 @@ def snapper(gape=1.0, mood='angry', part='all'):
     return root
 
 
-def swordfish():
-    """Nose down, side on. The tip of the blade is at the origin."""
+def swordfish(up=False):
+    """Nose down (or up), side on. The tip of the blade is at the origin."""
+    v = -1 if up else 1
     root = empty('swordfish')
     spine = [(2.0, 0.24), (2.3, 0.42), (2.7, 0.62), (3.2, 0.72), (3.8, 0.66), (4.4, 0.46), (4.9, 0.27), (5.25, 0.18)]
 
@@ -74,20 +75,20 @@ def swordfish():
                 t = k / 10
                 soft = t * t * (3 - 2 * t)
                 r = r0 + (r1 - r0) * soft
-                ball(w, (0.05 * math.sin((z0 + (z1 - z0) * t) * 1.4), 0, z0 + (z1 - z0) * t), (r, r * 0.85, 0.26), rings=16)
-        horn(w, (0.45, 0, 2.9), (1.62, 0, 3.9), 0.42, 0.06, 0.3, bend=(0.2, 0, -0.26))
-        horn(w, (-0.45, 0, 3.0), (-1.2, 0, 3.6), 0.28, 0.05, 0.3, bend=(-0.1, 0, -0.12))
+                ball(w, (0.05 * math.sin((z0 + (z1 - z0) * t) * 1.4), 0, v * (z0 + (z1 - z0) * t)), (r, r * 0.85, 0.26), rings=16)
+        horn(w, (0.45, 0, v * 2.9), (1.62, 0, v * 3.9), 0.42, 0.06, 0.3, bend=(0.2, 0, v * -0.26))
+        horn(w, (-0.45, 0, v * 3.0), (-1.2, 0, v * 3.6), 0.28, 0.05, 0.3, bend=(-0.1, 0, v * -0.12))
         for s in (-1, 1):
-            horn(w, (s * 0.05, 0, 5.2), (s * 1.2, 0, 6.05), 0.27, 0.05, 0.3, bend=(s * 0.1, 0, -0.16))
+            horn(w, (s * 0.05, 0, v * 5.2), (s * 1.2, 0, v * 6.05), 0.27, 0.05, 0.3, bend=(s * 0.1, 0, v * -0.16))
     blob('body', build, paint('red'), root, 0.045, 8)
-    solid('blade', lambda w: horn(w, (0, -0.05, 2.35), (0, -0.05, 0.03), 0.27, 0.03, 0.6, 90), paint('hot steel'), root)
-    solid('eye', lambda w: ball(w, (-0.16, -0.5, 2.92), (0.3, 0.2, 0.3)), paint('white'), root)
-    solid('pupil', lambda w: ball(w, (-0.14, -0.68, 2.82), (0.14, 0.07, 0.15)), paint('ink'), root)
-    solid('spark', lambda w: ball(w, (-0.1, -0.75, 2.88), (0.045, 0.02, 0.045)), paint('spark'), root)
-    tube('brow', [[(-0.52, -0.52, 3.2), (0.18, -0.72, 3.22)]], 0.1, paint('red'), root)
+    solid('blade', lambda w: horn(w, (0, -0.05, v * 2.35), (0, -0.05, v * 0.03), 0.27, 0.03, 0.6, 90), paint('hot steel'), root)
+    solid('eye', lambda w: ball(w, (-0.16, -0.5, v * 2.92), (0.3, 0.2, 0.3)), paint('white'), root)
+    solid('pupil', lambda w: ball(w, (-0.14, -0.68, v * 2.82), (0.14, 0.07, 0.15)), paint('ink'), root)
+    solid('spark', lambda w: ball(w, (-0.1, -0.75, v * 2.82 + 0.06), (0.045, 0.02, 0.045)), paint('spark'), root)
+    tube('brow', [[(-0.52, -0.56, -2.72), (0.2, -0.76, -2.58)] if up else [(-0.52, -0.52, 3.2), (0.18, -0.72, 3.22)]], 0.1, paint('red'), root)
     for k in range(3):
         z = 3.5 + k * 0.22
-        tube('gill', [[(0.3 - 0.03 * k, -0.56, z), (0.05, -0.64, z + 0.07), (-0.2, -0.6, z + 0.02)]], 0.032, paint('gum'), root)
+        tube('gill', [[(0.3 - 0.03 * k, -0.56, v * z), (0.05, -0.64, v * (z + 0.07)), (-0.2, -0.6, v * (z + 0.02))]], 0.032, paint('gum'), root)
     return root
 
 

@@ -70,6 +70,7 @@ MIX = {
     'plate': lambda: stuff('plate', '#2a2a96', rough=0.2, coat=0.8, edge='#7f8cff', edge_power=1.3, edge_from=0.62),
     'napkin print': lambda: lamp_stuff('napkin print', '#5a6cff', 1.0),
     'hat': lambda: stuff('hat', '#f4f6ff', rough=0.7, coat=0.1, edge='#8fa8ff', edge_power=0.7, edge_from=0.5, glow=0.2, glow_color='#dfe4ff'),
+    'plaster': lambda: stuff('plaster', '#ffe9cf', rough=0.7, coat=0.0, glow=0.38, glow_color='#ffe9cf'),
     'cloth': lambda: stuff('cloth', '#ffffff', rough=0.8, coat=0.0, glow=0.35, glow_color='#dfe4ff'),
 }
 

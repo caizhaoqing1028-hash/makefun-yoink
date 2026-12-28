@@ -8,7 +8,7 @@ import { gradient, roundGradient, shine } from './ink.js';
 
 export const RANKS = [
   [0, 'HUNGRY KITTEN'], [20000, 'CRUMB THIEF'], [60000, 'SNACK SNATCHER'], [120000, 'SUSHI BURGLAR'],
-  [200000, 'CAT BURGLAR'], [320000, 'MASTER THIEF'], [450000, 'MOST WANTED'], [600000, 'LEGEND OF THE NIGHT'],
+  [220000, 'CAT BURGLAR'], [350000, 'MASTER THIEF'], [520000, 'MOST WANTED'], [750000, 'LEGEND OF THE NIGHT'],
 ];
 export const rankOf = (score) => RANKS.reduce((found, rank, index) => (score >= rank[0] ? index : found), 0);
 const CULPRITS = { snapper: 'THE SNAPPER', swordfish: 'THE SWORDFISH', octopus: 'THE OCTOPUS', chef: 'THE CHEF' };
@@ -26,7 +26,7 @@ function culpritPicture(pen, danger, x, y, time) {
   const nod = Math.sin(time * 4) * 0.05;
   pen.save(); pen.translate(x, y); pen.rotate(nod);
   shine(pen, 0, 0, 170, 'rgba(255,50,20,0.5)');
-  if (danger === 'octopus') { put(pen, 'octopus', 0, 0, 0, 0.74); put(pen, 'cap', 0, -84, -0.06, 0.74); } else if (danger === 'swordfish') { put(pen, 'swordfish', 0, 150, 0, 0.5); put(pen, 'cap', 2, -172, 0.05, 0.5); } else if (danger === 'chef') { put(pen, 'chef-bare', 0, 22, 0, 0.66); put(pen, 'cap', 0, -92, -0.06, 0.78); } else { put(pen, 'snapper-0', 0, 0, 0, 0.56); put(pen, 'cap', 0, -84, -0.08, 0.72); }
+  if (danger === 'octopus') { put(pen, 'octopus', 0, 0, 0, 0.74); put(pen, 'cap', 0, -84, -0.06, 0.74); } else if (danger === 'swordfish') { put(pen, 'swordfish-up', 0, -236, 0, 0.6); put(pen, 'cap', 0, -176, -0.08, 0.6); } else if (danger === 'chef') { put(pen, 'chef-bare', 0, 22, 0, 0.66); put(pen, 'cap', 0, -92, -0.06, 0.78); } else { put(pen, 'snapper-0', 0, 0, 0, 0.56); put(pen, 'cap', 0, -84, -0.08, 0.72); }
   pen.restore();
 }
 
@@ -42,7 +42,7 @@ export function drawGameOver(pen, result, age, time) {
   station(pen);
   const drop = (1 - settle(age / 0.34)) * 240;
   drawCat(pen, 898, 392 + drop, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035 });
-  if (!caught) put(pen, 'shades', 898, 368 + drop, Math.sin(time * 1.6) * 0.035, 1.02);
+  if (!caught) put(pen, 'shades', 898, 378 + drop, Math.sin(time * 1.6) * 0.035, 1.05);
   // the board in its paws
   const by_ = 676 + drop * 1.4;
   put(pen, 'slate', 898, by_, 0.02, 1.06);

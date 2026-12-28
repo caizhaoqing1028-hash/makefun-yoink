@@ -43,11 +43,11 @@ export function drawSwordfish(pen, fish, time) {
     pen.save(); pen.strokeStyle = '#ff4a36'; pen.lineWidth = 7; pen.lineCap = 'round'; pen.setLineDash([26, 26]); pen.lineDashOffset = -time * 420 * fish.way; pen.globalAlpha = 0.65 + 0.35 * flash;
     pen.beginPath(); pen.moveTo(x, 130); pen.lineTo(x, 738); pen.stroke(); pen.restore();
     const poke = (down ? 96 : 760) + (down ? 1 : -1) * (30 + 74 * near) + Math.sin(time * 70) * 4;
-    put(pen, 'swordfish', x, poke, down ? 0 : Math.PI, 0.42);
+    put(pen, down ? 'swordfish' : 'swordfish-up', x, poke, 0, 0.42);
     return;
   }
   pen.save(); pen.globalCompositeOperation = 'lighter';
   for (const [wide, alpha] of [[70, 0.18], [40, 0.25], [16, 0.5]]) { const tail = fish.nose - fish.way * 900; const paint = pen.createLinearGradient(0, tail, 0, fish.nose); paint.addColorStop(0, 'rgba(255,40,20,0)'); paint.addColorStop(1, `rgba(255,70,40,${alpha})`); pen.fillStyle = paint; pen.fillRect(x - wide / 2, Math.min(tail, fish.nose), wide, 900); }
   pen.restore();
-  put(pen, 'swordfish', x, fish.nose, down ? 0 : Math.PI, 0.46, 0.52);
+  put(pen, down ? 'swordfish' : 'swordfish-up', x, fish.nose, 0, 0.46, 0.52);
 }
