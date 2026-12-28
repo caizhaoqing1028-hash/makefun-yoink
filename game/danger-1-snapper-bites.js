@@ -1,9 +1,9 @@
 // The red snapper rides the belt with its mouth opening wider and wider, and snaps when it gets to the arm.
-import { ARM_Y, beltX } from './sushi-bar.js';
+import { ARM_Y, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, shine } from './neon-ink.js';
 
-const JAWS = 26;
+const JAWS = 32;
 /** Pull the arm out this short a time before the jaws get there and they shut on air. */
 const FOOLED_SECONDS = 0.15;
 /** How wide the mouth is open: 0 far away, 1 at the arm. */
@@ -29,10 +29,10 @@ export function stepSnappers(run, strike) {
 export function drawSnapper(pen, rider, way, now, time, layer) {
   const x = beltX(rider.belt); const gape = snapperGape(rider, way); const since = rider.done ? now - rider.doneAt : 9;
   const eager = Math.max(0, gape - 0.35); const jump = rider.done ? Math.max(0, 1 - since / 0.2) : 0;
-  const size = 0.36 + 0.045 * gape; const [wide, tall] = [size * (1 + jump * 0.16), size * (1 - jump * 0.14)];
+  const size = (0.36 + 0.045 * gape) * BIG; const [wide, tall] = [size * (1 + jump * 0.16), size * (1 - jump * 0.14)];
   const sx = x + Math.sin(time * 61 + rider.id) * 3.2 * eager; const y = rider.y + 8; const lean = Math.sin(time * 5 + rider.id * 2) * 0.05;
   if (rider.done) { if (layer === (rider.bit ? 'teeth' : 'fish')) put(pen, since < 0.22 || rider.bit ? 'snapper-0' : 'snapper-sulks', x, y, lean, rider.bit ? wide * 1.12 : wide, rider.bit ? tall * 1.12 : tall); return; }
   const open = Math.min(3, Math.round(gape * 3));
-  if (layer === 'fish') { shine(pen, sx, y, 128, `rgba(255,40,20,${0.35 + 0.35 * gape})`); put(pen, `snapper-${open}`, sx, y, lean, wide, tall); }
+  if (layer === 'fish') { shine(pen, sx, y, 128 * BIG, `rgba(255,40,20,${0.35 + 0.35 * gape})`); put(pen, `snapper-${open}`, sx, y, lean, wide, tall); }
   if (open && layer === 'teeth') put(pen, `snapper-teeth-${open}`, sx, y, lean, wide, tall);
 }

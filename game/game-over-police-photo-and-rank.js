@@ -6,8 +6,8 @@ import { put, gradient, roundGradient, shine } from './neon-ink.js';
 import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
 
 export const RANKS = [
-  [0, 'HUNGRY KITTEN'], [20000, 'CRUMB THIEF'], [60000, 'SNACK SNATCHER'], [120000, 'SUSHI BURGLAR'],
-  [220000, 'CAT BURGLAR'], [350000, 'MASTER THIEF'], [520000, 'MOST WANTED'], [750000, 'SUSHI LEGEND'],
+  [0, 'HUNGRY KITTEN'], [15000, 'CRUMB THIEF'], [40000, 'SNACK SNATCHER'], [80000, 'SUSHI BURGLAR'],
+  [150000, 'CAT BURGLAR'], [250000, 'MASTER THIEF'], [380000, 'MOST WANTED'], [550000, 'SUSHI LEGEND'],
 ];
 export const rankOf = (score) => RANKS.reduce((found, rank, index) => (score >= rank[0] ? index : found), 0);
 const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF' };
@@ -22,7 +22,7 @@ function station(pen, time) { // the wall with the height marks, in the light of
   pen.save(); pen.globalCompositeOperation = 'lighter';
   for (const [side, color] of [[1, '40,110,255'], [-1, '255,70,40']]) { const x = 940 + 470 * swing * side; pen.fillStyle = roundGradient(pen, x, 60, 10, 420, `rgba(${color},0.8)`, [0.5, `rgba(${color},0.3)`], [1, `rgba(${color},0)`]); pen.fillRect(0, 0, WIDE, HIGH); }
   pen.restore();
-  for (let mark = 0; mark < 9; mark += 1) { const y = 76 + mark * 84; pen.fillStyle = mark % 2 ? 'rgba(255,225,240,0.32)' : 'rgba(255,240,248,0.75)'; pen.fillRect(610, y, 670, mark % 2 ? 4 : 7); if (mark % 2 === 0) say(pen, String(90 - mark * 10), 1232, y - 36, 27, '#ffffff', { align: 0.5 }); }
+  for (let mark = 0; mark < 9; mark += 1) { const y = 76 + mark * 84; pen.fillStyle = mark % 2 ? 'rgba(255,225,240,0.32)' : 'rgba(255,240,248,0.75)'; pen.fillRect(610, y, 670, mark % 2 ? 4 : 7); }
 }
 
 function getaway(pen, time) { // nobody caught it: gold light, and it is raining sushi
@@ -78,7 +78,7 @@ export function drawGameOver(pen, result, age, time) {
   if (next) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
     for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ffd84a', Math.max(24, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 560 - grow, long + grow * 2, 24 + grow * 2, 12 + grow); pen.fill(); }
-    pair(pen, `${commas(next[0] - score)} TO`, next[1], '#ffffff', x, 602, { size: 34 });
+    pair(pen, `${commas(next[0] - score)} TO`, 'NEXT RANK', '#ffffff', x, 602, { size: 36 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   shine(pen, 176 + slide(0.1), 728, 180, 'rgba(255,170,30,0.4)', 1, 0.5); put(pen, 'key', 176 + slide(0.1), 726 + press, 0, 0.94); say(pen, 'SPACE', 176 + slide(0.1), 709 + press, 35, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });

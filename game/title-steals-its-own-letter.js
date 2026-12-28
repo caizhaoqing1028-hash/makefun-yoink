@@ -1,31 +1,42 @@
 // The title is the game: the cat has its arm through a snapper's jaws and a paw on the O of YOINK. Pressing the key
 // lets go, the arm snaps home with the letter, and that was the player's first yoink.
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
-import { PAW_HOME, beltX } from './sushi-bar.js';
+import { BIG, PAW_HOME, beltX } from './sushi-bar.js';
 import { BELT_LEFT, BELT_RIGHT, COUNTER_Y, NIGHTS, drawBelts, drawCounter, drawRoom } from './the-night-bar.js';
 import { armLine, drawArm, drawPaw } from './the-arm.js';
 import { CAT_AT, CAT_SIZE, MOUTH_AT, drawRiders } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
-import { put, shine, walk } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, put, shine, walk } from './neon-ink.js';
 import { commas, say } from './labels.js';
+import { write } from './lettering.js';
 
 /** Seconds from the key to the first moment of play. */
 export const START_SECONDS = 0.62;
-const O_AT = [336, 258];
+const O_AT = [340, 228];
 const SLOT = [352, 164];
-const REACH_LINE = [[930, 830], [904, 700], [858, 606], [782, 552], [676, 520], [566, 488], [478, 424], [420, 346]];
+const REACH_LINE = [[930, 830], [904, 700], [858, 606], [782, 552], [676, 520], [566, 488], [482, 420], [426, 336]];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
 const SNAPPER_AT = [652, 492];
 
 const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.min(1, Math.max(0, t));
 
+const blues = new Map();
+/** The same picture in nothing but the blue of the night: here it is only background. */
+function putInBlue(pen, name, x, y, size) {
+  if (!blues.has(name)) {
+    const image = pictureOf(name); const sheet = newSheet(image.width, image.height); const brush = sheet.getContext('2d'); brush.drawImage(image, 0, 0);
+    brush.globalCompositeOperation = 'color'; brush.fillStyle = '#2a3cff'; brush.fillRect(0, 0, sheet.width, sheet.height); brush.globalCompositeOperation = 'destination-in'; brush.drawImage(image, 0, 0); blues.set(name, sheet);
+  }
+  const [left, top, width, height] = frameOf(name); pen.drawImage(blues.get(name), x + left * size, y + top * size, width * size, height * size);
+}
+
 /** Out of the light, the belts keep running with what there is to steal. */
 function drawFarSushi(pen, belts, left) {
-  pen.save(); pen.beginPath(); pen.rect(BELT_LEFT, 0, BELT_RIGHT - BELT_LEFT, COUNTER_Y); pen.clip(); pen.globalAlpha = 0.34 * left;
+  pen.save(); pen.beginPath(); pen.rect(BELT_LEFT, 0, BELT_RIGHT - BELT_LEFT, COUNTER_Y); pen.clip(); pen.globalAlpha = 0.42 * left;
   for (let belt = 0; belt < belts.length; belt += 1) for (let index = 0; index < 4; index += 1) {
     const y = ((belts[belt].moved + index * 250 + belt * 97) % 1000 + 1000) % 1000 - 100;
-    put(pen, 'plate', beltX(belt), y, 0, 0.84); put(pen, ['sushi-egg', 'sushi-roll', 'sushi-corn'][(index + belt) % 3], beltX(belt), y - 3, 0, 0.88);
+    putInBlue(pen, 'plate', beltX(belt), y, 0.84 * BIG); putInBlue(pen, ['sushi-egg', 'sushi-roll', 'sushi-corn'][(index + belt) % 3], beltX(belt), y - 3, 0.88 * BIG);
   }
   pen.restore();
 }
@@ -37,7 +48,10 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   drawBelts(pen, belts, night, { dim: 0.6 * left });
   if (run && go > 0) { pen.save(); pen.globalAlpha = go; drawRiders(pen, run, { time }); pen.restore(); } // the run that is about to begin
   if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 620, 470, 'rgba(5,2,34,0.9)', left, 0.5, 'source-over'); }
-  if (left > 0) { pen.save(); pen.globalAlpha = left; put(pen, 'bar-no-cats', 1184, 116 - (1 - left) * 260, 0.06 * Math.sin(time * 1.3) + 0.05, 0.92); pen.restore(); }
+  if (left > 0) { // the sign of the house
+    pen.save(); pen.globalAlpha = left; pen.translate(1172, 98 - (1 - left) * 260); pen.rotate(0.04 * Math.sin(time * 1.3) + 0.04); put(pen, 'bar-no-cats', 0, 0, 0, 0.84);
+    shine(pen, 0, 118, 110, 'rgba(255,60,200,0.55)', 1, 0.42); write(pen, 'NO CATS', 0, 100, 34, '#ff4fd0', { align: 0.5, weight: 0.24 }); write(pen, 'NO CATS', 0, 100, 34, '#ffe3f8', { align: 0.5, weight: 0.1 }); pen.restore();
+  }
   const tremble = waiting ? 1 : 0;
   // where the O belongs
   if (left > 0) {

@@ -4,16 +4,16 @@ import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 
 export const SPEED_SECONDS = 12;
 export const SPEEDS = [
-  { adds: 'SNAPPERS BITE', belt: 150, wave: 3.6, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [150, 330], gold: 0.25 },
-  { adds: 'SWORDFISH CHARGE', belt: 176, wave: 3.3, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [150, 330], gold: 0.4 },
-  { adds: 'THE OCTOPUS TIES', belt: 200, wave: 3.0, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [145, 320], gold: 0.45 },
-  { adds: 'BELTS TURN', belt: 220, wave: 2.7, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [140, 310], gold: 0.5 },
-  { adds: 'THE CHEF CHOPS', belt: 240, wave: 2.5, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [130, 260], gold: 0.6 },
+  { adds: 'SNAPPERS BITE', belt: 150, wave: 3.6, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
+  { adds: 'SWORDFISH CHARGE', belt: 176, wave: 3.3, fish: [1, 1, 2], sword: 4.4, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
+  { adds: 'THE OCTOPUS TIES', belt: 200, wave: 3.0, fish: [1, 2], sword: 4.8, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
+  { adds: 'BELTS TURN', belt: 220, wave: 2.7, fish: [1, 2, 2], sword: 4.0, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
+  { adds: 'THE CHEF CHOPS', belt: 240, wave: 2.5, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
 ];
 export const speedAt = (clock) => Math.min(SPEEDS.length - 1, Math.floor(clock / SPEED_SECONDS));
 
 /** Two things on one belt never ride closer than this. */
-const ROOM = 122;
+const ROOM = 152;
 
 export function newBelts() {
   return Array.from({ length: BELTS }, (_, index) => ({ way: 1, moved: 0, room: 60 + index * 40, want: 60 + index * 55, queue: [] }));
@@ -55,7 +55,7 @@ function turnBelt(run, belt) {
 /** The far belts are asked first at the start; later any belt will do. */
 function chooseBelts(run, count) {
   const early = run.clock < 7;
-  const free = [0, 1, 2, 3, 4].filter((belt) => (!early || belt > 1) && belt !== run.lastWave && !run.belts[belt].queue.length);
+  const free = run.belts.map((_, belt) => belt).filter((belt) => (!early || belt > 0) && belt !== run.lastWave && !run.belts[belt].queue.length);
   const chosen = [];
   while (chosen.length < count && free.length) chosen.push(free.splice(Math.floor(run.random.next() * free.length), 1)[0]);
   return chosen;

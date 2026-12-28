@@ -1,6 +1,6 @@
 // The octopus sits on a rail under the arm. It does not chase: it winds one turn, two turns, three turns round an arm
 // that stays too long. Be quick past it.
-import { ARM_Y, BELT_WIDE, beltX } from './sushi-bar.js';
+import { ARM_Y, BELTS, BELT_WIDE, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
 import { put, shine } from './neon-ink.js';
@@ -16,8 +16,8 @@ export function stepOctopus(run, dt, strike) {
     if (!every) return;
     run.nextOctopus -= dt;
     if (run.nextOctopus > 0) return;
-    let rail = Math.floor(run.random.next() * 4);
-    if (rail === run.lastRail) rail = (rail + 1) % 4;
+    let rail = Math.floor(run.random.next() * (BELTS - 1));
+    if (rail === run.lastRail) rail = (rail + 1) % (BELTS - 1);
     run.lastRail = rail;
     run.octopus = { rail, x: beltX(rail) - BELT_WIDE / 2, age: 0, tied: 0, leaving: false, gone: 0 };
     run.nextOctopus = every;
@@ -42,11 +42,11 @@ export function stepOctopus(run, dt, strike) {
 
 export function drawOctopus(pen, octopus, time) {
   const up = Math.min(1, octopus.age / CLIMBS) * (1 - Math.min(1, octopus.gone / 0.45)); const spring = up < 1 ? up : 1 + Math.sin(time * 7) * 0.02;
-  const y = ARM_Y + 98 + (1 - up) * 90;
+  const y = ARM_Y + 98 * BIG + (1 - up) * 90;
   pen.save(); pen.globalAlpha *= Math.min(1, up * 1.6);
-  shine(pen, octopus.x, y, 120, 'rgba(255,40,20,0.5)');
+  shine(pen, octopus.x, y, 120 * BIG, 'rgba(255,40,20,0.5)');
   const grip = octopus.tied > 0; const shake = octopus.tied * 3 * Math.sin(time * 70);
-  put(pen, grip ? 'octopus-holds' : 'octopus', octopus.x + shake, y, Math.sin(time * 3) * 0.04, 0.54 * spring, 0.54 * (2 - spring));
+  put(pen, grip ? 'octopus-holds' : 'octopus', octopus.x + shake, y, Math.sin(time * 3) * 0.04, 0.54 * BIG * spring, 0.54 * BIG * (2 - spring));
   pen.restore();
 }
 
@@ -55,7 +55,7 @@ export function drawTurns(pen, octopus, height, time) {
   for (let turn = 0; turn < TURNS; turn += 1) {
     const done = Math.min(1, Math.max(0, octopus.tied * TURNS - turn));
     if (done <= 0) continue;
-    const pull = 1.12 - 0.12 * done; const at = octopus.x + [2, -34, 38][turn];
-    pen.save(); pen.globalAlpha *= Math.min(1, done * 3); put(pen, 'octopus-coil', at, height + Math.sin(time * 40 + turn) * octopus.tied * 1.5, 0, 0.95 * pull, (0.4 + 0.62 * done) * pull); pen.restore();
+    const pull = 1.12 - 0.12 * done; const at = octopus.x + [2, -42, 47][turn];
+    pen.save(); pen.globalAlpha *= Math.min(1, done * 3); put(pen, 'octopus-coil', at, height + Math.sin(time * 40 + turn) * octopus.tied * 1.5, 0, 0.95 * BIG * pull, (0.4 + 0.62 * done) * BIG * pull); pen.restore();
   }
 }

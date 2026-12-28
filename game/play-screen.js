@@ -1,11 +1,11 @@
 // Draws a run while it is being played, and turns what happens in it into faces, jolts, words and sound.
-import { ARM_Y, PAW_HOME, beltX } from './sushi-bar.js';
+import { ARM_Y, BIG, PAW_HOME, beltX } from './sushi-bar.js';
 import { atStake } from './a-60-second-run.js';
 import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
 import { drawSnapper } from './danger-1-snapper-bites.js';
-import { SWORD_WARNS, drawSwordfish } from './danger-2-swordfish-charges.js';
+import { SWORD_WARNS, drawSwordLane, drawSwordfish } from './danger-2-swordfish-charges.js';
 import { OCTOPUS_PATIENCE, drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
 import { CHEF_WARNS, drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { armHeightAt, armLine, drawArm, drawPaw } from './the-arm.js';
@@ -58,7 +58,7 @@ export function heatOnArm(run) {
 
 /** The same warning over the haul, so that a full arm does not hide it. */
 function heatGlow(pen, hot, view) {
-  for (const [x, heat, half = 74] of hot) {
+  for (const [x, heat, half = 92] of hot) {
     if (heat < 0.15 || half > 200) continue;
     const beat = heat > 0.6 ? 0.82 + 0.18 * Math.sin(view.time * 44) : 1;
     shine(pen, x, armHeightAt(view.line, x), half * 1.45, 'rgba(255,36,16,1)', Math.min(1, (heat - 0.15) * 1.25) * beat, 0.62);
@@ -90,7 +90,7 @@ function feelEvent(view, run, event) {
     case 'eat': {
       const { count, paid, close, pieces } = event;
       // the haul flies off the paw into an open mouth, and only then does the cat get to chew
-      pieces.slice(-9).forEach((piece, index) => fly(feel, pictureFor(piece), [PAW_HOME + 20 - index * 5, ARM_Y - 6 - index * 13], MOUTH_AT, { delay: index * 0.022, time: 0.15, size: 0.84, small: 0.3 }));
+      pieces.slice(-9).forEach((piece, index) => fly(feel, pictureFor(piece), [PAW_HOME + 20 - index * 5, ARM_Y - 6 - index * 13], MOUTH_AT, { delay: index * 0.022, time: 0.15, size: 0.84 * BIG, small: 0.3 }));
       view.sums.push({ paid, age: 0, close });
       setMood(view, 'gulp', CHEW_AT + 0.05);
       view.later.push({ at: view.time + CHEW_AT, act: () => {
@@ -110,7 +110,7 @@ function feelEvent(view, run, event) {
     case 'bite': {
       jolt(feel, 26, 0.5, '#ff2a1a'); view.lost = 1; view.culprit = { x: event.x, danger: event.danger, at: view.time };
       burst(feel, 'ember', event.x, ARM_Y, 26, { speed: 760, life: 0.8 }); ring(feel, event.x, ARM_Y, '#ff4a30', 330);
-      for (const piece of event.dropped) burst(feel, 'piece', piece.x, ARM_Y, 1, { speed: 620, up: 520, life: 1.3, picture: pictureFor(piece), size: 0.8 });
+      for (const piece of event.dropped) burst(feel, 'piece', piece.x, ARM_Y, 1, { speed: 620, up: 520, life: 1.3, picture: pictureFor(piece), size: 0.8 * BIG });
       word(feel, CRIES[event.danger], Math.min(500, Math.max(300, event.x)), ARM_Y - 150, 96, { face: '#ffffff', side: '#e01230', turn: 0.05, life: 1.25, rise: 20 });
       setMood(view, 'scream', 0.95);
       break;
@@ -163,9 +163,9 @@ export function drawRiders(pen, run, view) {
   for (const rider of run.riders) {
     if (rider.kind === 'snapper') continue;
     const x = beltX(rider.belt); const bob = Math.sin(view.time * 5 + rider.id) * 0.03;
-    put(pen, 'plate', x, rider.y, 0, 0.86);
-    if (rider.kind === 'gold') shine(pen, x, rider.y, 110, 'rgba(255,190,40,0.75)');
-    put(pen, pictureFor(rider), x, rider.y - 3, bob, 0.92);
+    put(pen, 'plate', x, rider.y, 0, 0.86 * BIG);
+    if (rider.kind === 'gold') shine(pen, x, rider.y, 110 * BIG, 'rgba(255,190,40,0.75)');
+    put(pen, pictureFor(rider), x, rider.y - 3, bob, 0.92 * BIG);
     if (rider.kind === 'gold') twinkle(pen, x, rider.y, view.time);
   }
 }
@@ -181,7 +181,7 @@ function drawHaul(pen, run, view) {
     const age = run.moved - piece.stuckAt; const pop = 1 + 0.34 * Math.max(0, 1 - age / 0.16);
     const height = armHeightAt(view.line, piece.x) + Math.max(-1, Math.min(1, (piece.y - ARM_Y) / 40)) * 6;
     if (piece.kind === 'gold') shine(pen, piece.x, height, 100, 'rgba(255,190,40,0.7)');
-    put(pen, pictureFor(piece), piece.x, height - 2, Math.sin(piece.x * 1.7) * 0.22 + Math.sin(view.time * 9 + piece.x) * 0.03, 0.84 * pop, 0.84 * (2 - pop) * 0.94 + 0.05);
+    put(pen, pictureFor(piece), piece.x, height - 2, Math.sin(piece.x * 1.7) * 0.22 + Math.sin(view.time * 9 + piece.x) * 0.03, 0.84 * BIG * pop, (0.84 * (2 - pop) * 0.94 + 0.05) * BIG);
   }
 }
 
@@ -238,8 +238,9 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (view.before && view.change < 1) { drawRoom(pen, view.before); pen.save(); pen.globalAlpha = view.change; drawRoom(pen, view.night); pen.restore(); } else drawRoom(pen, view.night);
   drawBelts(pen, run.belts, view.night, { time: view.time });
   if (isLastRush(run) && !run.over) drawCountdown(pen, secondsLeft(run));
+  if (run.sword) drawSwordLane(pen, run.sword, view.time);
   drawRiders(pen, run, view);
-  const near = (rider) => rider.kind === 'snapper' && Math.abs(rider.y - ARM_Y) < 150 && armCrosses(run.arm, beltX(rider.belt)) || rider.bit;
+  const near = (rider) => rider.kind === 'snapper' && Math.abs(rider.y - ARM_Y) < 150 * BIG && armCrosses(run.arm, beltX(rider.belt)) || rider.bit;
   for (const rider of run.riders) if (rider.kind === 'snapper' && !near(rider)) for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer);
   if (run.octopus) drawOctopus(pen, run.octopus, view.time);
   if (run.chef) drawChefHimself(pen, run.chef, view.time);
@@ -248,15 +249,15 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (cat) drawCat(pen, CAT_AT[0], CAT_AT[1], CAT_SIZE, faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash });
   const hurt = run.lives < 3;
   const hot = heatOnArm(run);
-  drawArm(pen, view.line, 1, hot);
+  drawArm(pen, view.line, 1.12, hot);
   drawHaul(pen, run, view);
   heatGlow(pen, hot, view);
-  drawPaw(pen, view.line, { hurt, size: 0.86, grab: run.arm.phase === 'yoink' ? 1 : 0 });
+  drawPaw(pen, view.line, { hurt, size: 1.02, grab: run.arm.phase === 'yoink' ? 1 : 0 });
   if (run.octopus) drawTurns(pen, run.octopus, armHeightAt(view.line, run.octopus.x), view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
   if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
-  drawCounter(pen, view.night, { pay: payRate(run), lit: armIsOut(run.arm) ? [0, 1, 2, 3, 4].filter((belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
+  drawCounter(pen, view.night, { pay: payRate(run), lit: armIsOut(run.arm) ? run.belts.filter((_, belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
   put(pen, 'cat-grip', 1188, 742, 0, 0.92);
   drawBits(pen, feel);
   drawCulprit(pen, view);

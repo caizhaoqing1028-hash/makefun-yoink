@@ -1,5 +1,5 @@
 // Hands in YOINK!, a sixty-second arcade game for one key (Node 22, standard library only).
-// A cat sits at a neon sushi bar. HOLD the key and its arm grows across five belts, and every piece of sushi it touches
+// A cat sits at a neon sushi bar. HOLD the key and its arm grows across four belts, and every piece of sushi it touches
 // sticks to it. LET GO and it yoinks the lot home: the pieces' worth, times how many there are. The longer the arm, the
 // bigger the haul and the more there is to bite. Three bites and the night ends in a police photograph.
 //

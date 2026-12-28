@@ -1,4 +1,4 @@
-// A long knife goes up over all five belts at once. Whoever still has an arm out there loses the lot.
+// A long knife goes up over all the belts at once. Whoever still has an arm out there loses the lot.
 import { ARM_Y, PAW_HOME } from './sushi-bar.js';
 import { armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { SPEEDS } from './5-speeds-each-adds-a-danger.js';

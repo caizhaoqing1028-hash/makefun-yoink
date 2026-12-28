@@ -25,11 +25,11 @@ test('a run is 60 seconds, 5 speeds of 12, 3 lives', () => {
 });
 
 test('the counter shows true prices: 100 to 500, gold 1000', () => {
-  assert.deepEqual([0, 1, 2, 3, 4].map(beltWorth), [100, 200, 300, 400, 500]); assert.equal(GOLD_WORTH, 1000); assert.equal(BELTS, 5);
+  assert.deepEqual([0, 1, 2, 3].map(beltWorth), [100, 200, 300, 500]); assert.equal(GOLD_WORTH, 1000); assert.equal(BELTS, 4);
 });
 
 test('hold reaches, touching sticks, letting go brings the haul home: worth times count', () => {
-  const run = quiet(); for (const belt of [0, 2, 4]) run.riders.push({ kind: 'sushi', belt, y: meets(belt), worth: beltWorth(belt), look: 0, id: belt });
+  const run = quiet(); for (const belt of [0, 2, 3]) run.riders.push({ kind: 'sushi', belt, y: meets(belt), worth: beltWorth(belt), look: 0, id: belt });
   until(run, true, (r) => r.arm.load.length === 3); assert.equal(run.arm.load.length, 3); assert.equal(atStake(run), (100 + 300 + 500) * 3); assert.equal(run.score, 0, 'nothing is yours until you let go');
   until(run, false, (r) => !armIsOut(r.arm)); assert.equal(run.score, 2700); assert.equal(run.eaten, 3); assert.equal(haulWorth([]), 0);
 });
@@ -39,7 +39,7 @@ test('teeth take the haul and a life', () => {
   until(run, true, (r) => r.lives < 3); assert.equal(run.lives, 2); assert.equal(run.score, 0); assert.equal(run.arm.load.length, 0); assert.equal(seen(run, 'bite')[0].danger, 'snapper');
 });
 
-test('no belt is safe: snapper and swordfish can bite on all five, the dearest too', () => {
+test('no belt is safe: snapper and swordfish can bite on every one, the dearest too', () => {
   for (let belt = 0; belt < BELTS; belt += 1) {
     const run = quiet(); run.riders.push({ kind: 'snapper', belt, y: ARM_Y - 330, worth: 0, look: 0, id: 2 }); until(run, true, (r) => r.lives < 3, 4); assert.equal(run.lives, 2, `snapper on belt ${belt + 1}`);
     const next = quiet(); until(next, true, (r) => r.arm.outFor > 1.3); next.sword = { belt, way: 1, warn: 0, nose: 20, done: false }; until(next, true, (r) => r.lives < 3, 4); assert.equal(next.lives, 2, `swordfish on belt ${belt + 1}`);

@@ -6,7 +6,7 @@
 
 A sixty-second arcade game for one key. You are a cat at a neon sushi bar, and none of it is yours.
 
-**Hold to reach. Let go to yoink.** The arm grows across five belts for as long as the key is down, and every piece of
+**Hold to reach. Let go to yoink.** The arm grows across four belts for as long as the key is down, and every piece of
 sushi it touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there
 are. The longer the arm, the bigger the haul, and the more of it there is to bite.
 

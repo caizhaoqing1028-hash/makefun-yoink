@@ -1,19 +1,19 @@
 // The room: belts, wall and counter. Each speed has its own night colour; none of them is ever red or gold.
-import { BELTS, BELT_WIDE, HIGH, WIDE, beltX } from './sushi-bar.js';
+import { BELTS, BELT_WIDE, BIG, HIGH, WIDE, beltX } from './sushi-bar.js';
 import { beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, pictureOf, frameOf, getDetail, gradient, newSheet, shine } from './neon-ink.js';
 import { say } from './labels.js';
 import { write } from './lettering.js';
 
 export const NIGHTS = [
-  { wash: '#2f3dff', rail: '#6f86ff', deep: '#0a0836', shade: '#8f8ce0' },
-  { wash: '#00a9d6', rail: '#3fe4ff', deep: '#03182e', shade: '#6cc4d8' },
-  { wash: '#9a2bf0', rail: '#c98bff', deep: '#170538', shade: '#b48ae0' },
-  { wash: '#00b884', rail: '#3dffc4', deep: '#02221c', shade: '#74d0a8' },
-  { wash: '#d626c8', rail: '#ff8cf5', deep: '#260336', shade: '#d084cc' },
+  { wash: '#2f3dff', rail: '#6f86ff', deep: '#0a0836', shade: '#8f8ce0', dark: 0.36 },
+  { wash: '#00a9d6', rail: '#3fe4ff', deep: '#03182e', shade: '#8ce6f4', dark: 0.1 },
+  { wash: '#9a2bf0', rail: '#c98bff', deep: '#170538', shade: '#b48ae0', dark: 0.36 },
+  { wash: '#00b884', rail: '#3dffc4', deep: '#02221c', shade: '#8cf0c4', dark: 0.1 },
+  { wash: '#d626c8', rail: '#ff8cf5', deep: '#260336', shade: '#d084cc', dark: 0.3 },
 ];
 /** The last ten seconds: everything pays double, so the whole bar turns gold. */
-export const RUSH = { wash: '#ff8a08', rail: '#ffd84a', deep: '#2a0c2a', shade: '#a18ad0', belt: '#5a1fd0', gold: true };
+export const RUSH = { wash: '#ff8a08', rail: '#ffd84a', deep: '#2a0c2a', shade: '#a18ad0', belt: '#5a1fd0', dark: 0.2, gold: true };
 export const COUNTER_Y = 744;
 export const BELT_LEFT = beltX(BELTS - 1) - BELT_WIDE / 2;
 export const BELT_RIGHT = beltX(0) + BELT_WIDE / 2;
@@ -62,33 +62,31 @@ export function paintNights() { for (const night of [...NIGHTS, RUSH]) { room(ni
 export function drawRoom(pen, night) { pen.drawImage(room(night), 0, 0, WIDE, HIGH); }
 
 /** The belts stay dark and their inner rails quiet: what rides on them has to be the bright thing. */
-const DARK = 0.34;
-
-export function drawBelts(pen, belts, night, { dim = DARK, time = 0 } = {}) {
-  const tile = link(night); const high = 96;
+export function drawBelts(pen, belts, night, { dim = night.dark, time = 0 } = {}) {
+  const tile = link(night); const high = 96 * BIG;
   pen.save();
   pen.beginPath(); pen.rect(BELT_LEFT, 0, BELT_WIDE * BELTS, COUNTER_Y); pen.clip();
   for (let belt = 0; belt < BELTS; belt += 1) {
     const x = beltX(belt); const { moved, way } = belts[belt]; const shift = ((moved % high) + high) % high;
     for (let y = shift - high; y < HIGH; y += high) pen.drawImage(tile, x - BELT_WIDE / 2, y, BELT_WIDE, high + 0.5);
-    const arrows = 192; const slide = ((moved % arrows) + arrows) % arrows;
+    const arrows = high * 2; const slide = ((moved % arrows) + arrows) % arrows;
     pen.save(); pen.globalAlpha = 0.32;
-    for (let y = slide - arrows + (belt % 2) * 96; y < HIGH; y += arrows) put(pen, 'bar-arrow', x, y, way > 0 ? 0 : Math.PI, 1);
+    for (let y = slide - arrows + (belt % 2) * high; y < HIGH; y += arrows) put(pen, 'bar-arrow', x, y, way > 0 ? 0 : Math.PI, BIG);
     pen.restore();
   }
   // darkness at both ends, so that things ride in out of the night
   pen.fillStyle = gradient(pen, 0, 96, 0, 236, 'rgba(6,3,34,0.94)', 'rgba(6,3,34,0)'); pen.fillRect(BELT_LEFT, 0, BELT_WIDE * BELTS, 236);
   pen.fillStyle = gradient(pen, 0, COUNTER_Y - 90, 0, COUNTER_Y, 'rgba(6,3,34,0)', 'rgba(6,3,34,0.7)'); pen.fillRect(BELT_LEFT, COUNTER_Y - 90, BELT_WIDE * BELTS, 90);
-  if (dim) { pen.fillStyle = `rgba(7,4,40,${dim})`; pen.fillRect(BELT_LEFT, 0, BELT_WIDE * BELTS, HIGH); }
+  if (dim) { pen.save(); pen.globalAlpha = dim; pen.fillStyle = night.deep; pen.fillRect(BELT_LEFT, 0, BELT_WIDE * BELTS, HIGH); pen.restore(); }
   pen.restore();
-  for (let edge = 0; edge <= BELTS; edge += 1) { neonRail(pen, BELT_LEFT + edge * BELT_WIDE, night.rail, edge % BELTS ? 0.75 - dim * 0.75 : 1 - dim * 0.4); if (night.gold) chase(pen, BELT_LEFT + edge * BELT_WIDE, time, edge % 2 ? 1 : -1); }
+  for (let edge = 0; edge <= BELTS; edge += 1) { neonRail(pen, BELT_LEFT + edge * BELT_WIDE, night.rail, edge % BELTS ? 0.62 - dim * 0.4 : 1 - dim * 0.4); if (night.gold) chase(pen, BELT_LEFT + edge * BELT_WIDE, time, edge % 2 ? 1 : -1); }
 }
 
-/** The number of seconds left, as wide as three belts, beating behind the sushi. */
+/** The number of seconds left, half as wide as the belts, beating behind the sushi. */
 export function drawCountdown(pen, left) {
   const second = Math.ceil(left); const since = second - left; const beat = 1 + 0.16 * Math.max(0, 1 - since / 0.22);
   pen.save(); pen.beginPath(); pen.rect(BELT_LEFT, 0, BELT_WIDE * BELTS, COUNTER_Y); pen.clip();
-  const lit = 0.5 + 0.5 * Math.max(0, 1 - since / 0.6); pen.translate(beltX(2), 436); pen.scale(beat, beat); pen.globalCompositeOperation = 'lighter';
+  const lit = 0.5 + 0.5 * Math.max(0, 1 - since / 0.6); pen.translate((BELT_LEFT + BELT_RIGHT) / 2, 436); pen.scale(beat, beat); pen.globalCompositeOperation = 'lighter';
   for (const [weight, alpha] of [[0.13, 0.1], [0.085, 0.16], [0.04, 0.8]]) { pen.globalAlpha = alpha * lit; write(pen, String(second), 0, -230, 460, '#ffb81a', { align: 0.5, weight }); }
   pen.restore();
 }
@@ -120,7 +118,7 @@ export function drawCounter(pen, night, { prices = 1, lit = 0, pay = 1 } = {}) {
   pen.restore();
   if (prices > 0) {
     pen.save(); pen.globalAlpha = prices;
-    for (let belt = 0; belt < BELTS; belt += 1) say(pen, String(beltWorth(belt) * pay), beltX(belt), COUNTER_Y + 14, 30, belt < lit ? '#ffd84a' : '#c9cfff', { align: 0.5 });
+    for (let belt = 0; belt < BELTS; belt += 1) say(pen, String(beltWorth(belt) * pay), beltX(belt), COUNTER_Y + 12, 34, belt < lit ? '#ffd84a' : '#c9cfff', { align: 0.5 });
     pen.restore();
   }
 }

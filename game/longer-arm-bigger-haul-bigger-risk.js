@@ -12,13 +12,14 @@ const YOINK_SECONDS = 0.2;
 const YOINK_WEIGHT = 0.026;
 
 /** Sushi counts as touched a little early, teeth a little late: every mistake goes the player's way. */
-const STICK_REACH = 40;
-const STICK_HIGH = 46;
-const BITE_REACH = 10;
+const STICK_REACH = 48;
+const STICK_HIGH = 54;
+const BITE_REACH = 12;
 
 export const GOLD_WORTH = 1000;
+const WORTH = [100, 200, 300, 500];
 /** Sushi from the belt beside the cat is worth 100, from the far one 500. */
-export const beltWorth = (belt) => (belt + 1) * 100;
+export const beltWorth = (belt) => WORTH[belt];
 
 export function newArm() {
   return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9), lastAway: -9 };
@@ -67,7 +68,7 @@ export function stepArm(run, dt, held) {
   if (arm.phase === 'yoink') {
     // the paw sweeps the pieces home in front of it, like beads on a string
     const beads = arm.load.slice().sort((a, b) => a.x - b.x);
-    beads.forEach((piece, order) => { piece.x = Math.max(piece.x, arm.paw + 34 + order * 26); });
+    beads.forEach((piece, order) => { piece.x = Math.max(piece.x, arm.paw + 40 + order * 30); });
     if (arm.paw >= PAW_HOME) { arm.paw = PAW_HOME; arm.phase = 'home'; return true; }
   }
   return false;
@@ -84,7 +85,7 @@ export function stickToArm(run) {
     if (arm.paw > x + STICK_REACH || Math.abs(piece.y - ARM_Y) > STICK_HIGH) continue;
     run.riders.splice(index, 1);
     const crowd = arm.load.filter((other) => other.belt === piece.belt).length;
-    arm.load.push({ kind: piece.kind, look: piece.look, worth: piece.worth, belt: piece.belt, x: x + [0, 34, -34, 17, -17, 50, -50][crowd % 7], y: piece.y, stuckAt: run.moved });
+    arm.load.push({ kind: piece.kind, look: piece.look, worth: piece.worth, belt: piece.belt, x: x + [0, 44, -44, 22, -22, 64, -64][crowd % 7], y: piece.y, stuckAt: run.moved });
     run.events.push({ type: 'stick', kind: piece.kind, belt: piece.belt, x, count: arm.load.length, worth: haulWorth(arm.load) });
   }
 }
