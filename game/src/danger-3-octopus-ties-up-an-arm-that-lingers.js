@@ -1,0 +1,62 @@
+// The octopus sits on a rail under the arm. It does not chase: it winds one turn, two turns, three turns round an arm
+// that stays too long. Be quick past it.
+import { ARM_Y, BELT_WIDE, beltX } from './sushi-bar.js';
+import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
+import { SPEEDS } from './5-speeds-each-adds-a-danger.js';
+import { put } from './pictures.js';
+import { shine } from './ink.js';
+
+export const OCTOPUS_PATIENCE = 0.85; // seconds of arm until the third turn is tight
+export const TURNS = 3;
+const CLIMBS = 0.5;
+const STAYS = 5;
+
+export function stepOctopus(run, dt, strike) {
+  const every = SPEEDS[run.speed].octopus;
+  if (!run.octopus) {
+    if (!every) return;
+    run.nextOctopus -= dt;
+    if (run.nextOctopus > 0) return;
+    let rail = Math.floor(run.random.next() * 4);
+    if (rail === run.lastRail) rail = (rail + 1) % 4;
+    run.lastRail = rail;
+    run.octopus = { rail, x: beltX(rail) - BELT_WIDE / 2, age: 0, tied: 0, leaving: false, gone: 0 };
+    run.nextOctopus = every;
+    run.events.push({ type: 'octopus-comes', x: run.octopus.x });
+    return;
+  }
+  const { octopus } = run;
+  octopus.age += dt;
+  if (octopus.age > STAYS && octopus.tied === 0 || !every) octopus.leaving = true;
+  if (octopus.leaving) { octopus.tied = Math.max(0, octopus.tied - dt * 4); octopus.gone += dt; if (octopus.gone > 0.45) run.octopus = null; return; }
+  if (octopus.age < CLIMBS) return;
+  const before = Math.ceil(octopus.tied * TURNS);
+  if (armCrosses(run.arm, octopus.x)) {
+    octopus.tied += dt / OCTOPUS_PATIENCE;
+    if (Math.ceil(octopus.tied * TURNS) > before && octopus.tied < 1) run.events.push({ type: 'octopus-winds', x: octopus.x, turn: before + 1 });
+    if (octopus.tied >= 1) { octopus.tied = 1; octopus.held = true; octopus.leaving = true; strike(run, 'octopus', octopus.x, true); }
+  } else {
+    if (octopus.tied > 0.7) { octopus.leaving = true; strike(run, 'octopus', octopus.x, false, run.moved); }
+    octopus.tied = Math.max(0, octopus.tied - dt / 0.35);
+  }
+}
+
+export function drawOctopus(pen, octopus, time) {
+  const up = Math.min(1, octopus.age / CLIMBS) * (1 - Math.min(1, octopus.gone / 0.45)); const spring = up < 1 ? up : 1 + Math.sin(time * 7) * 0.02;
+  const y = ARM_Y + 98 + (1 - up) * 90;
+  pen.save(); pen.globalAlpha *= Math.min(1, up * 1.6);
+  shine(pen, octopus.x, y, 120, 'rgba(255,40,20,0.5)');
+  const grip = octopus.tied > 0; const shake = octopus.tied * 3 * Math.sin(time * 70);
+  put(pen, grip ? 'octopus-holds' : 'octopus', octopus.x + shake, y, Math.sin(time * 3) * 0.04, 0.54 * spring, 0.54 * (2 - spring));
+  pen.restore();
+}
+
+/** The turns that lie over the arm. */
+export function drawTurns(pen, octopus, height, time) {
+  for (let turn = 0; turn < TURNS; turn += 1) {
+    const done = Math.min(1, Math.max(0, octopus.tied * TURNS - turn));
+    if (done <= 0) continue;
+    const pull = 1.12 - 0.12 * done; const at = octopus.x + [2, -34, 38][turn];
+    pen.save(); pen.globalAlpha *= Math.min(1, done * 3); put(pen, 'octopus-coil', at, height + Math.sin(time * 40 + turn) * octopus.tied * 1.5, 0, 0.95 * pull, (0.4 + 0.62 * done) * pull); pen.restore();
+  }
+}

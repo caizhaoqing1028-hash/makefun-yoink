@@ -1,0 +1,109 @@
+// YOINK! One key. Title, 60 seconds of play, police photo, and the same key starts again.
+import { START_SECONDS, drawTitle } from './title-screen-steals-its-own-letter.js';
+import { newRun, stepRun } from './a-60-second-run.js';
+import { dangerIn, drawPlay, newView, stepView } from './play-screen.js';
+import { drawGameOver } from './game-over-is-a-police-photo.js';
+import { listen } from './one-key.js';
+import { newBelts } from './5-speeds-each-adds-a-danger.js';
+import { HIGH, WIDE } from './sushi-bar.js';
+import { loadPictures } from './pictures.js';
+import { bloom, setDetail } from './ink.js';
+import { hear, isMuted, playMusic, toggleMute, wakeSound } from './sound.js';
+import { say, shout } from './labels.js';
+
+const STEP = 1 / 120;
+const BEST_KEY = 'yoink-best';
+const LAST_LOOK = { caught: 1.0, time: 1.15 }; // seconds of the last moment before the photograph
+const canvas = document.getElementById('bar');
+const pen = canvas.getContext('2d', { alpha: false });
+const said = document.getElementById('said');
+const key = listen(canvas);
+
+const game = { screen: 'title', time: 0, since: 0, run: null, view: null, spare: 0, paused: false, taught: false, belts: newBelts(), best: readBest(), result: null };
+
+function readBest() { try { return Number(window.localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } }
+function keepBest(score) { try { window.localStorage.setItem(BEST_KEY, String(score)); } catch { /* then it lasts until the page closes */ } }
+const tell = (words) => { said.textContent = words; };
+
+function go(screen) { game.screen = screen; game.since = 0; }
+
+export function startRun(seed = Math.floor(Math.random() * 4294967296)) {
+  game.run = newRun(seed); game.view = newView(); game.spare = 0;
+  go('play'); tell('Go! 60 seconds, 3 lives.');
+}
+
+function finish() {
+  const { run } = game; const record = run.score > game.best;
+  if (record) { game.best = run.score; keepBest(run.score); }
+  game.result = { score: run.score, best: game.best, record, eaten: run.eaten, bestHaul: run.bestHaul, bestCount: run.bestCount, how: run.over, by: run.by };
+  go('over'); hear({ type: 'photo', how: run.over, record });
+  tell(`Game over. Score ${run.score}. Best ${game.best}. Press Space to play again.`);
+}
+
+function update(dt) {
+  const pressed = key.takePress();
+  for (const tap of key.takeTaps()) if (tap === 'KeyM') toggleMute(); else if (game.screen === 'play') { game.paused = !game.paused; playMusic(game.paused ? 'off' : 'on'); }
+  if (pressed) { wakeSound(); if (game.paused) { game.paused = false; playMusic('on'); return; } }
+  if (game.paused) return;
+  game.time += dt; game.since += dt;
+  if (game.screen === 'title') {
+    for (const belt of game.belts) belt.moved += 60 * dt;
+    if (pressed) { go('starting'); hear({ type: 'first-yoink' }); }
+  } else if (game.screen === 'starting') {
+    if (game.since >= START_SECONDS) { startRun(); playMusic('on', true); }
+  } else if (game.screen === 'play') {
+    game.spare += dt;
+    while (game.spare >= STEP) { stepRun(game.run, STEP, key.held); game.spare -= STEP; if (game.run.over) break; }
+    stepView(game.view, game.run, dt, hear);
+    if (game.run.hauls > 0) game.taught = true;
+    if (game.run.over) { go('ending'); playMusic('off'); if (game.run.over === 'time') game.view.banner = { big: 'TIME!', age: 0, middle: true }; }
+  } else if (game.screen === 'ending') {
+    game.run.freeze = Math.max(0, game.run.freeze - dt); stepView(game.view, game.run, dt, hear);
+    if (game.since > LAST_LOOK[game.run.over]) finish();
+  } else if (game.screen === 'over' && pressed && game.since > 0.4) { startRun(); game.view.feel.flash = 0.7; playMusic('on', true); }
+}
+
+function hint() {
+  if (game.taught || game.screen !== 'play') return '';
+  const { run } = game;
+  if (run.arm.phase === 'home' && run.arm.load.length === 0) return 'hold';
+  return run.arm.phase === 'reach' && (run.arm.load.length >= 2 || dangerIn(run).soon < 1) ? 'let go' : '';
+}
+
+export function draw() {
+  const scale = canvas.width / WIDE;
+  pen.setTransform(scale, 0, 0, scale, 0, 0);
+  if (game.screen === 'title' || game.screen === 'starting') drawTitle(pen, { time: game.time, gone: game.screen === 'starting' ? game.since : -1, best: game.best, belts: game.belts, sound: !isMuted() });
+  else if (game.screen === 'over') drawGameOver(pen, game.result, game.since, game.time);
+  else drawPlay(pen, game.run, game.view, { hint: hint() });
+  if (game.paused) { pen.fillStyle = 'rgba(6,3,34,0.66)'; pen.fillRect(0, 0, WIDE, HIGH); shout(pen, 'PAUSED', 640, 360, 130, { face: '#ffffff', side: '#3a22d8' }); say(pen, 'SPACE: BACK TO THE SUSHI', 640, 470, 36, '#ffd84a', { align: 0.5 }); }
+  bloom(pen, canvas, 0.32, 12 * scale);
+}
+
+function fit() {
+  const room = Math.min(window.innerWidth / WIDE, window.innerHeight / HIGH);
+  const sharp = Math.min(1.6, Math.max(1, room * Math.min(2, window.devicePixelRatio || 1)));
+  canvas.width = Math.round(WIDE * sharp); canvas.height = Math.round(HIGH * sharp);
+  canvas.style.width = `${Math.floor(WIDE * room)}px`; canvas.style.height = `${Math.floor(HIGH * room)}px`;
+  pen.imageSmoothingQuality = 'high'; setDetail(Math.min(1.5, sharp));
+}
+
+function loading(share) {
+  const scale = canvas.width / WIDE; pen.setTransform(scale, 0, 0, scale, 0, 0);
+  pen.fillStyle = '#0a0630'; pen.fillRect(0, 0, WIDE, HIGH); pen.fillStyle = '#2a2478'; pen.beginPath(); pen.roundRect(440, 390, 400, 20, 10); pen.fill(); pen.fillStyle = '#ffd84a'; pen.beginPath(); pen.roundRect(440, 390, Math.max(20, 400 * share), 20, 10); pen.fill();
+}
+
+async function open() {
+  fit(); window.addEventListener('resize', fit);
+  await loadPictures('./art/', loading);
+  tell('YOINK! Hold Space to reach, let go to yoink. Press Space to start.');
+  document.addEventListener('visibilitychange', () => { if (document.hidden && game.screen === 'play') { game.paused = true; playMusic('off'); } });
+  window.__ready = true;
+  const asked = new URLSearchParams(window.location.search); // for the tests and the camera
+  if (asked.has('still') || asked.has('test')) window.yoink = { game, draw, startRun, finish, go, key, update };
+  if (asked.has('still')) { draw(); return; }
+  let last = performance.now();
+  const frame = (now) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; update(dt); draw(); };
+  requestAnimationFrame(frame);
+}
+open();

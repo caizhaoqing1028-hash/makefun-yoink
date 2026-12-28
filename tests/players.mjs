@@ -1,0 +1,76 @@
+// Pretend players, used to find out whether the rules reward good judgement. Each one looks only at what a person could
+// see on the screen, and answers one question 60 times a second: is the key down?
+import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from '../game/src/sushi-bar.js';
+import { SPEEDS } from '../game/src/5-speeds-each-adds-a-danger.js';
+import { OCTOPUS_PATIENCE } from '../game/src/danger-3-octopus-ties-up-an-arm-that-lingers.js';
+import { SWORD_WARNS } from '../game/src/danger-2-swordfish-charges-down-a-flashing-belt.js';
+import { CHEF_WARNS } from '../game/src/danger-4-the-chef-chops-the-whole-bar.js';
+import { newRun, secondsLeft, stepRun } from '../game/src/a-60-second-run.js';
+import { createRandom } from '../game/src/random.js';
+
+/** Every danger on the screen: where along the arm it strikes and in how many seconds. */
+export function dangersInSight(run) {
+  const list = []; const speed = SPEEDS[run.speed].belt;
+  for (const rider of run.riders) {
+    if (rider.kind !== 'snapper' || rider.done) continue;
+    list.push({ x: beltX(rider.belt), after: ((ARM_Y - rider.y) * run.belts[rider.belt].way - 30) / speed, id: rider.id });
+  }
+  if (run.sword && !run.sword.done) list.push({ x: beltX(run.sword.belt), after: Math.max(0, SWORD_WARNS - run.sword.warn) + Math.max(0, (ARM_Y - run.sword.nose) * run.sword.way) / 1900, id: 'sword' });
+  if (run.chef && !run.chef.down) list.push({ x: PAW_HOME - 60, after: CHEF_WARNS - run.chef.warn, id: 'chef' });
+  return list;
+}
+
+/** Seconds until the arm, let go now, is clear of x. */
+function clearIn(run, x) {
+  const seconds = 0.2 + 0.026 * run.arm.load.length;
+  return Math.max(0, (x - run.arm.paw) / ((PAW_HOME - PAW_FULL) / seconds));
+}
+
+/**
+ * Lets go when the nearest teeth would leave less than `spare` seconds, give or take `shaky`; overlooks a danger now and
+ * then; goes home anyway once it carries `enough` pieces.
+ */
+export function watchful({ spare = 0.15, shaky = 0.05, blind = 0, enough = 99, wait = 0.5, seed = 1 } = {}) {
+  const random = createRandom(seed); let margin = spare; let held = false; const missed = new Set(); const seen = new Set();
+  const wobble = () => spare + shaky * (random.next() + random.next() + random.next() - 1.5) * 1.6;
+  return (run) => {
+    const dangers = dangersInSight(run).filter((d) => {
+      if (d.id !== 'chef' && d.id !== 'sword') { if (!seen.has(d.id)) { seen.add(d.id); if (random.next() < blind) missed.add(d.id); } }
+      return !missed.has(d.id);
+    });
+    const { arm } = run;
+    if (secondsLeft(run) < 0.12) return held;
+    if (held) {
+      let danger = Infinity;
+      for (const d of dangers) { if (d.x < arm.paw - 60) continue; danger = Math.min(danger, d.after - clearIn(run, d.x)); }
+      if (run.octopus && !run.octopus.leaving && arm.paw < run.octopus.x) danger = Math.min(danger, (1 - run.octopus.tied) * OCTOPUS_PATIENCE - clearIn(run, run.octopus.x));
+      if (danger < margin || arm.load.length >= enough) { held = false; margin = wobble(); }
+      return held;
+    }
+    if (arm.phase !== 'home') return false;
+    // is there time to get as far as the third belt and back?
+    let window = Infinity;
+    for (const d of dangers) { const reachIt = (PAW_HOME - d.x) / 640 + 0.1; if (reachIt < d.after + 0.1) window = Math.min(window, d.after - 0.1); }
+    if (window > wait) held = true;
+    return held;
+  };
+}
+/** Hits the key without looking. */
+export function masher(seed = 1) {
+  const random = createRandom(seed); let until = 0; let held = false;
+  return (run) => { if (run.clock >= until) { held = !held; until = run.clock + (held ? random.between(0.1, 1.1) : random.between(0.05, 0.4)); } return held; };
+}
+/** Never lets go. */
+export const holdsForever = () => () => true;
+/** Snatches one piece from the nearest belts and is gone. */
+export function timid(seed = 1) {
+  const look = watchful({ spare: 0.45, shaky: 0.05, wait: 0.9, enough: 1, seed });
+  return look;
+}
+
+export function play(player, seed, step = 1 / 120, each) {
+  const run = newRun(seed); run.log = [];
+  while (!run.over) { const held = player(run); stepRun(run, step, held); each?.(run); for (const event of run.events) if (event.type === 'bite' || event.type === 'eat') run.log.push({ ...event, at: run.clock }); run.events.length = 0; }
+  return run;
+}
+export { BELTS };

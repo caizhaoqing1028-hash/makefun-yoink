@@ -1,0 +1,90 @@
+// The one rule. HOLD: the arm grows across the belts and everything it touches sticks to it. LET GO: it snaps home with
+// the lot. A longer arm reaches dearer sushi and catches more of it, and there is more of it for something to bite.
+import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from './sushi-bar.js';
+
+/** How fast the arm grows (units a second) and how it starts from rest. */
+const REACH_SPEED = 640;
+const REACH_START = 260;
+const REACH_GAIN = 2600;
+
+/** Letting go brings a bare arm home from the far belt in this many seconds; every piece it carries adds a little. */
+const YOINK_SECONDS = 0.2;
+const YOINK_WEIGHT = 0.026;
+
+/** Sushi counts as touched a little early, teeth a little late: every mistake goes the player's way. */
+const STICK_REACH = 40;
+const STICK_HIGH = 46;
+const BITE_REACH = -6;
+
+export const GOLD_WORTH = 1000;
+/** Sushi from the belt beside the cat is worth 100, from the far one 500. */
+export const beltWorth = (belt) => (belt + 1) * 100;
+
+export function newArm() {
+  return { paw: PAW_HOME, speed: 0, phase: 'home', load: [], hurt: 0, outFor: 0, lastOut: new Array(BELTS).fill(-9), lastAway: -9 };
+}
+
+export const armIsOut = (arm) => arm.phase === 'reach' || arm.phase === 'yoink';
+/** Is there arm across the middle of this belt for teeth to close on? */
+export const armCrosses = (arm, x) => armIsOut(arm) && arm.paw <= x + BITE_REACH;
+
+/** What the haul pays: the worth of every piece, times the number of pieces. */
+export function haulWorth(load) {
+  let sum = 0;
+  for (const piece of load) sum += piece.worth;
+  return sum * load.length;
+}
+
+/** Moves the arm. Returns true when it has just come home. */
+export function stepArm(run, dt, held) {
+  const { arm } = run;
+  if (arm.phase === 'hurt') {
+    arm.hurt -= dt;
+    arm.paw = Math.min(PAW_HOME, arm.paw + 1500 * dt);
+    if (arm.hurt <= 0 && arm.paw >= PAW_HOME) arm.phase = 'home';
+    return false;
+  }
+  if (arm.phase === 'home' && held) {
+    arm.phase = 'reach'; arm.speed = REACH_START; arm.outFor = 0;
+    run.events.push({ type: 'reach' });
+  }
+  if (arm.phase === 'reach') {
+    arm.outFor += dt;
+    if (!held) {
+      arm.phase = 'yoink';
+      run.events.push({ type: 'let-go', count: arm.load.length });
+    } else {
+      arm.speed = Math.min(REACH_SPEED, arm.speed + REACH_GAIN * dt);
+      arm.paw = Math.max(PAW_FULL, arm.paw - arm.speed * dt);
+    }
+  }
+  if (arm.phase === 'yoink') {
+    const seconds = YOINK_SECONDS + YOINK_WEIGHT * arm.load.length;
+    arm.paw += ((PAW_HOME - PAW_FULL) / seconds) * dt;
+  }
+  for (let belt = 0; belt < BELTS; belt += 1) if (armCrosses(arm, beltX(belt))) arm.lastOut[belt] = run.moved;
+  if (armIsOut(arm) && arm.paw < PAW_HOME - 40) arm.lastAway = run.moved;
+  if (arm.phase === 'yoink') {
+    // the paw sweeps the pieces home in front of it, like beads on a string
+    const beads = arm.load.slice().sort((a, b) => a.x - b.x);
+    beads.forEach((piece, order) => { piece.x = Math.max(piece.x, arm.paw + 34 + order * 26); });
+    if (arm.paw >= PAW_HOME) { arm.paw = PAW_HOME; arm.phase = 'home'; return true; }
+  }
+  return false;
+}
+
+/** Everything edible that the arm touches now sticks to it. */
+export function stickToArm(run) {
+  const { arm } = run;
+  if (!armIsOut(arm)) return;
+  for (let index = run.riders.length - 1; index >= 0; index -= 1) {
+    const piece = run.riders[index];
+    if (piece.kind === 'snapper') continue;
+    const x = beltX(piece.belt);
+    if (arm.paw > x + STICK_REACH || Math.abs(piece.y - ARM_Y) > STICK_HIGH) continue;
+    run.riders.splice(index, 1);
+    const crowd = arm.load.filter((other) => other.belt === piece.belt).length;
+    arm.load.push({ kind: piece.kind, look: piece.look, worth: piece.worth, belt: piece.belt, x: x + [0, 34, -34, 17, -17, 50, -50][crowd % 7], y: piece.y, stuckAt: run.moved });
+    run.events.push({ type: 'stick', kind: piece.kind, belt: piece.belt, x, count: arm.load.length, worth: haulWorth(arm.load) });
+  }
+}

@@ -1,0 +1,73 @@
+"""Every picture in the game: what to build, the frame round it (left, top, right, bottom) and how."""
+import cat
+
+HEAD = (-3.4, 3.4, 3.4, -2.3)
+MOUTH = (-2.7, -0.1, 2.7, -2.4)
+SCENES = {}
+
+
+def add(name, build, box, **more):
+    SCENES[name] = (build, box, more)
+
+
+for ears in ('up', 'back', 'limp'):
+    add(f'cat-head-{ears}', lambda ears=ears: cat.head(ears), HEAD)
+for kind in ('smirk', 'teeth', 'greedy', 'happy', 'scream', 'full', 'oh', 'sad'):
+    add(f'cat-mouth-{kind}', lambda kind=kind: cat.mouth(kind), MOUTH)
+EYE = (-1.3, 1.35, 1.3, -1.35)
+add('cat-eye', cat.eye, EYE)
+add('cat-pupil', cat.pupil, (-0.7, 0.8, 0.7, -0.8))
+add('cat-eye-joy', cat.closed_eye, EYE)
+add('cat-eye-dizzy', cat.dizzy_eye, EYE)
+add('cat-eye-star', cat.star_eye, EYE)
+add('cat-body', cat.body, (-2.8, -0.4, 2.8, -4.6))
+add('cat-paw-up', lambda: cat.paw(-0.72), (-1.4, 1.4, 1.4, -1.4))
+add('cat-paw-left', lambda: cat.paw(-1.5), (-1.4, 1.4, 1.4, -1.4))
+add('cat-paw-hurt', lambda: cat.paw(-1.5, True), (-1.4, 1.4, 1.4, -1.4))
+add('cat-arm', cat.arm_piece, (-0.5, 0.5, 0.5, -0.5))
+add('cat-grip', cat.hand_on_counter, (-1.1, 0.9, 1.1, -0.9))
+
+import dangers
+import letters
+import sushi
+
+FISH = (-2.6, 2.7, 2.6, -2.2)
+for name, gape in (('0', 0.0), ('1', 0.35), ('2', 0.7), ('3', 1.0)):
+    add(f'snapper-{name}', lambda gape=gape: dangers.snapper(gape, part='all' if gape == 0 else 'back'), FISH)
+    if gape:
+        add(f'snapper-teeth-{name}', lambda gape=gape: dangers.snapper(gape, part='teeth'), FISH)
+add('snapper-sulks', lambda: dangers.snapper(0.0, 'sulk'), FISH)
+add('swordfish', dangers.swordfish, (-1.8, 6.4, 1.9, -0.2))
+add('octopus', dangers.octopus, (-1.6, 1.75, 1.6, -1.5))
+add('octopus-holds', lambda: dangers.octopus('holds'), (-1.6, 1.75, 1.6, -1.5))
+add('octopus-coil', dangers.coil, (-0.5, 0.65, 0.5, -0.65), scale=1.6)
+add('chef-knife', dangers.knife, (-3.0, 1.2, 6.4, -1.2))
+add('chef', dangers.chef, (-2.1, 2.95, 2.1, -1.5))
+add('chef-bare', lambda: dangers.chef(False), (-2.1, 2.0, 2.1, -1.5))
+
+BITE = (-0.85, 0.75, 0.85, -0.75)
+add('sushi-egg', sushi.egg, BITE, scale=1.6)
+add('sushi-roll', sushi.roll, BITE, scale=1.6)
+add('sushi-corn', sushi.corn, BITE, scale=1.6)
+add('sushi-gold', lambda: sushi.egg(True), BITE, scale=1.6)
+add('plate', sushi.plate, (-0.85, 0.85, 0.85, -0.85))
+add('letter-o', sushi.big_roll, (-1.5, 1.5, 1.5, -1.5))
+for letter, name, band in (('Y', 'y', None), ('I', 'i', (0, -0.08, 0)), ('N', 'n', None), ('K', 'k', None), ('!', 'bang', None)):
+    add(f'letter-{name}', lambda letter=letter, band=band: letters.sushi_letter(letter, band=band), (-1.5, 1.6, 1.5, -1.6))
+for glyph, name in [(d, d) for d in '0123456789'] + [(',', 'comma'), ('+', 'plus'), ('x', 'times')]:
+    add(f'gold-{name}', lambda glyph=glyph: letters.gold_glyph(glyph), (-0.75, 0.9, 0.75, -0.95), scale=1.3)
+add('key', letters.key, (-1.4, 0.7, 1.4, -0.8))
+
+import bar
+
+add('bar-belt', bar.belt_tile, (-0.74, 0.48, 0.74, -0.48))
+add('bar-arrow', bar.arrow, (-0.5, 0.35, 0.5, -0.35))
+add('bar-wall', bar.wall, (-2.75, 4.0, 2.75, -4.0), light=9, power=1.6)
+add('bar-counter', bar.counter, (-6.4, 0.1, 6.4, -0.6), light=9, power=2.0)
+add('bar-no-cats', bar.no_cats, (-1.1, 1.1, 1.1, -1.1))
+
+import station
+
+add('slate', station.slate, (-2.1, 0.95, 2.1, -0.95))
+add('cap', station.cap, (-1.4, 1.3, 1.4, -0.4))
+add('shades', station.shades, (-2.2, 0.8, 2.2, -0.9))
