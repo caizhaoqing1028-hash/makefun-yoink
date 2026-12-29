@@ -70,7 +70,7 @@ to pudding on Mama's night table, and the vault has everything.
   caught you. It says what the last bite took, and the bar to the next rank shows in red how far that would have gone. When
   the pretend players in `tests/` are caught, it would have been enough more than one time in four.
 - Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets there, now
-  and then the photograph shows the next one, and on the title the cat wears the best it has ever had. The sign over its head, NO CATS,
+  and then the photograph shows the next one, and on the title the cat wears the best it has ever had. The sign over its head, a crossed-out cat,
   gives way to a WANTED poster then, with your best score as the reward.
 - Leave the title alone for twelve seconds and the house plays by itself, a different floor each time: bitten once, away
   by a hair the next time, home with all the gold, while the key on the counter goes down and up with it.
