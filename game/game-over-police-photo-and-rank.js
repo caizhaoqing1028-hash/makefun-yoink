@@ -2,7 +2,7 @@
 // light and falling sushi. Either way: score, best, what got you, best yoink, rank, how far to the next, and one key.
 import { WIDE, HIGH } from './sushi-bar.js';
 import { FEELINGS, drawCat, drawHat, fatness, lifted } from './cat.js';
-import { put, putDanger, gradient, roundGradient, shine } from './neon-ink.js';
+import { put, putDanger, putSign, gradient, roundGradient, shine } from './neon-ink.js';
 import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
 import { RANKS, hatFor, rankOf } from './ranks.js';
 import { gently } from './hit-stop-squash-flying-rice.js';
@@ -85,7 +85,7 @@ export function drawGameOver(pen, result, age, time) {
     const x = 56 + slide(0.2); say(pen, 'TOP RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, 'NOTHING LEFT', x, 472, 60, '#ffffff', { weight: 0.24 }); say(pen, 'TO STEAL!', x, 548, 60, '#ffd84a', { weight: 0.24 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
-  const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
+  const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 712 + press, 0, 1.12, 1.03); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
   const turns = fresh && Math.floor(Math.max(0, age - 2) / 1.3) % 2; // now and then it says why
   if (turns) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 354, 688, 38, '#6ff2ff', { weight: 0.24 }); else say(pen, 'AGAIN!', 356 + slide(0.1), 682, 60, '#ffffff', { weight: 0.24 });
   // over the photograph: how it ended

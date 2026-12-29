@@ -187,5 +187,5 @@ export function putDanger(pen, name, x, y, turn, wide, tall = wide, { size = 0.5
   }
   put(pen, name, x, y, turn, wide, tall);
 }
-/** A sign of the house, in its pink tube. */
-export const putSign = (pen, name, x, y, turn, wide) => putDanger(pen, name, x, y, turn, wide, wide, { size: 1, tube: 'pink' });
+/** A sign of the house, or the key that starts everything, in its pink tube. */
+export const putSign = (pen, name, x, y, turn, wide, tall = wide) => putDanger(pen, name, x, y, turn, wide, tall, { size: 1, tube: 'pink' });
