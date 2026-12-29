@@ -6,9 +6,11 @@
 
 A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and none of it is yours.
 
-**Hold to reach. Let go to yoink.** The arm grows across four belts for as long as the key is down, and every piece of
-sushi it touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there
-are. The longer the arm, the bigger the haul, and the more of it there is to bite.
+**Hold to reach. Let go to yoink.** The arm grows across four belts for as long as the key is down, and every snack it
+touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there are. The
+longer the arm, the bigger the haul, and the more of it there is to bite.
+
+![Mama wakes behind the belts while the arm races home with a haul of puddings, a rice ball and a stolen heart](screenshots/2-gameplay.jpg)
 
 ![The title screen: the cat steals the O out of its own title through the jaws of a red snapper](screenshots/1-title-screen.jpg)
 
@@ -19,7 +21,7 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 ```
 
 | | |
-|---|---||
+|---|---|
 | Space, an arrow key, the mouse or a finger | hold to reach, let go to yoink, press to start and to play again |
 | P or Esc | pause |
 | M | sound on or off |
@@ -35,10 +37,11 @@ Every twelve seconds the lift goes up a floor: another place, faster belts, some
 | 24 | 3 of 5 | Mama's bedroom | every piece you take opens her eyes a little more; when she wakes, be home |
 | 36 | 4 of 5 | the engine room | two belts turn round, and danger comes from both sides |
 | 48 | 5 of 5 | the chef's vault | the chef chops the whole bar |
-| 50 | | | the vault lights up and sushi pays double |
+| 50 | | | the vault lights up and everything pays double |
 
 That is the first night. On the second the lift stops at three other floors, and from the third on nobody knows where it
-will stop: three of six, in any order.
+will stop: three of six, in any order. Every floor serves food of its own, twelve kinds in all, from egg sushi in the bar
+to pudding on Mama's night table, and the vault has everything.
 
 | Where else | What joins in |
 |---|---|
@@ -46,20 +49,23 @@ will stop: three of six, in any order.
 | the kitchen | bombs stick to the arm; the fuse burns for three beats, and one brought home in time is swallowed, worth 800 |
 | the rooftop | a helicopter's searchlight feels its way in; the arm it touches is caught |
 
-- Sushi is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every level pays more than
+- A snack is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every level pays more than
   the last: on level 5 everything is worth five times as much.
 - From the second floor on a toy rides by in a cyan bubble with teeth behind it. Bring it home and it goes off at once;
   there is no second key. Four of the six are drawn every night:
-  **ice** freezes everything that bites, a **bubble** takes the next bite, a **magnet** pulls the sushi in, **wasabi**
+  **ice** freezes everything that bites, a **bubble** takes the next bite, a **magnet** pulls the food in, **wasabi**
   breath fries the snappers so that they are food, a **rocket** makes the paw faster than teeth, and the **lucky cat**
-  turns all the sushi to gold. While ice or wasabi keeps the bar safe, every haul counts as a close call.
+  turns all the food to gold. While ice or wasabi keeps the bar safe, every haul counts as a close call.
 - Every level ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
 - The last moment before a bite is golden: a white ring closes on the spot, a beat at a time, and on the third beat it
   turns gold. Let go while it is gold and the teeth shut on air and the haul counts twice. Do it again on the next haul and
   it counts three times, then four, then five, and the paw is on fire. The gold lasts half a second on level 1 and 0.30 on
   level 5, the same every time, so the finger can learn it. For somebody new the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
-- Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND.
+- Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
+  caught the cat.
+
+![The end of the same night: caught by Mama, a new best score, and the sign the cat has to hold says SUSHI BURGLAR](screenshots/3-game-over.jpg)
 
 ## How it is made
 

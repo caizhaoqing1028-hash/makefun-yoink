@@ -444,7 +444,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   drawArm(pen, view.line, 1.2, hot);
   drawHaul(pen, run, view);
   heatGlow(pen, hot, view);
-  drawFire(pen, view.line, Math.min(4, view.fire) * (1 + 0.5 * view.flare), view.time, view.drift);
+  drawFire(pen, view.line, Math.min(4, view.fire) * (1 + 0.5 * view.flare) * (run.mama ? 1 - 0.55 * faceOf(run.mama) : 1), view.time, view.drift);
   drawPaw(pen, view.line, { hurt, size: 1.1, grab: run.arm.phase === 'yoink' ? 1 : 0 });
   if (view.film > 0.02) { pen.save(); pen.globalAlpha = view.film; drawBubbles(pen, view.line, view.time); pen.restore(); }
   if (view.thrust > 0.02) drawRocket(pen, view.line, run.arm.phase, view.time, view.thrust);

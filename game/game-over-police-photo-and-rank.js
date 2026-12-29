@@ -81,7 +81,7 @@ export function drawGameOver(pen, result, age, time) {
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
   say(pen, 'AGAIN!', 356 + slide(0.1), fresh ? 654 : 682, 60, '#ffffff', { weight: 0.24 });
-  if (fresh) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 358 + slide(0.12), 730, 37, '#6ff2ff', { weight: 0.23 });
+  if (fresh) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 357 + slide(0.12), 731, 34, '#6ff2ff', { weight: 0.23 });
   // over the photograph: how it ended
   const [first, last] = caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!']; const lift = (1 - settle((age - 0.1) / 0.24)) * -240;
   shout(pen, first, 956, 46 + lift, 36, { face: '#ffffff', side: '#3a1a90', turn: 0.02 });
