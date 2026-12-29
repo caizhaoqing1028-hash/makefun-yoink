@@ -22,7 +22,7 @@ import { drawGameOver } from './game-over-police-photo-and-rank.js';
 import { listen } from './one-key.js';
 import { floorsOf, newBelts } from './5-levels-each-faster-with-a-new-danger.js';
 import { HIGH, WIDE } from './sushi-bar.js';
-import { loadPictures, bloom, setDetail } from './neon-ink.js';
+import { loadPictures, bloom, put, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
 import { paintPlaces } from './8-floors-from-sushi-bar-to-golden-vault.js';
 import { rehearse } from './dress-rehearsal.js';
@@ -129,9 +129,14 @@ function fit() {
   pen.imageSmoothingQuality = 'high'; if (look === LEVELS[0]) setDetail(Math.min(1.5, sharp)); // what has been painted is good enough for a smaller picture
 }
 
+/** While the pictures come in and the night is rehearsed, the arm is already on its way to the first piece of sushi. */
 function loading(share) {
-  const scale = canvas.width / WIDE; pen.setTransform(scale, 0, 0, scale, 0, 0);
-  pen.fillStyle = '#0a0630'; pen.fillRect(0, 0, WIDE, HIGH); pen.fillStyle = '#2a2478'; pen.beginPath(); pen.roundRect(440, 390, 400, 20, 10); pen.fill(); pen.fillStyle = '#ffd84a'; pen.beginPath(); pen.roundRect(440, 390, Math.max(20, 400 * share), 20, 10); pen.fill();
+  const scale = canvas.width / WIDE; const paw = 1120 - 850 * share; const y = HIGH / 2; pen.setTransform(scale, 0, 0, scale, 0, 0); pen.fillStyle = '#0a0630'; pen.fillRect(0, 0, WIDE, HIGH);
+  put(pen, 'plate', 196, y, 0, 1.18); put(pen, 'sushi-egg', 196, y - 4, 0, 1.24);
+  pen.lineCap = 'round'; for (const [wide, color] of [[104, 'rgba(40,190,255,0.07)'], [86, 'rgba(40,190,255,0.12)'], [70, 'rgba(40,190,255,0.2)'], [58, '#38e4ff'], [49, '#1d1c86'], [36, '#2b2cb4'], [12, '#5a68ea']]) {
+    pen.strokeStyle = color; pen.lineWidth = wide; pen.beginPath(); pen.moveTo(WIDE + 90, y - (wide < 20 ? 9 : 0)); pen.lineTo(paw + 40, y - (wide < 20 ? 9 : 0)); pen.stroke();
+  }
+  put(pen, 'cat-paw-left', paw, y, 0, 1.06);
 }
 
 async function open() {
@@ -142,7 +147,7 @@ async function open() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { playMusic('off'); if (game.screen === 'play') game.paused = true; } else if (game.screen === 'over') playMusic('later'); });
   window.__ready = true;
   const asked = new URLSearchParams(window.location.search); // for the tests and the camera
-  if (asked.has('still') || asked.has('test')) window.yoink = { game, draw, startRun, finish, go, key, update };
+  if (asked.has('still') || asked.has('test')) window.yoink = { game, draw, loading, startRun, finish, go, key, update };
   if (asked.has('still')) { draw(); return; }
   let last = performance.now(); const pace = newPace((level) => { look = level; fit(); });
   const frame = (now) => { requestAnimationFrame(frame); const took = (now - last) / 1000; last = now; pace.took(took); update(Math.min(0.1, took)); draw(); };
