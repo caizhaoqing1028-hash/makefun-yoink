@@ -66,8 +66,8 @@ export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0, healed =
   const beat = rush ? Math.max(0, 1 - (1 - (left % 1)) * 3) * 0.16 : 0;
   drawClock(pen, CLOCK_AT[0], CLOCK_AT[1], 1 + beat, left, { rush });
   drawSpark(pen, left, time);
-  levelLamps(pen, 702, 16, run.level, 50, 24);
-  say(pen, `LEVEL ${run.level + 1} OF ${LEVELS.length}`, 700, 58, 36, '#ffd84a', { weight: 0.22 });
+  levelLamps(pen, 702, 14, run.level, 54, 24);
+  say(pen, `LEVEL ${run.level + 1}/${LEVELS.length}`, 700, 52, 49, '#ffd84a', { weight: 0.22 });
   const [first, high, step] = HEARTS_AT; const alarm = lives === 1 ? 0.1 * Math.max(0, Math.sin(time * 9)) ** 2 : 0; // the last one beats harder
   for (let index = 0; index < LIVES; index += 1) {
     const beat = index === lives && lost > 0 ? lost * 0.6 : index === lives - 1 && healed > 0 ? Math.sin(healed * Math.PI) * 0.5 : alarm + 0.03 * Math.sin(time * 6 + index);
