@@ -6,7 +6,7 @@ import { ARM_Y, PAW_HOME } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { goldenSeconds } from './a-close-call-doubles-the-haul.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from './a-row-of-gold-teeth-right-behind.js';
-import { put, putDanger, shine } from './neon-ink.js';
+import { putShaded, put, putDanger, shine } from './neon-ink.js';
 import { say } from './labels.js';
 
 const BEATS = 3;
@@ -72,15 +72,17 @@ function drawJaws(pen, x, y, shut, turn, wide, tall = wide) {
   if (way > 2) {
     const mouth = (up, more = 0) => pen.ellipse(0, MOUTH_LOW + up, LIPS[0] + more, LIPS[1] + more, 0, 0, Math.PI * 2);
     pen.save(); pen.beginPath(); mouth(0, 4); pen.clip();
-    for (const up of [way, -way]) { pen.beginPath(); pen.rect(-330, -40, 660, 380); mouth(up); pen.fillStyle = '#c4120e'; pen.fill('evenodd'); pen.beginPath(); mouth(up); pen.strokeStyle = '#ff4a34'; pen.lineWidth = 12; pen.stroke(); }
+    for (const up of [way, -way]) { pen.beginPath(); pen.rect(-330, -40, 660, 380); mouth(up); pen.fillStyle = '#5c0820'; pen.fill('evenodd'); pen.beginPath(); mouth(up); pen.strokeStyle = '#ff4a34'; pen.lineWidth = 12; pen.stroke(); }
     pen.restore();
   }
   put(pen, 'mama-teeth-low', 0, -way); put(pen, 'mama-teeth-up', 0, way); pen.restore();
 }
 
+/** Below her eyes she stays in the dark, so that her teeth, and what lies between them, stand out. */
+const CHIN = [-24, 96, 'rgba(30,0,36,0.7)'];
 function drawFace(pen, mama, time) {
   const wakes = stirs(mama); const [wide, tall] = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = Math.max(1 - ease(wakes * 2.1), 0.5 * ease((wakes - 0.8) / 0.2));
-  putDanger(pen, 'mama-awake', MIDDLE, at, turn, wide, tall, { size: 0.5 }); drawJaws(pen, MIDDLE, at, shut, turn, wide, tall);
+  putDanger(pen, 'mama-awake', MIDDLE, at, turn, wide, tall, { size: 0.5 }); putShaded(pen, 'mama-awake', MIDDLE, at, turn, wide, tall, CHIN); drawJaws(pen, MIDDLE, at, shut, turn, wide, tall);
 }
 
 /** Asleep: a hill in the dark, seen through the belts. When she stirs the hill turns into a face. */
@@ -120,7 +122,7 @@ export function drawMamaLook(pen, mama, time) {
 /** Awake: all of a sudden the whole room is Mama. */
 export function drawMamaAwake(pen, mama, time) {
   if (mama.stares <= 0) return; const [x, y, size] = awakeAt(mama, time);
-  pen.save(); pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); pen.fillStyle = 'rgba(60,0,16,0.55)'; pen.fillRect(0, 90, 860, 654); shine(pen, x, ARM_Y, 620, 'rgba(255,44,20,0.95)', 0.9); putDanger(pen, 'mama-awake', x, y, Math.sin(time * 5) * 0.012, size, size, { size: 0.5 }); pen.restore();
+  pen.save(); pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); pen.fillStyle = 'rgba(60,0,16,0.55)'; pen.fillRect(0, 90, 860, 654); shine(pen, x, ARM_Y, 620, 'rgba(255,44,20,0.95)', 0.9); putDanger(pen, 'mama-awake', x, y, Math.sin(time * 5) * 0.012, size, size, { size: 0.5 }); putShaded(pen, 'mama-awake', x, y, Math.sin(time * 5) * 0.012, size, size, CHIN); pen.restore();
 }
 /** Her teeth close in front of the arm. */
 export function drawMamaTeeth(pen, mama, time) {

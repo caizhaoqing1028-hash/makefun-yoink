@@ -45,10 +45,10 @@ function culpritPicture(pen, danger, x, y, time) {
 }
 
 /** A quiet word and the loud one that answers it, never wider than `room`. */
-function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556 } = {}) {
+function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556, first = '#a9deff' } = {}) {
   const long = (tall) => measure(quiet, tall, 0.2) + tall * 0.62 + measure(loud, tall * 1.1, 0.23);
   const tall = Math.min(size, (size * room) / long(size)); const low = y + (size - tall) / 2;
-  say(pen, quiet, x, low, tall, '#a9deff', { weight: 0.2 });
+  say(pen, quiet, x, low, tall, first, { weight: first === '#a9deff' ? 0.2 : 0.23 });
   say(pen, loud, x + measure(quiet, tall, 0.2) + tall * 0.62, low - tall * 0.05, tall * 1.1, color, { weight: 0.23 });
 }
 
@@ -81,10 +81,9 @@ export function drawGameOver(pen, result, age, time) {
   if (next) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
     const had = cost ? share + (clamp((score + lost - from) / (next[0] - from)) - share) * clamp((age - COST_AT) / 0.25) : 0; // in red: how far the haul would have taken it that the last bite took
-    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#e0203c', wide * had], [0, '#f0a800', Math.max(54, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 536 - grow, long + grow * 2, 54 + grow * 2, 27 + grow); pen.fill(); }
-    say(pen, `${commas(next[0] - score)} TO GO`, x + wide / 2, 543, 41, '#ffffff', { align: 0.5, weight: 0.23 });
-    if (other) { shine(pen, x + 372, 424, 90, 'rgba(120,170,255,0.6)'); drawHat(pen, next[2], x + 372, 422 + Math.sin(time * 3) * 3, 0.56, -0.06 + Math.sin(time * 2.1) * 0.05); } // now and then, the hat that goes with it
-    say(pen, 'NEXT RANK', x, 432, 34, '#a9deff', { weight: 0.2 }); say(pen, next[1], x, 474, Math.min(50, (50 * 548) / measure(next[1], 50, 0.23)), '#ffffff', { weight: 0.23 });
+    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ff2f45', wide * had], [0, '#ffc21a', Math.max(36, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 520 - grow, long + grow * 2, 36 + grow * 2, 18 + grow); pen.fill(); }
+    pair(pen, commas(next[0] - score), `TO ${next[1]}`, '#ffffff', x, 446, { size: 43, room: wide + 6, first: '#ffd84a' }); // one sentence, so that nobody takes the next rank for this one
+    if (other) { shine(pen, x + wide, 538, 90, 'rgba(120,170,255,0.6)'); drawHat(pen, next[2], x + wide + 2, 540 + Math.sin(time * 3) * 3, 0.5, -0.06 + Math.sin(time * 2.1) * 0.05); } // now and then, the hat that waits at the end of it
   } else { // there is no higher rank than this
     const x = 56 + slide(0.2); say(pen, 'TOP RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, 'NOTHING LEFT', x, 472, 60, '#ffffff', { weight: 0.24 }); say(pen, 'TO STEAL!', x, 548, 60, '#ffd84a', { weight: 0.24 });
   }
