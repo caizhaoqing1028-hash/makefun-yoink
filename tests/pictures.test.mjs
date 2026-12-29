@@ -14,7 +14,7 @@ test('the gameplay picture tells the truth', () => {
   assert.equal(commas(run.score), '361,900'); assert.equal(Math.ceil(secondsLeft(run)), 31);
   assert.equal(`LEVEL ${run.level + 1}/${LEVELS.length}`, 'LEVEL 3/5'); assert.equal(run.lives, 1, 'the last heart');
   assert.equal(run.arm.phase, 'reach', 'the key is still down: LET GO!'); assert.equal(run.arm.paw, PAW_FULL, 'at full stretch');
-  assert.ok(run.mama.wakes < Infinity && !(run.mama.stares > 0), 'Mama is waking and does not see it yet');
+  assert.ok(run.mama.wakes < Infinity && !(run.mama.stares > 0), 'Mama is waking and does not see it yet'); assert.equal(run.mama.wakes.toFixed(1), '0.4', 'MAMA BITES IN 0.4 SEC');
   const worth = run.arm.load.map((piece) => piece.worth); const plain = worth.reduce((a, b) => a + b, 0) * worth.length * 3; // level 3 pays three times as much
   assert.equal(worth.length, 6); assert.equal(`+${commas(atStake(run))} ×${atStake(run) / plain}`, '+57,600 ×2');
 });

@@ -9,10 +9,10 @@ import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawR
 import { drawSnapper } from './danger-1-snapper-bites.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish-charges.js';
 import { drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
-import { drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
+import { chopsIn, drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { drawBomb, drawRidingBomb, fuseSeconds } from './danger-5-bomb-sticks-to-the-arm.js';
 import { drawSearchlight } from './danger-6-searchlight-hunts-the-arm.js';
-import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceAt, faceOf } from './danger-7-mama-wakes-from-the-noise.js';
+import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceAt, faceOf, wakesIn } from './danger-7-mama-wakes-from-the-noise.js';
 import { armHeightAt, armLine, drawArm, drawFire, drawPaw, shadeUnderArm } from './the-arm.js';
 import { COUNTER_Y, LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
@@ -246,6 +246,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);
+  if (mustHide(run)) view.strikes = run.chef && !run.chef.down ? ['THE CHEF CHOPS IN', chopsIn(run.chef)] : ['MAMA BITES IN', wakesIn(run)];
   view.alarm = drawn(view.alarm, mustHide(run), 16); view.cold = drawn(view.cold, toys.on === 'ice', 9); view.film = drawn(view.film, toys.bubble, 12); view.pull = drawn(view.pull, toys.on === 'magnet', 12); view.thrust = drawn(view.thrust, toys.on === 'rocket', 12); view.blaze = Math.min(1, view.blaze + dt / 0.75);
   view.fresh = Math.max(0, view.fresh - dt * 1.1); view.jackpot += dt; view.rich += ((run.row ? 1 : 0) - view.rich) * Math.min(1, dt * 6);
   view.fat += (fatness(run.eaten) - view.fat) * Math.min(1, dt * 5);
@@ -356,7 +357,7 @@ const fitGold = (text, wish) => Math.min(wish, (392 * 100) / goldWidth(text, 100
 
 /** What letting go now would pay, right above the greedy face. */
 /** The chef is about to chop everything, or Mama to see everything: there is one thing to do, and no other word on the screen. */
-const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down || run.mama?.wakes < Infinity);
+const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down && chopsIn(run.chef) > 0 || run.mama?.wakes < Infinity);
 function shoutHide(pen, run, view) {
   const out = run.arm.phase === 'reach'; const [face, side] = view.golden ? ['#ffe36a', '#b85a00'] : ['#ffffff', '#e01230'];
   shout(pen, out ? 'LET GO!' : 'HIDE!', PRICE_X, 176, out ? 70 : 88, { face, side, grow: 1.02 + 0.03 * Math.sin(view.time * 30), turn: -0.03 });
@@ -371,7 +372,7 @@ function drawStake(pen, run, view) {
     if (!hide && view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
     else if (!hide) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
     const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (278 - usual) * view.alarm, high);
-    if (hide && run.arm.phase === 'reach') { pen.save(); pen.globalAlpha *= view.alarm; say(pen, 'OR LOSE IT!', PRICE_X, 358, 43, '#ff9a86', { align: 0.5, weight: 0.24 }); pen.restore(); }
+    if (hide && run.arm.phase === 'reach') { pen.save(); pen.globalAlpha *= view.alarm; say(pen, 'OR LOSE IT!', PRICE_X, 354, 50, '#ff9a86', { align: 0.5, weight: 0.24 }); pen.restore(); }
   }
   for (const sum of view.sums) { // on its way to the score
     const t = Math.min(1, Math.max(0, (sum.age - 0.2) / 0.42)); const ease = t * t * (3 - 2 * t);
@@ -395,21 +396,36 @@ function drawCulprit(pen, view) {
 
 /** Slides in along the front of the counter, where it hides nothing that can bite. */
 function drawBanner(pen, view) {
+  if (view.alarm > 0.02 && view.strikes) { drawStrikes(pen, view); return; }
   if (!view.banner) return;
   const { big, small, age, gold: rich, middle, toy } = view.banner; const inn = Math.min(1, age / 0.16); const out = Math.max(0, (age - 1.45) / 0.25);
   if (middle) { shout(pen, big, BELTS_X, 400, 170, { face: '#ffe36a', side: '#b85a00', turn: -0.04, grow: 0.5 + 0.5 * inn }); if (small) shout(pen, small, BELTS_X, 520, 44, { face: '#ffffff', side: '#3a22d8', turn: -0.04, grow: inn }); return; }
   pen.save(); pen.translate(-(1 - inn) * 820 - out * out * 820, 0);
-  pen.beginPath(); pen.moveTo(-10, 736); pen.lineTo(BELT_RIGHT + 16, 730); pen.lineTo(BELT_RIGHT - 6, 802); pen.lineTo(-10, 802); pen.closePath();
-  pen.fillStyle = rich ? '#7a2c00' : toy ? '#045a86' : '#1a0f66'; pen.fill(); pen.strokeStyle = rich ? '#ffd84a' : toy ? '#8ff6ff' : '#7f8cff'; pen.lineWidth = 6; pen.stroke();
+  drawStrip(pen, rich ? '#7a2c00' : toy ? '#045a86' : '#1a0f66', rich ? '#ffd84a' : toy ? '#8ff6ff' : '#7f8cff');
   const [tall, low] = [42, 34]; const wide = measure(big, tall, 0.27); const room = BELT_RIGHT - 82 - wide; const size = Math.min(low, (low * room) / measure(small, low, 0.23));
   shout(pen, big, 30 + wide / 2, 768, tall, { face: '#ffffff', side: rich ? '#b85a00' : '#3a22d8', turn: -0.006 });
   shout(pen, small, 62 + wide + measure(small, size, 0.23) / 2, 766, size, { face: '#ffe36a', side: rich ? '#b85a00' : '#3a1a90', turn: -0.006, weight: 0.23 });
   pen.restore();
 }
 
+function drawStrip(pen, fill, edge) {
+  pen.beginPath(); pen.moveTo(-10, 736); pen.lineTo(BELT_RIGHT + 16, 730); pen.lineTo(BELT_RIGHT - 6, 802); pen.lineTo(-10, 802); pen.closePath();
+  pen.fillStyle = fill; pen.fill(); pen.strokeStyle = edge; pen.lineWidth = 6; pen.stroke();
+}
+
+/** Who is about to strike, and in how many seconds. */
+function drawStrikes(pen, view) {
+  const [who, left] = view.strikes; const tall = 48; const wide = measure(who, tall, 0.27); const count = Math.max(0, left).toFixed(1); const beat = 1 + 0.14 * (1 - (left * 5) % 1);
+  pen.save(); pen.translate(-(1 - view.alarm) * 820, 0); drawStrip(pen, '#8c0524', '#ff6a50');
+  shout(pen, who, 28 + wide / 2, 765, tall, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
+  shout(pen, count, 106 + wide, 763, 62, { face: '#ffe36a', side: '#b85a00', turn: -0.006, grow: beat });
+  shout(pen, 'SEC', 224 + wide, 764, 40, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
+  pen.restore();
+}
+
 /** A brass plate on the front of the counter. */
 function drawPlate(pen, view) {
-  const [plate] = view.plates; if (!plate || view.banner || !plate.age) return;
+  const [plate] = view.plates; if (!plate || view.banner || view.alarm > 0.02 || !plate.age) return;
   const { text, age } = plate; const up = Math.min(1, age / 0.14) - Math.max(0, (age - 1.62) / 0.18); const high = 34; const wide = measure(text, high, 0.25) + 150; const y = 773 + (1 - up) * 60;
   pen.save(); pen.translate(BELTS_X, y); const grow = 1 + 0.16 * Math.max(0, 1 - Math.abs(age - 0.16) / 0.12); pen.scale(grow, grow);
   pen.fillStyle = INK; pen.beginPath(); pen.roundRect(-wide / 2 - 6, -31, wide + 12, 62, 31); pen.fill(); pen.fillStyle = gradient(pen, 0, -25, 0, 25, '#ffe88a', '#ffb52e', '#d97a10'); pen.beginPath(); pen.roundRect(-wide / 2, -25, wide, 50, 25); pen.fill();
@@ -427,7 +443,6 @@ function drawPlace(pen, run, view) {
   pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = 1 - lights; pen.strokeStyle = '#ffd84a'; pen.lineWidth = 34; pen.stroke(); pen.restore();
 }
 
-/** `hint` is 'hold', 'let go', 'wait' or nothing. */
 /** Pink light on the wall behind the cat, on every floor: a dark cat needs something to be dark against. */
 export function lightTheWall(pen, x, y, reach, strength) {
   const pink = pen.createRadialGradient(x, y, reach * 0.14, x, y, reach);
@@ -435,6 +450,7 @@ export function lightTheWall(pen, x, y, reach, strength) {
   pen.save(); pen.globalAlpha *= strength; pen.globalCompositeOperation = 'screen'; pen.fillStyle = pink; pen.fillRect(BELT_RIGHT, 0, WIDE - BELT_RIGHT, COUNTER_Y); pen.restore();
 }
 
+/** `hint` is 'hold', 'let go', 'wait' or nothing. */
 export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}) {
   const { feel } = view; const [dx, dy] = shaken(feel);
   pen.save(); pen.translate(dx, dy);

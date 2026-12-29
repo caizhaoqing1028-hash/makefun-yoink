@@ -10,7 +10,7 @@ A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and
 touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there are. The
 longer the arm, the bigger the haul, and the more of it there is to bite.
 
-![Mama wakes behind the belts and a golden ring closes round her face: the arm is out at full stretch between her teeth, six snacks stick to it, letting go now is worth 57,600, and holding on loses it all](screenshots/2-gameplay.jpg)
+![Mama wakes behind the belts and a golden ring closes round her face: the arm is out at full stretch between her teeth, six snacks stick to it, letting go now is worth 57,600, holding on loses it all, and the red strip counts down to her bite: 0.4 seconds](screenshots/2-gameplay.jpg)
 
 ![The title screen: the cat steals the O out of its own title through the jaws of a red snapper](screenshots/1-title-screen.jpg)
 
@@ -58,10 +58,11 @@ to pudding on Mama's night table, and the vault has everything.
   turns all the food to gold. While ice or wasabi keeps the bar safe, every haul counts as a close call.
 - Every level ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
 - The last moment before a bite is golden: a white ring closes on the spot, a beat at a time, and on the third beat it
-  turns gold. Let go while it is gold and the teeth shut on air and the haul counts twice. Do it again on the next haul and
-  it counts three times, then four, then five, and the paw is on fire. The gold lasts half a second on level 1 and 0.30 on
-  level 5, the same every time, so the finger can learn it. When Mama wakes the ring goes round the whole of her. For
-  somebody new the first two rings go by in slow motion.
+  turns gold. Let go while it is gold and the teeth shut on air and the haul counts twice. Do it again on the next
+  haul and it counts three times, then four, then five, and the paw is on fire. The gold lasts half a second on level
+  1 and 0.30 on level 5, the same every time, so the finger can learn it. When Mama wakes the ring goes round the
+  whole of her, and a red strip along the counter counts down to her bite, as it does for the chef. For somebody new
+  the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
   caught the cat.
