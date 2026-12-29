@@ -299,6 +299,10 @@ def mama(awake=False, part='face'):
                 solid('pupil', lambda w: ball(w, (x - s * 0.22, y - 0.87, z - 0.1), (0.15, 0.08, 0.3), rings=24), paint('ink'), root)
                 solid('spark', lambda w: ball(w, (x - s * 0.22 + 0.13, y - 0.95, z + 0.12), (0.09, 0.04, 0.1), rings=16), paint('spark'), root)
                 tube('brow', [smooth_line([(x + s * 1.2, y - 0.2, z + 1.0), (x + s * 0.4, y - 0.8, z + 0.82), (x - s * 0.95, y - 0.75, z + 0.12)])], 0.3, skin, root)
+                mascara = stuff('mascara', '#1a0420', rough=0.25, coat=0.8, edge='#c04aa0', edge_power=1.6, edge_from=0.6)
+                for a, long in ((-0.16, 0.66), (0.19, 0.86), (0.54, 0.92)):
+                    foot, tip = (x + s * math.cos(a) * 0.94, y - 0.42, z + math.sin(a) * 0.88), (x + s * math.cos(a + 0.16) * (0.98 + long), y - 0.5, z + math.sin(a + 0.16) * (0.92 + long))
+                    blob('lash', lambda w: horn(w, foot, tip, 0.135, 0.03, 1.0, 40, bend=(s * 0.05, 0, -0.07)), mascara, root, 0.022, 4)
             else:
                 line = [(x + math.cos(a) * 0.95, z - 0.12 + math.sin(a) * 0.5) for a in [math.pi + math.pi * k / 30 for k in range(31)]]
                 lash = stuff('lash', '#12031c', rough=0.5, coat=0.3)
@@ -308,7 +312,7 @@ def mama(awake=False, part='face'):
                     solid('lash', lambda w: horn(w, (px, lid(px, pz) - 0.03, pz), (x + math.cos(math.pi * a) * 1.32, lid(px, pz) - 0.22, z - 0.16 + math.sin(math.pi * a) * 0.84), 0.055, 0.012, 1.0, 10), lash, root)
         curler = stuff('curler', '#ff5a9a' if awake else '#7a3ac0', rough=0.45, coat=0.3, edge='#ffd0e4' if awake else '#c08aff', edge_power=0.8, edge_from=0.5)
         band = stuff('curler band', '#ffd6e6' if awake else '#a070e0', rough=0.4, coat=0.4)
-        for k in range(5):
+        for k in range(1, 4) if awake else range(5):  # awake she is so close that the outer two would only be in the way
             a = math.pi * (0.5 + (k - 2) * 0.17)
             hold = empty('curler')
             hold.parent, hold.location, hold.rotation_euler = root, (math.cos(a) * 3.55, -0.5, -0.3 + math.sin(a) * 3.0), (0, math.pi / 2 - a, 0)
