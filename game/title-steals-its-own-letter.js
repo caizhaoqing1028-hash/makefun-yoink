@@ -73,7 +73,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   if (sy < 1100) { shine(pen, sx, sy, 300, 'rgba(255,50,20,0.6)'); putDanger(pen, bites ? (gone > 0.34 ? 'snapper-sulks' : 'snapper-0') : 'snapper-3', sx, sy, 0.03, big * (1 + push + snap * 0.14), big * (1 - push - snap * 0.12), { size: 1, hot: gone > 0.34 ? 0 : 1 }); }
   const mood = waiting ? 'alarmed' : gone < 0.24 ? 'terror' : 'full';
   const glance = waiting ? Math.sin(time * 0.9) : -1; const look = glance > 0.55 ? [-0.98, -0.62] : [-0.95, 0.12];
-  drawCat(pen, between(CLOSE.cat[0], CAT_AT[0]), between(CLOSE.cat[1], CAT_AT[1]), between(CLOSE.size, CAT_SIZE), { ...FEELINGS[mood], look, dryLeft: true }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
+  drawCat(pen, between(CLOSE.cat[0], CAT_AT[0]), between(CLOSE.cat[1], CAT_AT[1]), between(CLOSE.size, CAT_SIZE), { ...FEELINGS[mood], look, dry: true }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
   // the arm, through the teeth
   const strain = REACH_LINE.map(([x, y], index) => [x + Math.sin(time * 31 + index) * 1.2 * tremble, y + Math.cos(time * 27 + index * 2) * 1.6 * tremble]);
   let line = walk(strain, 4); const pulled = ease(clamp(gone / 0.22));

@@ -100,8 +100,7 @@ export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, ta
   if (face.eyes !== 'joy') { drawBrow(pen, 0, face); drawBrow(pen, 1, face); }
   if (face.sweat > 0) {
     const slide = (time * 1.3) % 1;
-    if (!face.dryLeft) drop(pen, -262 - slide * 12, -96 + slide * 46, 0.9 * Math.min(1, face.sweat * 1.4), -0.5);
-    drop(pen, 236 + slide * 10, -150 + slide * 50, 1.0 * Math.min(1, face.sweat * 1.4), 0.5);
+    if (!face.dry) drop(pen, -262 - slide * 12, -96 + slide * 46, 0.9 * Math.min(1, face.sweat * 1.4), -0.5);
   }
   pen.restore();
 }
