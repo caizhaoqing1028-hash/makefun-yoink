@@ -127,6 +127,7 @@ function feelEvent(view, run, event) {
     case 'reach': view.tilt.kick(-1.2); view.squash.kick(1.6); view.used += 1; break;
     case 'stick': {
       burst(feel, 'rice', event.x, ARM_Y, 6, { speed: 260, up: 120, life: 0.45 });
+      if (event.kind === 'gilded') burst(feel, 'star', event.x, ARM_Y, 5, { speed: 380, life: 0.5 });
       if (event.kind === 'gold' && !event.row) { burst(feel, 'star', event.x, ARM_Y, 12, { speed: 460, life: 0.7 }); ring(feel, event.x, ARM_Y, '#ffe36a', 170); feel.words = feel.words.filter((other) => !other.rich); word(feel, 'GOLD!', event.x, ARM_Y - 96, 54, { face: '#ffe36a', side: '#b85a00', life: 0.7, rich: true }); }
       if (event.kind === 'life' || isToy(event.kind)) { burst(feel, isToy(event.kind) ? 'bubble' : 'gleam', event.x, ARM_Y, 14, { speed: 520, life: 0.6 }); ring(feel, event.x, ARM_Y, '#8ff6ff', 210); }
       if (isToy(event.kind)) word(feel, 'GOT IT!', event.x, ARM_Y - 100, 56, { within: OVER_BELTS, face: '#8ff6ff', side: '#0a4fc0', turn: -0.04, life: 0.7 });

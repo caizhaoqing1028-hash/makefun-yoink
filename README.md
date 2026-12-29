@@ -19,7 +19,7 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 ```
 
 | | |
-|---|---|
+|---|---||
 | Space, an arrow key, the mouse or a finger | hold to reach, let go to yoink, press to start and to play again |
 | P or Esc | pause |
 | M | sound on or off |
@@ -28,19 +28,22 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 
 Every twelve seconds the lift goes up a floor: another place, faster belts, something new that bites, and a toy to steal.
 
-| Seconds | Level | Where | What joins in | The toy |
-|---|---|---|---|---|
-| 0 | 1 of 5 | the sushi bar | snappers ride in and bite the arm | |
-| 12 | 2 of 5 | the fish market | a swordfish charges down a belt that flashes red | **ice** freezes everything that bites |
-| 24 | 3 of 5 | the aquarium | an octopus ties up an arm that lingers | **bubble**: the next bite only bursts it |
-| 36 | 4 of 5 | the engine room | two belts turn round, and danger comes from both sides | **magnet**: sushi flies to the arm |
-| 48 | 5 of 5 | the chef's vault | the chef chops the whole bar | **wasabi** breath fries the snappers, and then they are food |
-| 50 | | | the vault lights up and sushi pays double | |
+| Seconds | Level | Where | What joins in |
+|---|---|---|---|
+| 0 | 1 of 5 | the sushi bar | snappers ride in and bite the arm |
+| 12 | 2 of 5 | the fish market | a swordfish charges down a belt that flashes red |
+| 24 | 3 of 5 | the aquarium | an octopus ties up an arm that lingers |
+| 36 | 4 of 5 | the engine room | two belts turn round, and danger comes from both sides |
+| 48 | 5 of 5 | the chef's vault | the chef chops the whole bar |
+| 50 | | | the vault lights up and sushi pays double |
 
 - Sushi is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every level pays more than
   the last: on level 5 everything is worth five times as much.
-- A toy rides by in a cyan bubble with teeth behind it. Bring it home and it goes off at once; there is no second key.
-  While ice or wasabi keeps the bar safe, every haul counts as a close call.
+- From the second floor on a toy rides by in a cyan bubble with teeth behind it. Bring it home and it goes off at once;
+  there is no second key. Four of the six are drawn every night:
+  **ice** freezes everything that bites, a **bubble** takes the next bite, a **magnet** pulls the sushi in, **wasabi**
+  breath fries the snappers so that they are food, a **rocket** makes the paw faster than teeth, and the **lucky cat**
+  turns all the sushi to gold. While ice or wasabi keeps the bar safe, every haul counts as a close call.
 - Every level ends on a row of gold: one piece on each belt, all four at the arm in the same instant, teeth right behind.
 - The last moment before a bite is golden: a white ring closes on the spot, a beat at a time, and on the third beat it
   turns gold. Let go while it is gold and the teeth shut on air and the haul counts twice. Do it again on the next haul and

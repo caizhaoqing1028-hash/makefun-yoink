@@ -1,6 +1,6 @@
 // One run at the sushi bar: 60 seconds on a real clock, three lives, one key.
 import { createRandom } from './random.js';
-import { haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
+import { GOLD_WORTH, haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
 import { layTheTable, newBelts, runBelts, levelAt } from './5-levels-each-faster-with-a-new-danger.js';
 import { goldRowCaught, stepGoldRow } from './a-row-of-gold-teeth-right-behind.js';
 import { stepSnappers } from './danger-1-snapper-bites.js';
@@ -54,7 +54,7 @@ function eat(run) {
     if (paid > run.bestHaul) { run.bestHaul = paid; run.bestCount = count; }
     homeAgain(run);
     run.freeze = count >= 3 ? EAT_FREEZE : 0;
-    run.events.push({ type: 'eat', count, paid, close: arm.close, gold: arm.load.some((piece) => piece.kind === 'gold'), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
+    run.events.push({ type: 'eat', count, paid, close: arm.close, gold: arm.load.some((piece) => piece.worth === GOLD_WORTH), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
   } else run.events.push({ type: 'empty' });
   arm.load = []; arm.close = 0; arm.flees = null;
 }

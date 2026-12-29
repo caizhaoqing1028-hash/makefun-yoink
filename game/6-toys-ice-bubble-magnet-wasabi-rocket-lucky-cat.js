@@ -144,18 +144,21 @@ export function drawMagnet(pen, line, paw, time, strength) {
   shine(pen, x - 66, y, 130, 'rgba(60,210,255,0.8)', strength); put(pen, 'toy-magnet', x - 62 + shake, y, -Math.PI / 2, 0.92 * strength);
 }
 
-/** The rocket on the back of the paw, and its fire: to the right while the arm shoots out, to the left while it shoots home. */
+/** A rocket on each side of the wrist. They push to the left while the arm shoots out, and to the right while it shoots home. */
 export function drawRocket(pen, line, phase, time, strength) {
-  const [x, y] = line[line.length - 1]; const way = phase === 'reach' ? 1 : phase === 'yoink' ? -1 : 0; const shake = Math.sin(time * 70) * 2;
-  if (way) {
-    pen.save(); pen.translate(x + way * 74, y - 6); pen.globalCompositeOperation = 'lighter'; shine(pen, way * 70, 0, 190, 'rgba(255,150,30,0.75)', strength, 0.7);
-    for (const [color, long, half] of [['rgba(255,110,10,0.75)', 250, 58], ['rgba(255,190,50,0.85)', 180, 40], ['rgba(255,250,210,0.95)', 104, 22]]) for (const [aside, late] of [[-0.42, 0], [0, 1.9], [0.42, 3.4]]) {
-      const far = long * strength * (0.72 + 0.28 * Math.sin(time * 47 + late * 3 + long)) * (aside ? 0.66 : 1); const middle = aside * half * 1.1; const wide = half * (aside ? 0.6 : 0.8);
-      pen.fillStyle = color; pen.beginPath(); pen.moveTo(0, middle - wide); pen.quadraticCurveTo(way * far * 0.5, middle - wide * 0.9, way * far, middle * 1.7 + Math.sin(time * 31 + late) * 9); pen.quadraticCurveTo(way * far * 0.5, middle + wide * 0.9, 0, middle + wide); pen.closePath(); pen.fill();
+  const [x, y] = line[line.length - 1]; const way = phase === 'reach' ? 1 : phase === 'yoink' ? -1 : 0;
+  for (const side of [-1, 1]) {
+    const shake = Math.sin(time * 70 + side) * 2.5; const middle = y - 4 + side * 78; const at = x + 74;
+    if (way) {
+      pen.save(); pen.translate(at + way * 62, middle); pen.globalCompositeOperation = 'lighter'; shine(pen, way * 60, 0, 150, 'rgba(255,150,30,0.6)', strength, 0.6);
+      for (const [color, long, half] of [['rgba(255,110,10,0.8)', 210, 40], ['rgba(255,190,50,0.9)', 150, 28], ['rgba(255,250,210,0.95)', 88, 16]]) {
+        const far = way * long * strength * (0.74 + 0.26 * Math.sin(time * 47 + side * 2 + long)); const tip = Math.sin(time * 31 + side) * 10;
+        pen.fillStyle = color; pen.beginPath(); pen.moveTo(0, -half); pen.quadraticCurveTo(far * 0.5, -half * 1.15, far, tip); pen.quadraticCurveTo(far * 0.5, half * 1.15, 0, half); pen.closePath(); pen.fill();
+      }
+      pen.restore();
     }
-    pen.restore();
+    put(pen, 'toy-rocket', at + shake, middle, way < 0 ? 2.19 : -0.95, 1.02 * strength);
   }
-  put(pen, 'toy-rocket', x + 34 + shake, y - 62, way < 0 ? 2.19 : -0.95, 0.78 * strength);
 }
 
 /** How much longer it lasts: light in the rails of the belts, sinking to the counter. */

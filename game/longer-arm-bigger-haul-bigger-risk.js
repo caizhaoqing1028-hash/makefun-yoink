@@ -54,13 +54,13 @@ export function stepArm(run, dt, held, letGo = () => {}) {
   }
   if (arm.phase === 'home' && held) {
     arm.phase = 'reach'; arm.speed = REACH_START; arm.outFor = 0;
-    run.events.push({ type: 'reach' });
+    run.events.push({ type: 'reach', swift: arm.swift > 1 });
   }
   if (arm.phase === 'reach') {
     arm.outFor += dt;
     if (!held) {
       letGo(run); yoink(arm);
-      run.events.push({ type: 'let-go', count: arm.load.length });
+      run.events.push({ type: 'let-go', count: arm.load.length, swift: arm.swift > 1 });
     } else {
       arm.speed = Math.min(REACH_SPEED * arm.swift, arm.speed + REACH_GAIN * arm.swift * dt);
       arm.paw = Math.max(PAW_FULL, arm.paw - arm.speed * dt);

@@ -102,12 +102,15 @@ function burp(count) {
   swell(level.gain, 0.95, now, 0.03, long); voice.connect(throat); throat.connect(level); level.connect(master); voice.start(now); flap.start(now); voice.stop(now + long + 0.05); flap.stop(now + long + 0.05);
 }
 
+/** The rockets on the wrist light up. */
+function thrust(from, to, long) { breath({ hz: from, to, long, loud: 0.5, sharp: 0.6, soft: 0.02 }); breath({ hz: 150, to: 90, long: long * 0.8, loud: 0.45, kind: 'lowpass', soft: 0.01 }); }
+
 const SOUNDS = {
   'first-yoink': () => { breath({ hz: 600, to: 5200, long: 0.2, loud: 0.3 }); note({ hz: 240, to: 1100, long: 0.2, loud: 0.22, shape: 'sawtooth', low: 2600 }); note({ hz: 120, to: 60, at: 0.17, long: 0.12, loud: 0.5, shape: 'sine' }); SOUNDS.eat({ count: 4 }, 0.24); for (let index = 0; index < 5; index += 1) note({ hz: 190 - index * 14, to: 90, at: 0.34 + index * 0.06, long: 0.1, loud: 0.22, shape: 'sine' }); },
-  reach: () => startStretch(),
-  'let-go': ({ count }) => { stopStretch(); breath({ hz: 700, to: 4800, long: 0.17, loud: 0.42 + Math.min(0.3, count * 0.04) }); note({ hz: 260, to: 900 + count * 60, long: 0.16, loud: 0.24, shape: 'sawtooth', low: 2600 }); },
+  reach: ({ swift }) => { startStretch(); if (swift) thrust(260, 2400, 0.42); },
+  'let-go': ({ count, swift }) => { stopStretch(); if (swift) thrust(1800, 320, 0.3); breath({ hz: 700, to: 4800, long: 0.17, loud: 0.42 + Math.min(0.3, count * 0.04) }); note({ hz: 260, to: 900 + count * 60, long: 0.16, loud: 0.24, shape: 'sawtooth', low: 2600 }); },
   stick: ({ count, kind, x = 640 }) => { const step = CLIMB[Math.min(CLIMB.length - 1, count - 1)]; const ear = earOf(x); note({ hz: pitch(step, 440), long: 0.2, loud: 0.3, ear }); note({ hz: pitch(step, 880), long: 0.12, loud: 0.12, shape: 'sine', ear }); breath({ hz: 1400, to: 500, long: 0.05, loud: 0.14, ear }); if (kind === 'fried') for (let index = 0; index < 5; index += 1) breath({ hz: 3600 + (index % 2) * 1600, to: 2200, long: 0.03, loud: 0.42, at: index * 0.026, sharp: 3, ear }); // crisp
-    if (kind === 'life' || TOY_SOUNDS[kind]) for (const [index, steps] of [0, 7, 12].entries()) note({ hz: pitch(steps, 587), at: index * 0.06, long: 0.34, loud: 0.16, shape: 'sine' }); if (kind === 'gold') for (let index = 0; index < 4; index += 1) note({ hz: pitch([12, 16, 19, 24][index], 660), at: index * 0.045, long: 0.2, loud: 0.1, shape: 'sine' }); },
+    if (kind === 'life' || TOY_SOUNDS[kind]) for (const [index, steps] of [0, 7, 12].entries()) note({ hz: pitch(steps, 587), at: index * 0.06, long: 0.34, loud: 0.16, shape: 'sine' }); if (kind === 'gold' || kind === 'gilded') for (let index = 0; index < 4; index += 1) note({ hz: pitch([12, 16, 19, 24][index], 660), at: index * 0.045, long: 0.2, loud: 0.1, shape: 'sine' }); },
   eat: ({ count, close, gold }, at = 0) => {
     breath({ hz: 900, to: 240, at, long: 0.07, loud: 0.34 }); note({ hz: 170, to: 70, at, long: 0.1, loud: 0.42, shape: 'sine' }); breath({ hz: 1100, to: 300, at: at + 0.09, long: 0.06, loud: 0.22 });
     const coins = Math.min(9, 1 + count); for (let index = 0; index < coins; index += 1) note({ hz: pitch(CLIMB[Math.min(CLIMB.length - 1, index + (gold ? 3 : 0))], 660), at: at + 0.06 + index * 0.042, long: 0.18, loud: 0.13, shape: index % 2 ? 'triangle' : 'square', low: 4200 });
