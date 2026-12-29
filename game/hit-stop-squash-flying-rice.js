@@ -49,6 +49,7 @@ export function drawBits(pen, feel) {
   for (const bit of feel.bits) {
     const left = 1 - bit.age / bit.life; pen.save(); pen.translate(bit.x, bit.y); pen.rotate(bit.turn); pen.globalAlpha = Math.min(1, left * 2.4);
     if (bit.picture) { put(pen, bit.picture, 0, 0, 0, bit.size); } else if (bit.kind === 'rice') {
+      const born = Math.max(0, Math.min(1, (bit.age - 0.03) / 0.07)); pen.scale(born, born); // before it flies apart it is only a stain
       pen.fillStyle = '#8f9bf0'; pen.beginPath(); pen.ellipse(1.5, 2, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill(); pen.fillStyle = '#ffffff'; pen.beginPath(); pen.ellipse(0, 0, 9 * bit.size, 5 * bit.size, 0, 0, TAU); pen.fill();
     } else if (bit.kind === 'smoke') {
       pen.globalAlpha = Math.min(0.5, left * 0.8); pen.fillStyle = '#a9b4ff'; pen.beginPath(); pen.arc(0, 0, (14 + 26 * (1 - left)) * bit.size, 0, TAU); pen.fill();
