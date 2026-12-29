@@ -122,4 +122,10 @@ TOY = (-1.0, 1.0, 1.0, -1.0)
 for kind in ('ice', 'bubble', 'magnet', 'wasabi', 'rocket', 'lucky'):
     add(f'toy-{kind}', getattr(toys, kind), TOY, scale=1.2)
 add('ice-block', toys.ice_block, FISH)
+
+import hats
+
+for kind in ('toque', 'propeller', 'bandana', 'burglar', 'topper', 'cowboy', 'crown'):
+    add(f'hat-{kind}', getattr(hats, kind), (-2.0, 3.2, 2.0, 1.3), scale=1.2)
+
 add('snapper-fried', toys.fried, FISH)

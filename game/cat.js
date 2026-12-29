@@ -86,15 +86,18 @@ function putHead(pen, name, fat) {
 /** The belly lifts the chin by so much. */
 export const lifted = (fat) => fat * 62;
 
-/** Head and body. (x, y) is the middle of the head; size 1 is a head about 480 wide. */
-export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, tall = 1, body = true, lean = 0, fat = 0 } = {}) {
+/** A hat by itself, (x, y) its middle. The pictures have it where it belongs on a head. */
+export const drawHat = (pen, hat, x, y, size, turn = 0) => { pen.save(); pen.translate(x, y); pen.rotate(turn); put(pen, `hat-${hat}`, 0, 222 * size, 0, size); pen.restore(); };
+
+/** Head and body. (x, y) is the middle of the head; size 1 is a head about 480 wide. `falls` is how far the hat still has to come down. */
+export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, tall = 1, body = true, lean = 0, fat = 0, hat = '', falls = 0 } = {}) {
   const face = { ...CALM, ...feeling };
   pen.save();
   pen.translate(x, y); pen.scale(size, size);
   if (body) put(pen, 'cat-body', 0, fat * -66, 0, 1 + (1 - tall) * 0.3 + face.cheeks * 0.05 + fat * 0.85, 1 + fat * 0.14);
   pen.translate(lean, 130 - lifted(fat)); pen.rotate(tilt); pen.scale(wide, tall); pen.translate(0, -130);
   drawWhiskers(pen, face, time, fat);
-  putHead(pen, `cat-head-${face.ears}`, fat);
+  putHead(pen, `cat-head-${face.ears}`, fat); if (hat) put(pen, `hat-${hat}`, 0, -falls);
   if (face.mouth) put(pen, `cat-mouth-${face.mouth}`);
   drawEye(pen, 0, face, time); drawEye(pen, 1, face, time);
   if (face.eyes !== 'joy') { drawBrow(pen, 0, face); drawBrow(pen, 1, face); }

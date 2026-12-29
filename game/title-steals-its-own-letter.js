@@ -10,6 +10,7 @@ import { frameOf, newSheet, pictureOf, put, putDanger, putSign, shine, walk } fr
 import { commas, measure, say } from './labels.js';
 import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
+import { hatFor } from './ranks.js';
 import { FLOORS } from './5-levels-each-faster-with-a-new-danger.js';
 import { TOYS } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
@@ -73,7 +74,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   if (sy < 1100) { shine(pen, sx, sy, 300, 'rgba(255,50,20,0.6)'); putDanger(pen, bites ? (gone > 0.34 ? 'snapper-sulks' : 'snapper-0') : 'snapper-3', sx, sy, 0.03, big * (1 + push + snap * 0.14), big * (1 - push - snap * 0.12), { size: 1, hot: gone > 0.34 ? 0 : 1 }); }
   const mood = waiting ? 'alarmed' : gone < 0.24 ? 'terror' : 'full';
   const glance = waiting ? Math.sin(time * 0.9) : -1; const look = glance > 0.55 ? [-0.98, -0.62] : [-0.95, 0.12];
-  drawCat(pen, between(CLOSE.cat[0], CAT_AT[0]), between(CLOSE.cat[1], CAT_AT[1]), between(CLOSE.size, CAT_SIZE), { ...FEELINGS[mood], look, dry: true }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
+  drawCat(pen, between(CLOSE.cat[0], CAT_AT[0]), between(CLOSE.cat[1], CAT_AT[1]), between(CLOSE.size, CAT_SIZE), { ...FEELINGS[mood], look, dry: true }, time, { hat: hatFor(best), falls: 900 * clamp(gone / 0.3) ** 2, tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
   // the arm, through the teeth
   const strain = REACH_LINE.map(([x, y], index) => [x + Math.sin(time * 31 + index) * 1.2 * tremble, y + Math.cos(time * 27 + index * 2) * 1.6 * tremble]);
   let line = walk(strain, 4); const pulled = ease(clamp(gone / 0.22));
@@ -96,7 +97,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
     shine(pen, keyX, 690, 250, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 684 + press, 0, 1.5, 1.02); say(pen, 'PRESS SPACE', keyX, 665 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
     drawClock(pen, 470 + slide, 690, 0.76, RUN_SECONDS); say(pen, 'SEC', 530 + slide, 672, 36, '#ffffff', { weight: 0.22 });
     let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 759, 33, '#ffd84a', { weight: 0.25 }); at += measure(`${count}`, 33, 0.25) + 14; say(pen, what, at, 759, 33, '#dfe6ff', { weight: 0.22 }); at += measure(what, 33, 0.22) + 56; }
-    if (best) { say(pen, 'BEST', 1160 - slide, 262, 24, '#ffffff', { align: 0.5, weight: 0.21 }); say(pen, commas(best), 1160 - slide, 293, Math.min(34, (34 * 206) / measure(commas(best), 34, 0.22)), '#ffd84a', { align: 0.5, weight: 0.22 }); }
+    if (best) { say(pen, 'BEST', 1160 - slide, 249, 24, '#ffffff', { align: 0.5, weight: 0.21 }); say(pen, commas(best), 1160 - slide, 279, Math.min(34, (34 * 206) / measure(commas(best), 34, 0.22)), '#ffd84a', { align: 0.5, weight: 0.22 }); }
     if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
   return go;

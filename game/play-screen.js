@@ -52,7 +52,7 @@ const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', c
 /** `best` is the score to beat, 0 if there is none yet. */
 export function newView(best = 0) {
   return {
-    best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
+    best, record: false, rank: 0, hatted: 9, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
     tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES.bar, before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, thrust: 0, alarm: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
@@ -220,7 +220,7 @@ function toyGoesOff(view, run, kind) {
 /** The score has gone past something: the next rank, or the best night so far. It is said on the counter, out of the way. */
 function callOut(view, hear) {
   const rank = rankOf(view.shown);
-  if (rank > view.rank) { view.rank = rank; view.plates.push({ text: `${RANKS[rank][1]}!`, age: 0 }); }
+  if (rank > view.rank) { view.rank = rank; view.plates.push({ text: `${RANKS[rank][1]}!`, age: 0 }); view.hatted = 0; view.squash.kick(4); }
   if (view.best && !view.record && view.shown > view.best) { view.record = true; view.plates.push({ text: 'NEW BEST!', age: 0 }); }
   const [plate] = view.plates; if (!plate || view.banner) return;
   if (!plate.age) hear({ type: 'plate', rank: view.rank, record: plate.text === 'NEW BEST!' });
@@ -242,7 +242,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   const waiting = view.sums.reduce((total, sum) => total + sum.paid, 0); const target = run.score - waiting;
   view.shown = view.shown < target ? Math.min(target, view.shown + Math.max(60, (target - view.shown) * 14) * dt + (target - view.shown > 5 ? 0 : 5)) : target;
   view.hop = Math.max(0, view.hop - dt * 3.4);
-  callOut(view, hear);
+  callOut(view, hear); view.hatted += dt;
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);
@@ -360,7 +360,7 @@ const fitGold = (text, wish) => Math.min(wish, (392 * 100) / goldWidth(text, 100
 const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down && chopsIn(run.chef) > 0 || run.mama?.wakes < Infinity);
 function shoutHide(pen, run, view) {
   const out = run.arm.phase === 'reach'; const [face, side] = view.golden ? ['#ffe36a', '#b85a00'] : ['#ffffff', '#e01230'];
-  shout(pen, out ? 'LET GO!' : 'HIDE!', PRICE_X, 176, out ? 70 : 88, { face, side, grow: 1.02 + 0.03 * Math.sin(view.time * 30), turn: -0.03 });
+  shout(pen, out ? 'LET GO!' : 'HIDE!', PRICE_X, out ? 166 : 172, out ? 68 : 88, { face, side, grow: 1.02 + 0.03 * Math.sin(view.time * 30), turn: -0.03 });
 }
 
 function drawStake(pen, run, view) {
@@ -371,13 +371,13 @@ function drawStake(pen, run, view) {
     const hide = mustHide(run);
     if (!hide && view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
     else if (!hide) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
-    const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (278 - usual) * view.alarm, high);
-    if (hide && run.arm.phase === 'reach') { pen.save(); pen.globalAlpha *= view.alarm; say(pen, 'OR LOSE IT!', PRICE_X, 354, 50, '#ff9a86', { align: 0.5, weight: 0.24 }); pen.restore(); }
+    const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (260 - usual) * view.alarm, high);
+    if (hide && run.arm.phase === 'reach') { pen.save(); pen.globalAlpha *= view.alarm; say(pen, 'OR LOSE IT!', PRICE_X, 317, 45, '#ff9a86', { align: 0.5, weight: 0.24 }); pen.restore(); }
   }
   for (const sum of view.sums) { // on its way to the score
     const t = Math.min(1, Math.max(0, (sum.age - 0.2) / 0.42)); const ease = t * t * (3 - 2 * t);
     const text = `+${commas(sum.paid)}`; const high = fitGold(text, 132) * (1 + 0.16 * Math.max(0, 1 - sum.age / 0.12)) * (1 - 0.62 * ease);
-    const from = 226 + 66 * view.alarm; gold(pen, text, PRICE_X + (190 - PRICE_X) * ease, from + (78 - from) * ease - Math.sin(Math.PI * ease) * 60, high, { hop: (index) => Math.max(0, Math.sin(sum.age * 26 - index * 0.7)) * 10 * (1 - t) });
+    const from = 226 + 36 * view.alarm; gold(pen, text, PRICE_X + (190 - PRICE_X) * ease, from + (78 - from) * ease - Math.sin(Math.PI * ease) * 60, high, { hop: (index) => Math.max(0, Math.sin(sum.age * 26 - index * 0.7)) * 10 * (1 - t) });
   }
 }
 
@@ -474,7 +474,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
   if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
-  if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1], CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat });
+  if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], falls: 340 * Math.max(0, 1 - view.hatted / 0.24) ** 2 });
   const hot = heatOnArm(run, view.golden);
   if (face) shadeUnderArm(pen, view.line, face);
   drawArm(pen, view.line, 1.2, hot);

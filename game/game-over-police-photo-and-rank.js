@@ -1,14 +1,14 @@
 // The end of a run. Caught: a police photograph, with whoever did it wearing the cap. Not caught in 60 seconds: gold
 // light and falling sushi. Either way: score, best, what got you, best yoink, rank, how far to the next, and one key.
 import { WIDE, HIGH } from './sushi-bar.js';
-import { FEELINGS, drawCat, fatness, lifted } from './cat.js';
+import { FEELINGS, drawCat, drawHat, fatness, lifted } from './cat.js';
 import { put, putDanger, gradient, roundGradient, shine } from './neon-ink.js';
 import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
-import { RANKS, rankOf } from './ranks.js';
+import { RANKS, hatFor, rankOf } from './ranks.js';
 
 const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF', bomb: 'THE BOMB', searchlight: 'THE LIGHT', mama: 'MAMA' };
 
-const PHOTO_X = 946;
+const PHOTO_X = 946; const PHOTO_Y = 422; const PHOTO_SIZE = 0.86; // leaves room for a hat under the headline
 const RAIN = ['egg', 'pudding', 'gold', 'tempura', 'roll', 'croissant', 'gold', 'drumstick', 'corn', 'pancakes', 'gold', 'riceball'];
 
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -53,8 +53,8 @@ export function drawGameOver(pen, result, age, time) {
   const { score, best, record, eaten, bestHaul, bestCount, how, by, fresh } = result; const caught = how === 'caught';
   if (caught) station(pen, time); else getaway(pen, time);
   const drop = (1 - settle(age / 0.34)) * 240;
-  drawCat(pen, PHOTO_X, 392 + drop + lifted(fatness(eaten)) * 0.93, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035, fat: fatness(eaten) });
-  if (!caught) put(pen, 'shades', PHOTO_X, 378 + drop, Math.sin(time * 1.6) * 0.035, 1.05);
+  drawCat(pen, PHOTO_X, PHOTO_Y + drop + lifted(fatness(eaten)) * PHOTO_SIZE, PHOTO_SIZE, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035, fat: fatness(eaten), hat: hatFor(score) });
+  if (!caught) put(pen, 'shades', PHOTO_X, PHOTO_Y - 13 + drop, Math.sin(time * 1.6) * 0.035, 0.97);
   // the board in its paws: who it is
   const by_ = 668 + drop * 1.4; const rank = rankOf(score); const name = RANKS[rank][1];
   put(pen, 'slate', PHOTO_X, by_, 0.02, 1.16, 1.2);
@@ -78,6 +78,7 @@ export function drawGameOver(pen, result, age, time) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
     for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#f0a800', Math.max(66, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 548 - grow, long + grow * 2, 66 + grow * 2, 33 + grow); pen.fill(); }
     say(pen, `${commas(next[0] - score)} TO GO`, x + wide / 2, 558, 47, '#ffffff', { align: 0.5, weight: 0.24 });
+    shine(pen, x + 374, 426, 110, 'rgba(120,170,255,0.55)'); drawHat(pen, next[2], x + 374, 424 + Math.sin(time * 3) * 3, 0.78, -0.06 + Math.sin(time * 2.1) * 0.05); // the hat that goes with it
     say(pen, 'NEXT RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, next[1], x, 472, Math.min(60, (60 * 548) / measure(next[1], 60, 0.24)), '#ffffff', { weight: 0.24 });
   } else { // there is no higher rank than this
     const x = 56 + slide(0.2); say(pen, 'TOP RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, 'NOTHING LEFT', x, 472, 60, '#ffffff', { weight: 0.24 }); say(pen, 'TO STEAL!', x, 548, 60, '#ffd84a', { weight: 0.24 });
@@ -88,8 +89,8 @@ export function drawGameOver(pen, result, age, time) {
   if (turns) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 354, 688, 38, '#6ff2ff', { weight: 0.24 }); else say(pen, 'AGAIN!', 356 + slide(0.1), 682, 60, '#ffffff', { weight: 0.24 });
   // over the photograph: how it ended
   const [first, last] = caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!']; const lift = (1 - settle((age - 0.1) / 0.24)) * -240;
-  shout(pen, first, 956, 46 + lift, 36, { face: '#ffffff', side: '#3a1a90', turn: 0.02 });
-  shout(pen, last, 956, 124 + lift, Math.min(84, (84 * 500) / measure(last, 84, 0.27)), { face: caught ? '#ff5a40' : '#ffe36a', side: caught ? '#7a0420' : '#b85a00', turn: 0.02 });
+  shout(pen, first, 956, 40 + lift, 33, { face: '#ffffff', side: '#3a1a90', turn: 0.02 });
+  shout(pen, last, 956, 109 + lift, Math.min(76, (76 * 500) / measure(last, 76, 0.27)), { face: caught ? '#ff5a40' : '#ffe36a', side: caught ? '#7a0420' : '#b85a00', turn: 0.02 });
   // the flash of the camera
   const flash = clamp(1 - age / 0.3); if (flash > 0) { pen.save(); pen.globalAlpha = flash; pen.fillStyle = '#ffffff'; pen.fillRect(0, 0, WIDE, HIGH); pen.restore(); }
 }

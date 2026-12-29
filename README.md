@@ -65,7 +65,8 @@ to pudding on Mama's night table, and the vault has everything.
   the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
-  caught the cat.
+  caught you. Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets
+  there, the photograph shows the next one, and on the title the cat wears the best it has ever had.
 - Leave the title alone for twelve seconds and the house plays by itself, a different floor each time: bitten once, away
   by a hair the next time, home with all the gold, while the key on the counter goes down and up with it.
 
