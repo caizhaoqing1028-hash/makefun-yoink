@@ -1,7 +1,7 @@
 // One run at the sushi bar: 60 seconds on a real clock, three lives, one key.
 import { createRandom } from './random.js';
 import { GOLD_WORTH, haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
-import { layTheTable, newBelts, runBelts, levelAt } from './5-levels-each-faster-with-a-new-danger.js';
+import { FIRST_NIGHT, layTheTable, newBelts, runBelts, levelAt } from './5-levels-each-faster-with-a-new-danger.js';
 import { goldRowCaught, stepGoldRow } from './a-row-of-gold-teeth-right-behind.js';
 import { stepSnappers } from './danger-1-snapper-bites.js';
 import { stepSwordfish } from './danger-2-swordfish-charges.js';
@@ -18,11 +18,11 @@ const EAT_FREEZE = 0.05;
 const SLOW_RATE = 0.28;
 const HURT_SECONDS = 0.6;
 
-/** `lessons`: how many golden moments still go slowly, for somebody who has never let go in one. */
-export function newRun(seed, lessons = 0) {
+/** `lessons`: how many golden moments still go slowly, for somebody who has never let go in one. `floors`: where the lift stops. */
+export function newRun(seed, lessons = 0, floors = FIRST_NIGHT) {
   const random = createRandom(seed);
   const run = {
-    seed, random,
+    seed, random, floors,
     clock: 0, // seconds on the wall
     moved: 0, // seconds the bar has moved: none in a freeze, few in slow motion
     freeze: 0, slow: 0, level: 0, over: '', by: '',

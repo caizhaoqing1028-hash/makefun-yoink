@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
-import { LEVELS, LEVEL_SECONDS } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS, LEVEL_SECONDS, howOften } from '../game/5-levels-each-faster-with-a-new-danger.js';
 import { FRIED_WORTH, TOYS, isSafe, isToy } from '../game/6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { payRate } from '../game/last-10-seconds-pay-double.js';
 import { ARM_Y, BELTS, PAW_FULL, beltX } from '../game/sushi-bar.js';
@@ -12,7 +12,7 @@ import { play, watchful } from './players.mjs';
 
 const STEP = 1 / 120; const KINDS = Object.keys(TOYS);
 /** An empty bar in the middle of a level, with nothing on its way. */
-function quiet(level) { const run = newRun(5); run.clock = level * LEVEL_SECONDS + 2; run.level = level; run.rows = 99; run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; run.toys.home = run.toys.floors.slice(); for (const belt of run.belts) belt.want = 99999; for (const belt of LEVELS[level].up) run.belts[belt].way = -1; return run; }
+function quiet(level) { const run = newRun(5); run.clock = level * LEVEL_SECONDS + 2; run.level = level; run.rows = 99; run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; run.toys.home = run.toys.floors.slice(); for (const belt of run.belts) belt.want = 99999; for (const belt of howOften(run, 'turns')) run.belts[belt].way = -1; return run; }
 const until = (run, held, stop, limit = 5) => { let t = 0; for (; t < limit && !stop(run); t += STEP) stepRun(run, STEP, held); return t; };
 /** The toy is on the arm, and the arm goes home with it. */
 function bringHome(run, kind) {

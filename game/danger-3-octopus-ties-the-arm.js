@@ -2,7 +2,7 @@
 // that stays too long. Be quick past it.
 import { ARM_Y, BELTS, BELT_WIDE, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
 import { isSafe } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { putDanger, shine } from './neon-ink.js';
 
@@ -14,7 +14,7 @@ const STAYS = 5;
 export const tiesIn = (octopus) => (1 - octopus.tied) * OCTOPUS_PATIENCE + Math.max(0, CLIMBS - octopus.age);
 
 export function stepOctopus(run, dt, strike) {
-  const every = LEVELS[run.level].octopus;
+  const every = howOften(run, 'octopus');
   if (!run.octopus) {
     if (!every || run.row || isSafe(run)) return;
     run.nextOctopus -= dt;

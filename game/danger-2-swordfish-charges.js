@@ -1,7 +1,7 @@
 // A belt flashes red and a blade pokes in at its end. Then the swordfish comes through all at once.
 import { ARM_Y, BELTS, BELT_WIDE, BIG, LOW_EDGE, TOP_EDGE, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
 import { gradient, putDanger } from './neon-ink.js';
 
 export const SWORD_WARNS = 0.95;
@@ -11,7 +11,7 @@ export const SWORD_LONG = 300;
 export const stabsIn = (fish) => Math.max(0, SWORD_WARNS - fish.warn) + Math.max(0, (ARM_Y - fish.nose) * fish.way) / SWORD_SPEED;
 
 export function stepSwordfish(run, dt, strike) {
-  const every = LEVELS[run.level].sword;
+  const every = howOften(run, 'swordfish');
   if (every && !run.sword && !run.row) {
     run.nextSword -= dt;
     if (run.nextSword <= 0) {

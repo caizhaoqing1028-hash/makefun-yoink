@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
-import { LEVELS, LEVEL_SECONDS, levelAt } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { FLOORS, LEVELS, LEVEL_SECONDS, levelAt } from '../game/5-levels-each-faster-with-a-new-danger.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { LESSONS, MOST_TIMES, goldenSeconds, nextTimes } from '../game/a-close-call-doubles-the-haul.js';
 import { LIFE_FROM, SECOND_CHANCES } from '../game/lose-a-life-steal-it-back.js';
@@ -24,7 +24,7 @@ test('a run is 60 seconds, 5 levels of 12, 3 lives', () => {
   const run = quiet(); let steps = 0; while (!run.over) { stepRun(run, STEP, false); steps += 1; }
   assert.equal(run.over, 'time'); assert.ok(Math.abs(steps * STEP - 60) < 0.02);
   for (let index = 1; index < LEVELS.length; index += 1) assert.ok(LEVELS[index].belt > LEVELS[index - 1].belt, 'every level is faster');
-  assert.equal(new Set(LEVELS.map((level) => level.adds)).size, 5, 'every level adds something of its own'); assert.equal(levelAt(59.9), 4);
+  const floors = Object.values(FLOORS); assert.equal(new Set(floors.map((floor) => floor.brings)).size, floors.length, 'every floor brings something of its own'); assert.equal(new Set(floors.map((floor) => floor.adds)).size, floors.length); assert.equal(levelAt(59.9), 4);
 });
 
 test('the counter shows true prices: 100 to 500, gold 1000', () => {

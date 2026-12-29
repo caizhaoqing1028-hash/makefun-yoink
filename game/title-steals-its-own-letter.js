@@ -45,7 +45,7 @@ function drawFarSushi(pen, belts, left) {
 
 /** `gone` is how long ago the key went down; below zero the title is waiting. */
 export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = true }) {
-  const place = PLACES[0]; const go = clamp(gone / START_SECONDS); const left = gone > 0 ? 1 - ease(clamp(gone / 0.5)) : 1; const waiting = gone < 0;
+  const place = PLACES.bar; const go = clamp(gone / START_SECONDS); const left = gone > 0 ? 1 - ease(clamp(gone / 0.5)) : 1; const waiting = gone < 0;
   drawTower(pen, place, { belts, time, since: 0, dim: 0.6 * left + place.dark * (1 - left), arrows: 1 - left });
   if (run && go > 0) { pen.save(); pen.globalAlpha = go; drawRiders(pen, run, { time }); pen.restore(); } // the run that is about to begin
   if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 590, 500, 'rgba(5,2,34,0.94)', left, 0.56, 'source-over'); }

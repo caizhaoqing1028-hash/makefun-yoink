@@ -1,4 +1,5 @@
-// Every 12 seconds the lift goes up a level: the belts run faster and something new wants to bite.
+// Every 12 seconds the lift goes up a level: the belts run faster and something new wants to bite. The first night the
+// lift stops at the same five floors for everybody; after that it stops somewhere else every night.
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
@@ -6,13 +7,38 @@ import { TOY_FROM_BELT, changedOnArrival, isToy, toyDue, toySetsOut } from './6-
 
 export const LEVEL_SECONDS = 12;
 export const LEVELS = [
-  { adds: 'SNAPPERS BITE', belt: 160, wave: 1.9, fish: [1, 1], sword: 0, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.25 },
-  { adds: 'SWORDFISH CHARGE', belt: 190, wave: 1.85, fish: [1, 1, 2], sword: 3.8, octopus: 0, chef: 0, up: [], sushi: [165, 330], gold: 0.4 },
-  { adds: 'THE OCTOPUS TIES', belt: 216, wave: 1.85, fish: [1, 2], sword: 4.2, octopus: 1.6, chef: 0, up: [], sushi: [160, 320], gold: 0.45 },
-  { adds: 'BELTS TURN', belt: 240, wave: 1.8, fish: [1, 2, 2], sword: 3.6, octopus: 2.2, chef: 0, up: [1, 3], sushi: [156, 310], gold: 0.5 },
-  { adds: 'THE CHEF CHOPS', belt: 264, wave: 1.75, fish: [1, 2, 2], sword: 5.0, octopus: 0, chef: 3.6, up: [1, 3], sushi: [152, 270], gold: 0.6 },
+  { belt: 160, wave: 1.9, fish: [1, 1], sushi: [165, 330], gold: 0.25 },
+  { belt: 190, wave: 1.85, fish: [1, 1, 2], sushi: [165, 330], gold: 0.4 },
+  { belt: 216, wave: 1.85, fish: [1, 2], sushi: [160, 320], gold: 0.45 },
+  { belt: 240, wave: 1.8, fish: [1, 2, 2], sushi: [156, 310], gold: 0.5 },
+  { belt: 264, wave: 1.75, fish: [1, 2, 2], sushi: [152, 270], gold: 0.6 },
 ];
 export const levelAt = (clock) => Math.min(LEVELS.length - 1, Math.floor(clock / LEVEL_SECONDS));
+
+/** The floors of the tower, and what bites there. The night begins at the bar and ends in the vault. */
+export const FLOORS = {
+  bar: { adds: 'SNAPPERS BITE', brings: 'snapper' },
+  market: { adds: 'SWORDFISH CHARGE', brings: 'swordfish' },
+  tank: { adds: 'THE OCTOPUS TIES', brings: 'octopus' },
+  engine: { adds: 'BELTS TURN', brings: 'turns' },
+  vault: { adds: 'THE CHEF CHOPS', brings: 'chef' },
+};
+export const FIRST_NIGHT = ['bar', 'market', 'tank', 'engine', 'vault'];
+/** How often it comes on each of the five levels, in seconds: on its own floor, and on the floors after that, for once met it does not
+ * stay behind. For the belts it is which of them run the other way. */
+const HOW_OFTEN = {
+  swordfish: { here: [0, 3.8, 3.7, 3.5], after: [0, 0, 4.2, 3.6, 5.0] },
+  octopus: { here: [0, 2.0, 1.6, 1.5], after: [0, 0, 2.6, 2.2, 3.2] },
+  turns: { here: [[], [2], [1, 3], [1, 3]], after: [[], [], [], [], [1, 3]] },
+  chef: { here: [0, 0, 0, 0, 3.6], after: [] },
+};
+/** In the vault the chef has room for two of the three from below: the one from the middle floor stays there. */
+export function howOften(run, danger, level = run.level) {
+  const met = run.floors.findIndex((floor) => FLOORS[floor].brings === danger); const { here, after } = HOW_OFTEN[danger];
+  if (met < 0 || met > level) return here[0];
+  if (met === level) return here[level];
+  return level === LEVELS.length - 1 && met === 2 ? here[0] : after[level];
+}
 
 /** Two things on one belt never ride closer than this. */
 export const ROOM = 152;
@@ -77,12 +103,12 @@ function chooseBelts(run, count) {
 export const breathed = (run) => run.clock - run.waved > 1;
 
 export function runBelts(run, dt) {
-  const level = LEVELS[run.level]; const next = LEVELS[levelAt(run.clock + TURN_WARNS)];
+  const level = LEVELS[run.level]; const up = howOften(run, 'turns'); const soon = howOften(run, 'turns', levelAt(run.clock + TURN_WARNS));
   for (let belt = 0; belt < BELTS; belt += 1) {
     const line = run.belts[belt];
-    const way = level.up.includes(belt) ? -1 : 1;
+    const way = up.includes(belt) ? -1 : 1;
     if (line.way !== way) turnBelt(run, belt);
-    else if (next.up.includes(belt) !== level.up.includes(belt)) { if (!line.turning) run.events.push({ type: 'turn-soon', belt }); line.turning = Math.min(1, line.turning + dt / TURN_WARNS); }
+    else if (soon.includes(belt) !== up.includes(belt)) { if (!line.turning) run.events.push({ type: 'turn-soon', belt }); line.turning = Math.min(1, line.turning + dt / TURN_WARNS); }
     line.moved += level.belt * line.way * dt;
     line.room += level.belt * dt;
   }

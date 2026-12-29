@@ -4,7 +4,7 @@ import { atStake, paceOf } from './a-60-second-run.js';
 import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { mostUrgent, nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
-import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { FLOORS, LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawRocket, drawToyClock, isSafe, isToy } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { drawSnapper } from './danger-1-snapper-bites.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish-charges.js';
@@ -52,7 +52,7 @@ export function newView(best = 0) {
   return {
     best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
-    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES[0], before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, thrust: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
+    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES.bar, before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, thrust: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
 }
 
@@ -191,7 +191,7 @@ function feelEvent(view, run, event) {
       setMood(view, 'scream', 0.95);
       break;
     }
-    case 'level': view.fresh = 1; view.before = view.place; view.place = PLACES[event.level]; view.lift = 0; view.since = 0; view.banner = { big: `LEVEL ${event.level + 1}`, small: LEVELS[event.level].adds, age: 0 }; jolt(feel, 5); break;
+    case 'level': view.fresh = 1; view.before = view.place; view.place = PLACES[run.floors[event.level]]; view.lift = 0; view.since = 0; view.banner = { big: `LEVEL ${event.level + 1}`, small: FLOORS[run.floors[event.level]].adds, age: 0 }; jolt(feel, 5); break;
     case 'last-rush': view.fresh = 1; view.place = LIT_VAULT; view.lights = 0; view.banner = { big: 'LAST 10!', small: 'SUSHI PAYS DOUBLE', age: 0, gold: true }; jolt(feel, 8, 0.4, '#ffd84a'); break;
     case 'turn': burst(feel, 'spark', beltX(event.belt), ARM_Y, 18, { speed: 700, life: 0.5 }); break;
     default: break;
@@ -401,8 +401,8 @@ function drawPlate(pen, view) {
 /** Where the lift is, or a floor between two others while it goes up. In the vault the lights go on from the middle. */
 function drawPlace(pen, run, view) {
   const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich }; const { lift, lights, before } = view;
-  if (lights >= 1) { drawTower(pen, view.place, scene, { before, lift: lift * lift * (3 - 2 * lift) }); return; }
-  drawTower(pen, PLACES[PLACES.length - 1], scene);
+  if (lights >= 1) { drawTower(pen, view.place, scene, { before, lift: lift * lift * (3 - 2 * lift), level: run.level }); return; }
+  drawTower(pen, PLACES.vault, scene);
   const far = 60 + 1100 * lights * lights; pen.save(); pen.beginPath(); pen.arc(BELTS_X, ARM_Y, far, 0, Math.PI * 2); pen.save(); pen.clip(); drawTower(pen, LIT_VAULT, scene); pen.restore();
   pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = 1 - lights; pen.strokeStyle = '#ffd84a'; pen.lineWidth = 34; pen.stroke(); pen.restore();
 }

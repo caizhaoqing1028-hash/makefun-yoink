@@ -6,15 +6,15 @@ import { put, pictureOf, frameOf, getDetail, gradient, newSheet, shine } from '.
 import { say } from './labels.js';
 import { write } from './lettering.js';
 
-export const PLACES = [
-  { name: 'SUSHI BAR', look: 'bar', wash: '#2f3dff', rail: '#6f86ff', deep: '#0a0836', shade: '#8f8ce0', dark: 0.36 },
-  { name: 'FISH MARKET', look: 'market', wash: '#00a9d6', rail: '#3fe4ff', deep: '#021524', shade: '#8ce6f4', dark: 0.16 },
-  { name: 'AQUARIUM', look: 'tank', wash: '#8a2bf0', rail: '#c98bff', deep: '#12042e', shade: '#b48ae0', dark: 0.2 },
-  { name: 'ENGINE ROOM', look: 'engine', wash: '#00b884', rail: '#3dffc4', deep: '#011c17', shade: '#8cf0c4', dark: 0.14 },
-  { name: "CHEF'S VAULT", look: 'vault', wash: '#d626c8', rail: '#ff8cf5', deep: '#1c0228', shade: '#d084cc', dark: 0.3 },
-];
+export const PLACES = {
+  bar: { name: 'SUSHI BAR', look: 'bar', wash: '#2f3dff', rail: '#6f86ff', deep: '#0a0836', shade: '#8f8ce0', dark: 0.36 },
+  market: { name: 'FISH MARKET', look: 'market', wash: '#00a9d6', rail: '#3fe4ff', deep: '#021524', shade: '#8ce6f4', dark: 0.16 },
+  tank: { name: 'AQUARIUM', look: 'tank', wash: '#8a2bf0', rail: '#c98bff', deep: '#12042e', shade: '#b48ae0', dark: 0.2 },
+  engine: { name: 'ENGINE ROOM', look: 'engine', wash: '#00b884', rail: '#3dffc4', deep: '#011c17', shade: '#8cf0c4', dark: 0.14 },
+  vault: { name: "CHEF'S VAULT", look: 'vault', wash: '#d626c8', rail: '#ff8cf5', deep: '#1c0228', shade: '#d084cc', dark: 0.3 },
+};
 /** The last ten seconds: everything pays double, so the lights go on in the vault, and it is all gold. */
-export const LIT_VAULT = { ...PLACES[4], wash: '#ff8a08', rail: '#ffd84a', deep: '#2a0c2a', shade: '#a18ad0', belt: '#5a1fd0', dark: 0.2, gold: true };
+export const LIT_VAULT = { ...PLACES.vault, wash: '#ff8a08', rail: '#ffd84a', deep: '#2a0c2a', shade: '#a18ad0', belt: '#5a1fd0', dark: 0.2, gold: true };
 export const COUNTER_Y = 744;
 
 const BELTS_WIDE = BELT_WIDE * BELTS;
@@ -75,7 +75,7 @@ function strip(place) {
 
 /** Paints every place beforehand, so that no level has to wait for a brush. */
 export function paintPlaces() {
-  for (const place of [...PLACES, LIT_VAULT]) { wall(place); strip(place); for (const name of THINGS[place.look] ?? []) tinted(name, place); }
+  for (const place of [...Object.values(PLACES), LIT_VAULT]) { wall(place); strip(place); for (const name of THINGS[place.look] ?? []) tinted(name, place); }
 }
 
 // ---- what moves on a floor: far below the belts, and on the wall
@@ -135,13 +135,13 @@ function drawFloor(pen, place, scene, from, to, sunk) {
 
 /** While the lift goes up, the old floor sinks away and the next one comes down after it, with the ceiling in between. */
 const BEAM = 68; const LIFT_FROM = 122 - BEAM; const LIFT_TO = COUNTER_Y + BEAM;
-export function drawTower(pen, place, scene, { before = null, lift = 1 } = {}) {
+export function drawTower(pen, place, scene, { before = null, lift = 1, level = 0 } = {}) {
   if (!before || lift >= 1) { drawFloor(pen, place, scene, 0, HIGH, 0); return; }
   const line = LIFT_FROM + (LIFT_TO - LIFT_FROM) * lift;
   drawFloor(pen, before, { ...scene, since: scene.since + 12 }, line, HIGH, line - LIFT_FROM);
   drawFloor(pen, place, scene, 0, line, line - LIFT_TO);
   put(pen, 'level-beam', 640, line);
-  say(pen, `${PLACES.indexOf(place) + 1}  ${place.name}`, (BELT_LEFT + BELT_RIGHT) / 2, line - 33, 66, '#ffffff', { align: 0.5, weight: 0.24 });
+  say(pen, `${level + 1}  ${place.name}`, (BELT_LEFT + BELT_RIGHT) / 2, line - 33, 66, '#ffffff', { align: 0.5, weight: 0.24 });
 }
 
 /** The belts stay dark and their inner rails quiet: what rides on them has to be the bright thing. */
