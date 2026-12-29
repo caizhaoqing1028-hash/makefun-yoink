@@ -112,8 +112,8 @@ add('bedroom-belt', floors.bed_belt, BELT)
 add('bedroom-wall', floors.bedroom, WALL, light=9, power=1.4)
 add('mama-asleep', floors.mama, MAMA, light=8, power=1.3)
 add('mama-awake', lambda: floors.mama(True), MAMA, light=8, power=1.6)
-add('mama-teeth-up', lambda: floors.mama(True, 'up'), (-3.1, 0.2, 3.1, -1.9), light=8, power=1.6)
-add('mama-teeth-low', lambda: floors.mama(True, 'low'), (-3.1, -0.9, 3.1, -2.9), light=8, power=1.6)
+add('mama-teeth-up', lambda: floors.mama(True, 'up'), (-3.1, 0.6, 3.1, -1.5), light=8, power=1.6)
+add('mama-teeth-low', lambda: floors.mama(True, 'low'), (-3.1, -1.3, 3.1, -3.4), light=8, power=1.6)
 add('level-beam', levels.beam, (-6.4, 0.68, 6.4, -0.68), light=9, power=1.6)
 
 import toys

@@ -70,14 +70,14 @@ export function drawGameOver(pen, result, age, time) {
   shout(pen, caught ? 'GAME OVER' : 'GOT AWAY!', 316 + slide(0.02), 88, 78, { face: '#ffffff', side: caught ? '#e01230' : '#0a8fd8', turn: -0.025 });
   const count = score * clamp((age - 0.08) / 0.4); const text = commas(count);
   gold(pen, text, 44 + slide(0.05), 230, Math.min(156, (560 * 100) / goldWidth(commas(score), 100)), { align: 0, hop: (index) => Math.max(0, Math.sin(time * 5 - index * 0.6)) * (record ? 9 : 0) });
-  if (record) shout(pen, 'NEW BEST!', 252 + slide(0.1), 352, 64, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.04 * Math.sin(time * 9) }); else say(pen, `BEST ${commas(best)}`, 56 + slide(0.1), 330, 52, '#ffd84a', { weight: 0.21 });
-  pair(pen, 'BEST YOINK', `+${commas(bestHaul)}`, '#ffd84a', 56 + slide(0.14), 414, { size: 44 });
+  const other = Math.floor(Math.max(0, age - 2.6) / 1.9) % 2; // the second line takes turns, so that there is never more to read than this
+  if (other) pair(pen, 'BEST YOINK', `+${commas(bestHaul)}`, '#ffd84a', 56, 328, { size: 46 }); else if (record) shout(pen, 'NEW BEST!', 252 + slide(0.1), 352, 64, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.04 * Math.sin(time * 9) }); else say(pen, `BEST ${commas(best)}`, 56 + slide(0.1), 330, 52, '#ffd84a', { weight: 0.21 });
   const next = RANKS[rank + 1];
   if (next) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
-    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#f0a800', Math.max(62, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 478 - grow, long + grow * 2, 62 + grow * 2, 31 + grow); pen.fill(); }
-    say(pen, `${commas(next[0] - score)} TO GO`, x + wide / 2, 487, 44, '#ffffff', { align: 0.5, weight: 0.24 });
-    pair(pen, 'NEXT', next[1], '#ffffff', x, 566, { size: 47 });
+    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#f0a800', Math.max(66, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 548 - grow, long + grow * 2, 66 + grow * 2, 33 + grow); pen.fill(); }
+    say(pen, `${commas(next[0] - score)} TO GO`, x + wide / 2, 558, 47, '#ffffff', { align: 0.5, weight: 0.24 });
+    say(pen, 'NEXT RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, next[1], x, 472, Math.min(60, (60 * 548) / measure(next[1], 60, 0.24)), '#ffffff', { weight: 0.24 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });

@@ -12,7 +12,7 @@ import { drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
 import { drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { drawBomb, drawRidingBomb, fuseSeconds } from './danger-5-bomb-sticks-to-the-arm.js';
 import { drawSearchlight } from './danger-6-searchlight-hunts-the-arm.js';
-import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceOf } from './danger-7-mama-wakes-from-the-noise.js';
+import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceAt, faceOf } from './danger-7-mama-wakes-from-the-noise.js';
 import { armHeightAt, armLine, drawArm, drawFire, drawPaw, shadeUnderArm } from './the-arm.js';
 import { COUNTER_Y, LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
@@ -91,8 +91,8 @@ const ringOf = (left) => RING.shut + RING.beat * left;
 function drawRing(pen, run, view) {
   const { ring: now } = view; if (!now) return;
   const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x); const whole = now.by === 'mama'; // hers goes round the whole of her
-  const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); if (whole) pen.ellipse(0, 0, 354 + 0.62 * size, 246 + 0.58 * size, 0, 0, Math.PI * 2); else pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); } };
-  pen.save(); if (whole) { pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); } pen.translate(now.x, whole ? ARM_Y - 20 : y);
+  const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); if (whole) pen.ellipse(0, 0, 376 + 0.62 * size, 288 + 0.58 * size, 0, 0, Math.PI * 2); else pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); } };
+  pen.save(); if (whole) { pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); } pen.translate(now.x, whole ? faceAt(run.mama, view.time) + 30 : y);
   if (golden) circle(ringOf(now.left) + 34 * pop, [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]);
   else {
     pen.globalAlpha = Math.min(1, (RING.beats - now.left) * 2.2);

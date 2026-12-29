@@ -262,7 +262,7 @@ def bedroom():
 
 
 MAMA_EYE = (1.62, 0.92)
-MAMA_MOUTH = (-1.42, 2.95, 1.12)  # its middle, half its width, half its height
+MAMA_MOUTH = (-1.42, 2.95, 1.5)  # its middle, half its width, half its height
 
 
 def mama(awake=False, part='face'):
