@@ -19,12 +19,14 @@ export function heart(pen, x, y, size, full, beat = 0) {
   pen.restore();
 }
 
-/** Five lamps, one for each level; the ones passed are lit, this one is gold. */
-export function levelLamps(pen, x, y, level, wide = 46, high = 22) {
+/** From cool to hot: the colour of every level. */
+export const HEAT = ['#41f3ff', '#8dff5a', '#ffd84a', '#ff9626', '#ff4436'];
+/** Five steps, one for each level: every one is higher and hotter than the last, and lit as soon as it is reached. */
+export function levelLamps(pen, x, y, level, wide = 46, high = 34) {
   for (let index = 0; index < LEVELS.length; index += 1) {
-    const left = x + index * (wide + 9); pen.fillStyle = INK; pen.beginPath(); pen.roundRect(left - 5, y - 5, wide + 10, high + 10, 14); pen.fill();
-    pen.fillStyle = index < level ? '#41f3ff' : index === level ? '#ffd84a' : '#3b3390'; pen.beginPath(); pen.roundRect(left, y, wide, high, 9); pen.fill();
-    if (index <= level) { pen.fillStyle = 'rgba(255,255,255,0.6)'; pen.beginPath(); pen.roundRect(left + 6, y + 4, wide - 12, 5, 3); pen.fill(); }
+    const left = x + index * (wide + 9); const tall = high * (0.36 + 0.16 * index); const top = y + high - tall; pen.fillStyle = INK; pen.beginPath(); pen.roundRect(left - 5, top - 5, wide + 10, tall + 10, 11); pen.fill();
+    pen.fillStyle = index <= level ? HEAT[index] : '#443a9e'; pen.beginPath(); pen.roundRect(left, top, wide, tall, 7); pen.fill();
+    if (index <= level) { pen.fillStyle = 'rgba(255,255,255,0.6)'; pen.beginPath(); pen.roundRect(left + 6, top + 3, wide - 12, 4, 2); pen.fill(); }
   }
 }
 
@@ -67,8 +69,8 @@ export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0, healed =
   say(pen, 'TIME', CLOCK_AT[0] - 72, 8, 29, rush ? '#ffd84a' : '#c4d0ff', { align: 1, weight: 0.21, space: 0.2 });
   drawClock(pen, CLOCK_AT[0], CLOCK_AT[1], 1 + beat, left, { rush });
   drawSpark(pen, left, time);
-  levelLamps(pen, 702, 14, run.level, 54, 24);
-  say(pen, `LEVEL ${run.level + 1}/${LEVELS.length}`, 700, 52, 49, '#ffd84a', { weight: 0.22 });
+  levelLamps(pen, 702, 7, run.level, 54, 38);
+  say(pen, `LEVEL ${run.level + 1}/${LEVELS.length}`, 700, 55, 47, HEAT[run.level], { weight: 0.22 });
   const [first, high, step] = HEARTS_AT; const alarm = lives === 1 ? 0.1 * Math.max(0, Math.sin(time * 9)) ** 2 : 0; // the last one beats harder
   for (let index = 0; index < LIVES; index += 1) {
     const beat = index === lives && lost > 0 ? lost * 0.6 : index === lives - 1 && healed > 0 ? Math.sin(healed * Math.PI) * 0.5 : alarm + 0.03 * Math.sin(time * 6 + index);

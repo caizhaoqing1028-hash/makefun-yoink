@@ -17,7 +17,7 @@ import { armHeightAt, armLine, drawArm, drawFire, drawPaw, shadeUnderArm } from 
 import { COUNTER_Y, LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './8-floors-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
 import { RANKS, rankOf } from './ranks.js';
-import { gradient, put, shine } from './neon-ink.js';
+import { putCutout, gradient, put, shine } from './neon-ink.js';
 import { INK, commas, drawWords, gold, goldWidth, measure, say, shout } from './labels.js';
 import { HEARTS_AT, drawHud } from './hud-score-clock-level-lives.js';
 import { burst, drawBits, drawFlash, fly, jolt, newFeel, ring, shaken, spring, stepFeel, word } from './hit-stop-squash-flying-rice.js';
@@ -31,7 +31,7 @@ const PRICE_X = 1062; // the middle of the wall above the cat
 const BELTS_X = (BELT_LEFT + BELT_RIGHT) / 2;
 /** Words about the arm stay off the cat and off the sum above it. */
 const OVER_BELTS = [6, BELT_RIGHT + 60];
-const PICTURES = { gold: 'sushi-gold', gilded: 'sushi-gold', life: 'sushi-life', fried: 'snapper-fried', bomb: 'bomb' };
+export const PICTURES = { gold: 'sushi-gold', gilded: 'sushi-gold', life: 'sushi-life', fried: 'snapper-fried', bomb: 'bomb' };
 export const pictureFor = (piece) => PICTURES[piece.kind] ?? (isToy(piece.kind) ? `toy-${piece.kind}` : `sushi-${piece.food ?? 'egg'}`);
 /** A fried snapper is modelled as big as a live one. */
 const sizeOf = (piece) => (piece.kind === 'fried' ? 0.44 : 1);
@@ -339,6 +339,7 @@ export function twinkle(pen, x, y, time) {
 }
 
 /** The haul sits on the arm as a tidy row, shoulder to shoulder, each piece near the belt it came from. */
+const ON_ARM = 0.72 * BIG; // a little smaller than on the belt, so that there is dark between one piece and the next
 function rowOf(load, paw) {
   const row = load.map((piece) => ({ piece, x: piece.x })).sort((a, b) => a.x - b.x); const from = Math.min(paw + 96, BELT_RIGHT - 50); const to = BELT_RIGHT + 6;
   const gap = Math.min(116, (to - from) / Math.max(1, row.length - 1));
@@ -351,12 +352,12 @@ function rowOf(load, paw) {
 
 function drawHaul(pen, run, view) {
   for (const { piece, x: goal } of rowOf(run.arm.load, run.arm.paw)) {
-    const age = run.moved - piece.stuckAt; const pop = 1 + 0.34 * Math.max(0, 1 - age / 0.16);
+    const age = run.moved - piece.stuckAt; const pop = 1 + 0.3 * Math.max(0, 1 - age / 0.1); // it snaps on: three frames and it lies there
     piece.at = piece.at === undefined || run.arm.phase === 'yoink' ? goal : piece.at + (goal - piece.at) * 0.22; const x = piece.at;
-    const height = armHeightAt(view.line, x) + (piece.y - ARM_Y) * Math.max(0, 1 - age / 0.12);
+    const height = armHeightAt(view.line, x) + (piece.y - ARM_Y) * Math.max(0, 1 - age / 0.045);
     if (piece.kind === 'bomb') { drawBomb(pen, x, height - 4, 0.72 * BIG * pop, view.time, { left: Math.max(0, (piece.fuse ?? 9) / fuseSeconds(run)) > 1 ? 1 : Math.max(0, piece.fuse / fuseSeconds(run)), id: piece.look }); continue; }
     if (GLOWS[piece.kind]) shine(pen, x, height, 100, GLOWS[piece.kind]);
-    put(pen, pictureFor(piece), x, height - 2, Math.sin(piece.stuckAt * 40) * 0.09, 0.8 * BIG * pop * sizeOf(piece), 0.8 * BIG * (2 - pop) * sizeOf(piece));
+    putCutout(pen, pictureFor(piece), x, height - 2, Math.sin(piece.stuckAt * 40) * 0.09, ON_ARM * pop * sizeOf(piece), ON_ARM * (2 - pop) * sizeOf(piece));
   }
 }
 
@@ -380,7 +381,7 @@ function drawStake(pen, run, view) {
     if (!hide && view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
     else if (!hide) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
     const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (260 - usual) * view.alarm, high);
-    if (hide && run.arm.phase === 'reach') { pen.save(); pen.globalAlpha *= view.alarm; say(pen, 'OR LOSE IT!', PRICE_X, 317, 46, '#ffbcaa', { align: 0.5, weight: 0.24 }); pen.restore(); }
+    if (hide && run.arm.phase === 'reach') { pen.save(); pen.globalAlpha *= view.alarm; const last = run.lives === 1; say(pen, last ? 'OR GAME OVER!' : 'OR LOSE IT!', PRICE_X, last ? 320 : 317, last ? 38 : 46, last ? '#ff9a8a' : '#ffbcaa', { align: 0.5, weight: 0.24 }); pen.restore(); }
   }
   for (const sum of view.sums) { // on its way to the score
     const t = Math.min(1, Math.max(0, (sum.age - 0.2) / 0.42)); const ease = t * t * (3 - 2 * t);

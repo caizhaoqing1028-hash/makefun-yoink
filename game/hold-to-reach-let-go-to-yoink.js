@@ -132,7 +132,7 @@ function fit() {
 /** While the pictures come in and the night is rehearsed, the arm is already on its way to the first piece of sushi. */
 function loading(share) {
   const scale = canvas.width / WIDE; const paw = 1120 - 850 * share; const y = HIGH / 2; pen.setTransform(scale, 0, 0, scale, 0, 0); pen.fillStyle = '#0a0630'; pen.fillRect(0, 0, WIDE, HIGH);
-  put(pen, 'plate', 196, y, 0, 1.18); put(pen, 'sushi-egg', 196, y - 4, 0, 1.24);
+  put(pen, 'plate', 196, y, 0, 1.18); put(pen, 'sushi-salmon', 196, y - 4, 0, 1.24);
   pen.lineCap = 'round'; for (const [wide, color] of [[104, 'rgba(40,190,255,0.07)'], [86, 'rgba(40,190,255,0.12)'], [70, 'rgba(40,190,255,0.2)'], [58, '#38e4ff'], [49, '#1d1c86'], [36, '#2b2cb4'], [12, '#5a68ea']]) {
     pen.strokeStyle = color; pen.lineWidth = wide; pen.beginPath(); pen.moveTo(WIDE + 90, y - (wide < 20 ? 9 : 0)); pen.lineTo(paw + 40, y - (wide < 20 ? 9 : 0)); pen.stroke();
   }

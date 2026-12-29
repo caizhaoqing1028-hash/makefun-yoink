@@ -3,8 +3,8 @@
 import { newRun, stepRun } from './a-60-second-run.js';
 import { FIRST_NIGHT, SECOND_NIGHT } from './5-levels-each-faster-new-dangers.js';
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
-import { drawPlay, newView, stepView } from './play-screen.js';
-import { allPictures, put, putDanger } from './neon-ink.js';
+import { PICTURES, drawPlay, newView, stepView } from './play-screen.js';
+import { putCutout, allPictures, put, putDanger } from './neon-ink.js';
 import { drawGameOver } from './game-over-police-photo-and-rank.js';
 import { drawTitle } from './title-steals-its-own-letter.js';
 import { drawShow, newShow } from './nobody-plays-so-the-cat-does.js';
@@ -13,7 +13,8 @@ const nextFrame = () => new Promise((done) => { window.requestAnimationFrame(don
 
 /** `loading(share)` covers up what was painted and shows how far along it is. */
 export async function rehearse(pen, loading) {
-  for (const name of allPictures()) put(pen, name, 640, 400, 0, 0.5);
+  const onArm = new Set(Object.values(PICTURES));
+  for (const name of allPictures()) (onArm.has(name) || /^(sushi|toy)-/.test(name) ? putCutout : put)(pen, name, 640, 400, 0, 0.5); // whatever can lie on the arm needs its dark rim
   putDanger(pen, 'swordfish-up', 640, 400, 0, 0.5); // where belts turn it comes from below, though not tonight
   for (const [night, floors] of [FIRST_NIGHT, SECOND_NIGHT].entries()) {
     const run = newRun(8, 0, floors); const view = newView();

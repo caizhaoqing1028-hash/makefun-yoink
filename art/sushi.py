@@ -55,6 +55,33 @@ def roll():
     return root
 
 
+def fish_mesh(clay, grow=0.0, band=None):
+    """A thick slice, round at every edge, that hangs down a little at both ends. With a band, only a slanting strip of its skin."""
+    w = clay.piece()
+    bmesh.ops.create_icosphere(w, subdivisions=6, radius=1)
+    for v in w.verts:
+        x, y, z = v.co
+        full = (abs(x) ** 4.5 + abs(y) ** 4.5 + abs(z) ** 3) ** (-1 / 4)
+        v.co = (x * full * (0.67 + grow), y * full * (0.43 + grow), z * full * (0.19 + grow))
+        v.co.z += 0.2 - 0.42 * abs(v.co.x) ** 2.2
+    if band is not None:
+        across = Vector((0.88, 0.1, 0.46)).normalized()
+        for side in (1, -1):
+            bmesh.ops.bisect_plane(w, geom=w.verts[:] + w.edges[:] + w.faces[:], plane_co=across * (band + 0.09 + side * 0.045), plane_no=across * side, clear_outer=True)
+
+
+def salmon():
+    """Salmon on rice: the one that everybody knows."""
+    root = empty('salmon')
+    dice = random.Random(6)
+    blob('bed', lambda w: slab_mesh(w, 0.5, -0.3, 0.34, -0.44, 0.04, 0.16), paint('rice'), root, 0.03, 3)
+    grains_over(root, [(dice.uniform(-0.48, 0.48), -0.3 - 0.03 * dice.random(), dice.uniform(-0.4, -0.06)) for _ in range(80)], dice, size=0.62)
+    solid('fish', fish_mesh, paint('salmon'), root)
+    solid('fat', lambda w: [fish_mesh(w, 0.012, band) for band in (-0.45, -0.17, 0.11, 0.39)], paint('salmon fat'), root)
+    root.rotation_euler = (0.34, 0, -0.05)
+    return root
+
+
 def corn():
     """A seaweed boat heaped with corn."""
     root = empty('corn')

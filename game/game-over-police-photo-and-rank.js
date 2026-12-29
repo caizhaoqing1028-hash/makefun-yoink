@@ -13,7 +13,7 @@ const FATES = { snapper: 'SNAPPER ATE THE HAUL', swordfish: 'SWORDFISH GOT THE H
 const COST_AT = 1.4;
 
 const PHOTO_X = 946; const PHOTO_Y = 424; const PHOTO_SIZE = 0.93; // leaves room for a hat under the headline
-const RAIN = ['egg', 'pudding', 'gold', 'tempura', 'roll', 'croissant', 'gold', 'drumstick', 'corn', 'pancakes', 'gold', 'riceball'];
+const RAIN = ['salmon', 'pudding', 'gold', 'tempura', 'roll', 'croissant', 'gold', 'drumstick', 'corn', 'pancakes', 'gold', 'riceball'];
 
 const clamp = (t) => Math.min(1, Math.max(0, t));
 const settle = (t) => 1 + 2.2 * (clamp(t) - 1) ** 3 + 1.2 * (clamp(t) - 1) ** 2;

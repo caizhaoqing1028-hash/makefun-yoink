@@ -178,6 +178,19 @@ function edgeOf(name, size, tube) {
   edges.set(key, sheet); return sheet;
 }
 
+const cutouts = new Map(); const RIM = 9;
+/** A picture with a dark rim, like something cut out: things that lie close together on something bright stay apart. */
+export function putCutout(pen, name, x, y, turn, wide, tall = wide) {
+  let sheet = cutouts.get(name); const [left, top, width, height] = frames[name]; const room = RIM + 2;
+  if (!sheet) {
+    const image = pictures.get(name); if (!image) return; const real = 1.1 * detail; sheet = newSheet((width + room * 2) * real, (height + room * 2) * real); const brush = sheet.getContext('2d');
+    for (let step = 0; step < 24; step += 1) { const angle = (step / 24) * Math.PI * 2; brush.drawImage(image, (room + Math.cos(angle) * RIM) * real, (room + Math.sin(angle) * RIM) * real, width * real, height * real); }
+    brush.globalCompositeOperation = 'source-in'; brush.fillStyle = '#14062e'; brush.fillRect(0, 0, sheet.width, sheet.height); cutouts.set(name, sheet);
+  }
+  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); pen.drawImage(sheet, left - room, top - room, width + room * 2, height + room * 2); pen.restore();
+  put(pen, name, x, y, turn, wide, tall);
+}
+
 /** A picture with a burning edge, most of all something that bites: `size` is how big it is usually shown, `hot` how brightly the edge burns. */
 export function putDanger(pen, name, x, y, turn, wide, tall = wide, { size = 0.5, hot = 1, tube = 'red' } = {}) {
   if (hot > 0 && pictures.has(name)) {

@@ -21,14 +21,14 @@ export const levelAt = (clock) => Math.min(LEVELS.length - 1, Math.floor(clock /
 
 /** The floors of the tower: what bites there, and what is served. The night begins at the bar and ends in the vault. */
 export const FLOORS = {
-  bar: { adds: 'SNAPPERS BITE', brings: 'snapper', serves: ['egg', 'roll', 'corn'] },
+  bar: { adds: 'SNAPPERS BITE', brings: 'snapper', serves: ['salmon', 'roll', 'egg'] },
   market: { adds: 'SWORDFISH CHARGE', brings: 'swordfish', serves: ['clam', 'tempura', 'corn'] },
   tank: { adds: 'THE OCTOPUS TIES', brings: 'octopus', serves: ['clam', 'roll', 'riceball'] },
   engine: { adds: 'BELTS TURN', brings: 'turns', serves: ['drumstick', 'dumpling', 'egg'] },
   kitchen: { adds: 'BOMBS STICK', brings: 'bomb', serves: ['pancakes', 'dumpling', 'tempura'] },
   roof: { adds: 'THE LIGHT HUNTS', brings: 'searchlight', serves: ['croissant', 'dango', 'drumstick'] },
-  bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true, serves: ['pudding', 'riceball', 'dango'] }, // nothing but snappers comes in here
-  vault: { adds: 'THE CHEF CHOPS', brings: 'chef', serves: ['egg', 'tempura', 'pudding', 'corn', 'clam', 'croissant', 'roll', 'pancakes', 'drumstick', 'dango', 'dumpling', 'riceball'] }, // the best of everything
+  bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true, serves: ['roll', 'salmon', 'dango'] }, // nothing but snappers comes in here
+  vault: { adds: 'THE CHEF CHOPS', brings: 'chef', serves: ['salmon', 'egg', 'tempura', 'pudding', 'corn', 'clam', 'croissant', 'roll', 'pancakes', 'drumstick', 'dango', 'dumpling', 'riceball'] }, // the best of everything
 };
 export const FIRST_NIGHT = ['bar', 'market', 'bedroom', 'engine', 'vault'];
 export const SECOND_NIGHT = ['bar', 'kitchen', 'roof', 'tank', 'vault'];
