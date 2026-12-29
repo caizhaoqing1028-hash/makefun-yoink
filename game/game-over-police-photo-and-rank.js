@@ -93,7 +93,7 @@ export function drawGameOver(pen, result, age, time) {
   if (turns) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 354, 688, 38, '#6ff2ff', { weight: 0.24 }); else say(pen, 'AGAIN!', 356 + slide(0.1), 682, 60, '#ffffff', { weight: 0.24 });
   // over the photograph: how it ended, and a moment later what the last bite took
   const lift = (1 - settle((age - 0.1) / 0.24)) * -240; const [small, big] = cost ? [40, 66] : [33, 70];
-  const [first, last] = cost ? [FATES[by], `${commas(lost)}!`] : caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!'];
+  const [first, last] = cost ? [FATES[by], `${commas(lost)} LOST!`] : caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!'];
   shout(pen, last, 956, 104 + lift, Math.min(big, (big * 500) / measure(last, big, 0.27)), { face: caught ? '#ff5a40' : '#ffe36a', side: caught ? '#7a0420' : '#b85a00', turn: 0.02, grow: cost ? 1 + 0.3 * Math.max(0, 1 - (age - COST_AT) / 0.2) : 1 });
   shout(pen, first, 956, (cost ? 36 : 38) + lift, Math.min(small, (small * 480) / measure(first, small, 0.27)), { face: '#ffffff', side: '#3a1a90', turn: 0.02 });
   // the flash of the camera

@@ -20,12 +20,12 @@ export const START_SECONDS = 0.62;
 const O_AT = [346, 216];
 /** On the title the cat sits closer; it moves to its place at the bar as the first run begins. */
 const CLOSE = { cat: [1046, 520], size: 0.915, grip: [1222, 742], gripSize: 0.8 };
-const REACH_LINE = [[1006, 830], [984, 712], [938, 628], [852, 576], [722, 540], [606, 500], [500, 426], [432, 330]];
+const REACH_LINE = [[1006, 830], [984, 712], [938, 632], [852, 590], [722, 560], [606, 520], [500, 436], [432, 330]];
 /** What there is to find, counted and written on the front of the counter. Belts that turn are a nuisance, not a danger. */
 const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
 const IN_THE_HOUSE = [[LEVELS.length, 'LEVELS, EACH FASTER'], [BITES.size, 'HAZARDS'], [Object.keys(TOYS).length, 'POWER-UPS']];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
-const SNAPPER_AT = [672, 508];
+const SNAPPER_AT = [664, 496];
 
 const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -82,7 +82,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   }
   // the snapper comes up behind the cat's cheek
   const bites = gone > 0.16; const sink = Math.max(0, gone - 0.3); const [sx, sy] = [SNAPPER_AT[0] + Math.sin(time * 47) * 2.4 * tremble, SNAPPER_AT[1] + sink * sink * 2600]; const push = Math.sin(time * 3.1) * 0.012;
-  const snap = bites ? 1 - clamp((gone - 0.16) / 0.16) : 0; const big = 0.99;
+  const snap = bites ? 1 - clamp((gone - 0.16) / 0.16) : 0; const big = 1.12;
   if (sy < 1100) { shine(pen, sx, sy, 300, 'rgba(255,50,20,0.6)'); putDanger(pen, bites ? (gone > 0.34 ? 'snapper-sulks' : 'snapper-0') : 'snapper-3', sx, sy, 0.03, big * (1 + push + snap * 0.14), big * (1 - push - snap * 0.12), { size: 1, hot: gone > 0.34 ? 0 : 1 }); }
   const mood = waiting ? 'alarmed' : gone < 0.24 ? 'terror' : 'full';
   const glance = waiting ? Math.sin(time * 0.9) : -1; const look = glance > 0.55 ? [-0.98, -0.62] : [-0.95, 0.12];
