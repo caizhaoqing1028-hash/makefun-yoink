@@ -158,13 +158,14 @@ export function put(pen, name, x = 0, y = 0, turn = 0, wide = 1, tall = wide) {
   pen.restore();
 }
 
-// ---- the neon edge: the cat's is cyan, and everything that bites burns red
+// ---- the neon edge: the cat's is cyan, everything that bites burns red, and the signs of the house are pink
 const EDGE = 5.5; const GLOW = 26;
+const TUBES = { red: ['#ff2010', '#ff3d22', '#ffc2a6'], pink: ['#ff10b0', '#ff2fc4', '#ffd0f2'] }; // the light, the glass, the hot middle
 const edges = new Map();
 
-/** The outline of a picture as a red-hot tube with its light, painted once for the size it is shown at. */
-function edgeOf(name, size) {
-  const key = `${name} ${size}`; if (edges.has(key)) return edges.get(key);
+/** The outline of a picture as a burning tube with its light, painted once for the size it is shown at. */
+function edgeOf(name, size, tube) {
+  const key = `${name} ${size} ${tube}`; if (edges.has(key)) return edges.get(key); const [light, glass, middle] = TUBES[tube];
   const image = pictures.get(name); const [, , width, height] = frames[name]; const real = size * detail; const room = (EDGE + GLOW) * detail;
   const sheet = newSheet(width * real + room * 2, height * real + room * 2); const brush = sheet.getContext('2d');
   const fat = (radius, color) => { // the picture's shape, grown by `radius`, in one colour
@@ -172,17 +173,19 @@ function edgeOf(name, size) {
     for (let step = 0; step < 24; step += 1) { const angle = (step / 24) * Math.PI * 2; pen.drawImage(image, room + Math.cos(angle) * radius * detail, room + Math.sin(angle) * radius * detail, width * real, height * real); }
     pen.globalCompositeOperation = 'source-in'; pen.fillStyle = color; pen.fillRect(0, 0, shape.width, shape.height); return shape;
   };
-  brush.filter = `blur(${GLOW * 0.4 * detail}px)`; brush.drawImage(fat(EDGE, '#ff2010'), 0, 0); brush.filter = 'none';
-  brush.drawImage(fat(EDGE, '#ff3d22'), 0, 0); brush.drawImage(fat(EDGE * 0.66, '#ffc2a6'), 0, 0); brush.drawImage(fat(EDGE * 0.24, '#ff3d22'), 0, 0);
+  brush.filter = `blur(${GLOW * 0.4 * detail}px)`; brush.drawImage(fat(EDGE, light), 0, 0); brush.filter = 'none';
+  brush.drawImage(fat(EDGE, glass), 0, 0); brush.drawImage(fat(EDGE * 0.66, middle), 0, 0); brush.drawImage(fat(EDGE * 0.24, glass), 0, 0);
   edges.set(key, sheet); return sheet;
 }
 
-/** A picture of something that bites: `size` is how big it is usually shown, `hot` how brightly its edge burns. */
-export function putDanger(pen, name, x, y, turn, wide, tall = wide, { size = 0.5, hot = 1 } = {}) {
+/** A picture with a burning edge, most of all something that bites: `size` is how big it is usually shown, `hot` how brightly the edge burns. */
+export function putDanger(pen, name, x, y, turn, wide, tall = wide, { size = 0.5, hot = 1, tube = 'red' } = {}) {
   if (hot > 0 && pictures.has(name)) {
-    const sheet = edgeOf(name, size); const [left, top, width, height] = frames[name]; const room = (EDGE + GLOW) / size;
+    const sheet = edgeOf(name, size, tube); const [left, top, width, height] = frames[name]; const room = (EDGE + GLOW) / size;
     pen.save(); pen.translate(x, y); if (turn) pen.rotate(turn); pen.scale(wide, tall); pen.globalAlpha *= hot;
     pen.drawImage(sheet, left - room, top - room, width + room * 2, height + room * 2); pen.restore();
   }
   put(pen, name, x, y, turn, wide, tall);
 }
+/** A sign of the house, in its pink tube. */
+export const putSign = (pen, name, x, y, turn, wide) => putDanger(pen, name, x, y, turn, wide, wide, { size: 1, tube: 'pink' });

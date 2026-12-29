@@ -6,7 +6,7 @@ import { COUNTER_Y, PLACES, drawBelts, drawCounter, drawTower } from './8-floors
 import { armLine, drawArm, drawPaw } from './the-arm.js';
 import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders, lightTheWall } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
-import { frameOf, newSheet, pictureOf, put, putDanger, shine, walk } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, put, putDanger, putSign, shine, walk } from './neon-ink.js';
 import { commas, measure, say } from './labels.js';
 import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
@@ -64,8 +64,8 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   for (let index = 0; index < LETTERS.length; index += 1) {
     const [name, x, y, turn] = LETTERS[index]; const late = Math.max(0, gone - 0.05 * index); const fall = 2600 * late * late - 260 * late; const hang = waiting ? Math.sin(time * 1.7 + index * 1.1) * 3 : 0;
     if (y + fall > 1000) continue;
-    shine(pen, x, y + fall, 190, 'rgba(255,150,20,0.42)');
-    put(pen, `letter-${name}`, x, y + hang + fall, turn + late * (index % 2 ? 2.4 : -2.2), 1.02);
+    shine(pen, x, y + fall, 210, 'rgba(255,30,190,0.4)');
+    putSign(pen, `letter-${name}`, x, y + hang + fall, turn + late * (index % 2 ? 2.4 : -2.2), 1.02); // all but the O, which is only sushi
   }
   // the snapper comes up behind the cat's cheek
   const bites = gone > 0.16; const sink = Math.max(0, gone - 0.3); const [sx, sy] = [SNAPPER_AT[0] + Math.sin(time * 47) * 2.4 * tremble, SNAPPER_AT[1] + sink * sink * 2600]; const push = Math.sin(time * 3.1) * 0.012;

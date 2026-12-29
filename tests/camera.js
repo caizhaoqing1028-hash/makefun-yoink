@@ -18,7 +18,7 @@ export const newNight = () => newRun(NIGHT.seed);
 export async function take(picture) {
   const { stepView } = await import('../game/play-screen.js'); const { game, draw, startRun, finish } = window.yoink;
   const look = (run) => { stepView(game.view, run, STEP); game.time += STEP; };
-  if (picture === 'title') { game.screen = 'title'; game.best = 0; game.time = 2.05; for (const belt of game.belts) belt.moved = 60 * game.time; }
+  if (picture === 'title') { game.screen = 'title'; game.since = 1; game.best = 0; game.time = 2.05; for (const belt of game.belts) belt.moved = 60 * game.time; }
   if (picture === 'play') { startRun(NIGHT.seed); game.taught = true; game.thief = thief(); game.time = 0; playNight(game.run, game.thief, NIGHT.shutter, look); game.since = NIGHT.shutter; }
   if (picture === 'over') { playNight(game.run, game.thief, 60, look); game.best = 0; game.night = 0; finish(); game.since = 3; game.time = 1.1; }
   draw();
