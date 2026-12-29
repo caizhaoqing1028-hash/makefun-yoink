@@ -1,11 +1,11 @@
 // Every 12 seconds the lift goes up a level: the belts run faster and something new wants to bite. The first night the
 // lift stops at the same five floors for everybody; after that it stops somewhere else every night.
-import { createRandom } from './random.js';
-import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
-import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { BOMB_WORTH } from './danger-5-bomb-sticks-to-the-arm.js';
 import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
 import { TOY_FROM_BELT, changedOnArrival, isToy, toyDue, toySetsOut } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
+import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
+import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
+import { createRandom } from './random.js';
 
 export const LEVEL_SECONDS = 12;
 export const LEVELS = [

@@ -41,11 +41,11 @@ function culpritPicture(pen, danger, x, y, time) {
 }
 
 /** A quiet word and the loud one that answers it, never wider than `room`. */
-function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556, center = false } = {}) {
+function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556 } = {}) {
   const long = (tall) => measure(quiet, tall, 0.2) + tall * 0.62 + measure(loud, tall * 1.1, 0.23);
-  const tall = Math.min(size, (size * room) / long(size)); const from = center ? x - long(tall) / 2 : x; const low = y + (size - tall) / 2;
-  say(pen, quiet, from, low, tall, '#a9deff', { weight: 0.2 });
-  say(pen, loud, from + measure(quiet, tall, 0.2) + tall * 0.62, low - tall * 0.05, tall * 1.1, color, { weight: 0.23 });
+  const tall = Math.min(size, (size * room) / long(size)); const low = y + (size - tall) / 2;
+  say(pen, quiet, x, low, tall, '#a9deff', { weight: 0.2 });
+  say(pen, loud, x + measure(quiet, tall, 0.2) + tall * 0.62, low - tall * 0.05, tall * 1.1, color, { weight: 0.23 });
 }
 
 /** `age` counts from the moment the picture was taken. */
@@ -55,12 +55,12 @@ export function drawGameOver(pen, result, age, time) {
   const drop = (1 - settle(age / 0.34)) * 240;
   drawCat(pen, PHOTO_X, 392 + drop + lifted(fatness(eaten)) * 0.93, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035, fat: fatness(eaten) });
   if (!caught) put(pen, 'shades', PHOTO_X, 378 + drop, Math.sin(time * 1.6) * 0.035, 1.05);
-  // the board in its paws: who it is and what it did
+  // the board in its paws: who it is
   const by_ = 668 + drop * 1.4; const rank = rankOf(score); const name = RANKS[rank][1];
   put(pen, 'slate', PHOTO_X, by_, 0.02, 1.16, 1.2);
   pen.save(); pen.translate(PHOTO_X, by_ + 4); pen.rotate(0.02);
-  const tall = Math.min(46, (46 * 330) / measure(name, 46, 0.25));
-  say(pen, name, -36, -22 - tall / 2, tall, '#ffd84a', { align: 0.5, weight: 0.25 }); pair(pen, 'STOLE', `${eaten} SNACKS`, '#ffffff', -36, 26, { size: 32, room: 326, center: true });
+  const words = name.split(' '); const tall = Math.min(58, (58 * 312) / Math.max(...words.map((word) => measure(word, 58, 0.26))));
+  words.forEach((word, line) => say(pen, word, -31, -66 + line * 68, tall, line ? '#ffd84a' : '#ffffff', { align: 0.5, weight: 0.26 }));
   pen.restore();
   put(pen, 'cat-grip', PHOTO_X - 178, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', PHOTO_X + 178, by_ - 90, 0.12, 0.74);
   if (caught) culpritPicture(pen, by, 1172, 684 + drop * 1.8, time);
@@ -80,8 +80,8 @@ export function drawGameOver(pen, result, age, time) {
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-  say(pen, 'AGAIN!', 356 + slide(0.1), fresh ? 660 : 682, 60, '#ffffff', { weight: 0.24 });
-  if (fresh) say(pen, `${fresh} NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 358 + slide(0.12), 733, 31, '#6ff2ff', { weight: 0.22 });
+  say(pen, 'AGAIN!', 356 + slide(0.1), fresh ? 654 : 682, 60, '#ffffff', { weight: 0.24 });
+  if (fresh) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 358 + slide(0.12), 730, 37, '#6ff2ff', { weight: 0.23 });
   // over the photograph: how it ended
   const [first, last] = caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!']; const lift = (1 - settle((age - 0.1) / 0.24)) * -240;
   shout(pen, first, 956, 46 + lift, 36, { face: '#ffffff', side: '#3a1a90', turn: 0.02 });

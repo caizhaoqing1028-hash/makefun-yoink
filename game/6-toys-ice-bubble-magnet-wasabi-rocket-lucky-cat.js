@@ -2,11 +2,11 @@
 // behind it, and goes off as soon as it is home: ICE freezes everything that bites, a BUBBLE round the arm bursts between
 // the teeth, the MAGNET pulls in the sushi from far and near, WASABI breath fries the fish that were after the arm, so that
 // they are food, a ROCKET makes the paw faster than any teeth, and the LUCKY CAT turns all the sushi to gold.
+import { lightLeaves } from './danger-6-searchlight-hunts-the-arm.js';
+import { mamaSleeps } from './danger-7-mama-wakes-from-the-noise.js';
 import { ARM_Y, BELT_WIDE, BELTS, BELT_LEFT, TOP_EDGE, beltX } from './sushi-bar.js';
 import { GOLD_WORTH, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LEVELS, LEVEL_SECONDS } from './5-levels-each-faster-with-a-new-danger.js';
-import { lightLeaves } from './danger-6-searchlight-hunts-the-arm.js';
-import { mamaSleeps } from './danger-7-mama-wakes-from-the-noise.js';
 import { bitesIn } from './danger-1-snapper-bites.js';
 import { goldLandsIn } from './a-row-of-gold-teeth-right-behind.js';
 import { put, shine } from './neon-ink.js';

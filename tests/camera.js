@@ -20,7 +20,7 @@ export async function take(picture) {
   const look = (run) => { stepView(game.view, run, STEP); game.time += STEP; };
   if (picture === 'title') { game.screen = 'title'; game.best = 0; game.time = 2.05; for (const belt of game.belts) belt.moved = 60 * game.time; }
   if (picture === 'play') { startRun(NIGHT.seed); game.taught = true; game.thief = thief(); game.time = 0; playNight(game.run, game.thief, NIGHT.shutter, look); game.since = NIGHT.shutter; }
-  if (picture === 'over') { playNight(game.run, game.thief, 60, look); game.best = 0; finish(); game.since = 3; game.time = 1.1; }
+  if (picture === 'over') { playNight(game.run, game.thief, 60, look); game.best = 0; game.night = 0; finish(); game.since = 3; game.time = 1.1; }
   draw();
   return picture;
 }

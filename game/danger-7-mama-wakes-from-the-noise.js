@@ -95,7 +95,7 @@ function awakeAt(mama, time) { const age = STARES - mama.stares; const size = 1 
 /** While she wakes her look burns through whatever rides past in front of it. */
 export function drawMamaLook(pen, mama, time) {
   const face = faceOf(mama); if (mama.stares > 0 || !face) return; const y = faceAt(mama, time); const grow = growOf(mama);
-  pen.save(); pen.globalAlpha = 0.7 * face; pen.beginPath(); for (const side of [-1, 1]) { pen.moveTo(MIDDLE + side * 178 * grow + 128, y - 104 * grow); pen.ellipse(MIDDLE + side * 178 * grow, y - 104 * grow, 128, 84, 0, 0, Math.PI * 2); } pen.clip();
+  pen.save(); pen.globalAlpha = 0.92 * face; pen.beginPath(); for (const side of [-1, 1]) { pen.moveTo(MIDDLE + side * 178 * grow + 128, y - 104 * grow); pen.ellipse(MIDDLE + side * 178 * grow, y - 104 * grow, 128, 84, 0, 0, Math.PI * 2); } pen.clip();
   put(pen, 'mama-awake', MIDDLE, y, Math.sin(time * 31) * 0.008, grow); pen.restore();
 }
 

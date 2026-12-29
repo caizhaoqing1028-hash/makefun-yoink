@@ -1,8 +1,8 @@
 // YOINK! One key. Title, 60 seconds of play, police photo, and the same key starts again.
 // The rules, in the order to read them:
 import './longer-arm-bigger-haul-bigger-risk.js';
-import './a-close-call-doubles-the-haul.js';
 import './last-10-seconds-pay-double.js';
+import './a-close-call-doubles-the-haul.js';
 import './5-levels-each-faster-with-a-new-danger.js';
 import './a-row-of-gold-teeth-right-behind.js';
 import './danger-1-snapper-bites.js';
