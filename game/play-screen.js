@@ -65,12 +65,13 @@ export function dangerIn(run) {
 }
 
 /** How many seconds before it strikes each danger begins to show on the arm, and how far to either side. */
-const SHOWS = { snapper: [1.1, 92], bomb: [1.1, 92], searchlight: [0.9, 40], mama: [1.6, 700], swordfish: [1.15, 92], octopus: [0.85, 56], chef: [1.25, 700] };
-/** Where on the arm something is about to strike, and how nearly. The arm shows it in red, and in gold when now is the moment. */
+const SHOWS = { snapper: [1.1, 92], bomb: [1.1, 92], searchlight: [0.9, 40], swordfish: [1.15, 92], octopus: [0.85, 56], chef: [1.25, 700] };
+/** Where on the arm something is about to strike, and how nearly. The arm shows it in red, and in gold when now is the moment.
+ *  Mama is left out: between her teeth the whole arm keeps the cat's own colour, and her face says the rest. */
 export function heatOnArm(run, golden = null) {
-  return strikesOn(run).map(({ danger, x, soon, at }) => {
+  return strikesOn(run).filter(({ danger }) => danger !== 'mama').map(({ danger, x, soon, at }) => {
     const [from, half] = SHOWS[danger]; const now = golden?.danger === danger && golden.x === x;
-    return { x: at[0], half, glows: danger === 'mama' ? (now ? 0.16 : 0.1) : 1, golden: now, left: now ? golden.left : 0, heat: now ? 1 : Math.max(0, 1 - Math.max(0, soon) / from) ** 0.7 };
+    return { x: at[0], half, golden: now, left: now ? golden.left : 0, heat: now ? 1 : Math.max(0, 1 - Math.max(0, soon) / from) ** 0.7 };
   });
 }
 
@@ -481,7 +482,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const squash = view.squash.at;
   if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });
-  const hot = face ? [] : heatOnArm(run, view.golden); // between her teeth the arm stays the cat's own colour, all of it, and brighter than ever
+  const hot = heatOnArm(run, view.golden);
   if (face) shadeUnderArm(pen, view.line, face * 1.6);
   drawArm(pen, view.line, 1.2, hot, 1 + 2.4 * face); if (face) shine(pen, run.arm.paw - 30, armHeightAt(view.line, run.arm.paw), 190, 'rgba(46,230,255,0.85)', face);
   drawHaul(pen, run, view);

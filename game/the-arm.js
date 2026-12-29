@@ -45,7 +45,7 @@ export function drawArm(pen, line, wide = 1, hot = [], light = 1) {
   pen.beginPath(); line.forEach(([x, y], index) => (index ? pen.lineTo(x, y) : pen.moveTo(x, y)));
   for (let step = 0; step < 12; step += 1) { pen.strokeStyle = `rgba(40,190,255,${(0.012 + step * 0.0042) * light})`; pen.lineWidth = (118 - step * 4.6) * wide; pen.stroke(); }
   pen.restore();
-  for (const { x, heat, half, golden, glows = 1 } of hot) if (heat > 0.02) shine(pen, x, armHeightAt(line, x), half * (golden ? 2.1 : 1.7), golden ? 'rgba(255,196,40,0.95)' : 'rgba(255,44,20,0.95)', heat * glows, 0.8);
+  for (const { x, heat, half, golden } of hot) if (heat > 0.02) shine(pen, x, armHeightAt(line, x), half * (golden ? 2.1 : 1.7), golden ? 'rgba(255,196,40,0.95)' : 'rgba(255,44,20,0.95)', heat, 0.8);
   for (const [x, y, angle] of line) {
     const [heat, color] = heatAt(x); const warm = Math.min(1, Math.max(0, (heat - 0.12) / 0.3)); const tint = CYAN.map((part, index) => Math.round(part + (color[index] - part) * warm));
     pen.save(); pen.translate(x, y); pen.rotate(angle + Math.PI); pen.fillStyle = `rgb(${tint})`; pen.fillRect(-3.6, -HALF * wide, 7.2, HALF * 2 * wide); pen.restore();

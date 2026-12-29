@@ -9,6 +9,7 @@ import { BOMB_WORTH, blowsIn, fuseSeconds } from '../game/danger-5-bomb.js';
 import { lightEdge, spotsIn } from '../game/danger-6-searchlight.js';
 import { wakesIn } from '../game/danger-7-mama.js';
 import { ARM_Y, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
+import { heatOnArm } from '../game/play-screen.js';
 import { play, watchful } from './players.mjs';
 
 const STEP = 1 / 120;
@@ -72,6 +73,12 @@ test('mama: every piece opens her eyes a little more, and she sees whoever is st
   let last = 0; for (let piece = 0; piece < howOften(run, 'mama') - 1; piece += 1) { lay(run, piece % 4, 'sushi', 100); run.riders.at(-1).y = ARM_Y; stepRun(run, STEP, true); assert.ok(run.mama.noise > last); last = run.mama.noise; assert.equal(wakesIn(run), Infinity); }
   lay(run, 1, 'sushi', 100); run.riders.at(-1).y = ARM_Y; stepRun(run, STEP, true); assert.ok(wakesIn(run) > 3 * goldenSeconds(run), 'three beats, and the way home'); assert.equal(seen(run, 'mama-stirs').length, 1);
   until(run, true, (r) => seen(r, 'bite').length > 0); assert.equal(seen(run, 'bite')[0].danger, 'mama'); assert.equal(run.lives, 2);
+});
+
+test('mama: when she wakes only her face says so, and a snapper that is nearer still glows on the arm', () => {
+  const run = on('bedroom'); until(run, true, (r) => r.arm.paw <= PAW_FULL); run.mama.wakes = run.mama.takes = 0.9; stepRun(run, STEP, true); assert.ok(wakesIn(run) < 1); assert.deepEqual(heatOnArm(run), []);
+  run.riders.push({ kind: 'snapper', belt: 2, y: ARM_Y - 190, worth: 0, look: 0, id: 901 }); stepRun(run, STEP, true);
+  const [spot, ...more] = heatOnArm(run); assert.equal(more.length, 0); assert.ok(Math.abs(spot.x - beltX(2)) < 40 && spot.heat > 0.2 && spot.half < 200, JSON.stringify(spot));
 });
 
 test('mama: with the arm at home she sees nobody and nods off again; an arm that comes out while she looks is bitten', () => {
