@@ -6,13 +6,13 @@ import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { mostUrgent, nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
 import { FLOORS, LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawRocket, drawToyClock, isSafe, isToy } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
-import { drawSnapper } from './danger-1-snapper.js';
+import { bitesIn, drawSnapper } from './danger-1-snapper.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish.js';
 import { drawOctopus, drawTurns } from './danger-3-octopus.js';
 import { chopsIn, drawChef, drawChefHimself } from './danger-4-chef.js';
 import { drawBomb, drawRidingBomb, fuseSeconds } from './danger-5-bomb.js';
 import { drawSearchlight } from './danger-6-searchlight.js';
-import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceAt, faceOf, wakesIn } from './danger-7-mama.js';
+import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceOf, wakesIn } from './danger-7-mama.js';
 import { armHeightAt, armLine, drawArm, drawFire, drawPaw, shadeUnderArm } from './the-arm.js';
 import { COUNTER_Y, LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './8-floors-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
@@ -91,9 +91,9 @@ const ringOf = (left) => RING.shut + RING.beat * left;
  * teeth. Beside it stands what the close call will multiply the haul by. */
 function drawRing(pen, run, view) {
   const { ring: now } = view; if (!now) return;
-  const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x); const whole = now.by === 'mama'; // hers goes round the whole of her
-  const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); if (whole) pen.ellipse(0, 0, 376 + 0.62 * size, 288 + 0.58 * size, 0, 0, Math.PI * 2); else pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); } };
-  pen.save(); if (whole) { pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); } pen.translate(now.x, whole ? faceAt(run.mama, view.time) + 30 : y);
+  const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x); const whole = now.by === 'mama'; // she wants the whole arm: the ring goes with the paw
+  const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); pen.arc(0, 0, whole ? size + 68 : size, 0, Math.PI * 2); pen.stroke(); } };
+  pen.save(); if (whole) pen.translate(run.arm.paw - 8, armHeightAt(view.line, run.arm.paw)); else pen.translate(now.x, y);
   if (golden) circle(ringOf(now.left) + 34 * pop, [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]);
   else {
     pen.globalAlpha = Math.min(1, (RING.beats - now.left) * 2.2);
@@ -339,8 +339,8 @@ export function twinkle(pen, x, y, time) {
 
 /** The haul sits on the arm as a tidy row, shoulder to shoulder, each piece near the belt it came from. */
 function rowOf(load, paw) {
-  const row = load.map((piece) => ({ piece, x: piece.x })).sort((a, b) => a.x - b.x); const from = Math.min(paw + 66, BELT_RIGHT - 50); const to = BELT_RIGHT + 6;
-  const gap = Math.min(94, (to - from) / Math.max(1, row.length - 1));
+  const row = load.map((piece) => ({ piece, x: piece.x })).sort((a, b) => a.x - b.x); const from = Math.min(paw + 96, BELT_RIGHT - 50); const to = BELT_RIGHT + 6;
+  const gap = Math.min(116, (to - from) / Math.max(1, row.length - 1));
   for (let round = 0; round < 12; round += 1) {
     for (let index = 1; index < row.length; index += 1) { const lack = gap - (row[index].x - row[index - 1].x); if (lack > 0) { row[index].x += lack / 2; row[index - 1].x -= lack / 2; } }
     row.forEach((spot, index) => { spot.x = Math.min(to - (row.length - 1 - index) * gap, Math.max(from + index * gap, spot.x)); });
@@ -469,16 +469,17 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.mama) drawMamaEyes(pen, run.mama, view.time, run.arm.paw);
   const face = run.mama ? faceOf(run.mama) : 0; // while she wakes nothing else matters, and nothing else is seen
   pen.save(); pen.globalAlpha = 1 - 0.96 * face; drawTrails(pen, run); if (run.row) drawGoldRow(pen, run, view); drawRiders(pen, run, view); pen.restore();
+  if (run.mama) drawMamaLook(pen, run.mama, view.time);
   const iced = run.toys.on === 'ice' ? (run.toys.left < 1 ? 2 : 1) : 0;
   const near = (rider) => !iced && rider.kind === 'snapper' && Math.abs(rider.y - ARM_Y) < 150 * BIG && armCrosses(run.arm, beltX(rider.belt)) || rider.bit;
-  for (const rider of run.riders) if (rider.kind === 'snapper' && !near(rider)) { pen.save(); if (rider.done) pen.globalAlpha = 1 - 0.96 * face; for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer, iced); pen.restore(); }
+  for (const rider of run.riders) if (rider.kind === 'snapper' && !near(rider)) { pen.save(); if (rider.done || face && bitesIn(run, rider) > wakesIn(run) + 0.1) pen.globalAlpha = 1 - 0.96 * face; for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer, iced); pen.restore(); }
   drawFrost(pen, view.cold, view.time, COUNTER_Y);
   if (run.octopus) drawOctopus(pen, run.octopus, view.time);
   if (run.light) drawSearchlight(pen, run.light, view.time);
   if (run.chef) drawChefHimself(pen, run.chef, view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'fish');
-  if (run.mama) { drawMamaLook(pen, run.mama, view.time); drawMamaAwake(pen, run.mama, view.time); }
-  const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
+  if (run.mama) drawMamaAwake(pen, run.mama, view.time);
+    const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
   if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });

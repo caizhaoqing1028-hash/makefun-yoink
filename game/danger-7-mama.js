@@ -53,7 +53,7 @@ export function stepMama(run, dt, strike, pieces) {
 
 const MIDDLE = 440;
 /** Her mouth is this far below her middle: when she wakes she comes up until it is level with the arm. */
-const MOUTH_LOW = 142; const AWAKE_Y = ARM_Y - MOUTH_LOW; const ASLEEP_Y = 436;
+const MOUTH_LOW = 147; const AWAKE_Y = ARM_Y - MOUTH_LOW; const ASLEEP_Y = 436;
 const EYES = [-162, 162]; const EYE_HIGH = 116;
 const ease = (part) => { const at = Math.max(0, Math.min(1, part)); return at * at * (3 - 2 * at); };
 const stirs = (mama) => (mama.wakes < Infinity ? 1 - mama.wakes / mama.takes : 0);
@@ -61,15 +61,16 @@ const heightOf = (mama, time) => ASLEEP_Y + Math.sin(((mama.breath / BREATH) * 2
 
 /** Her face comes out of the dark while she wakes, 0 to 1. The belts in front of it get out of the way of the light. */
 export const faceOf = (mama) => ease(stirs(mama) * 2.2);
-const growOf = (mama) => 0.96 + 0.07 * stirs(mama);
-export const faceAt = (mama, time) => heightOf(mama, time) - 14;
+/** Reared up, narrow and tall with her jaws wide apart, until she strikes. */
+const growOf = (mama) => [0.85 + 0.05 * stirs(mama), 0.96 + 0.05 * stirs(mama)];
+const faceAt = (mama, time) => heightOf(mama, time) - 14;
 
 /** Both rows of teeth, `shut` from 0 to 1, and the lips that come along with them. */
-const JAW = 96; const LIPS = [292, 148];
-function drawJaws(pen, x, y, shut, turn, size) {
-  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(size, size); const way = JAW * shut;
+const JAW = 118; const LIPS = [292, 168];
+function drawJaws(pen, x, y, shut, turn, wide, tall = wide) {
+  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); const way = JAW * shut;
   if (way > 2) {
-    const mouth = (up, wide = 0) => pen.ellipse(0, MOUTH_LOW + up, LIPS[0] + wide, LIPS[1] + wide, 0, 0, Math.PI * 2);
+    const mouth = (up, more = 0) => pen.ellipse(0, MOUTH_LOW + up, LIPS[0] + more, LIPS[1] + more, 0, 0, Math.PI * 2);
     pen.save(); pen.beginPath(); mouth(0, 4); pen.clip();
     for (const up of [way, -way]) { pen.beginPath(); pen.rect(-330, -40, 660, 380); mouth(up); pen.fillStyle = '#c4120e'; pen.fill('evenodd'); pen.beginPath(); mouth(up); pen.strokeStyle = '#ff4a34'; pen.lineWidth = 12; pen.stroke(); }
     pen.restore();
@@ -77,11 +78,16 @@ function drawJaws(pen, x, y, shut, turn, size) {
   put(pen, 'mama-teeth-low', 0, -way); put(pen, 'mama-teeth-up', 0, way); pen.restore();
 }
 
+function drawFace(pen, mama, time) {
+  const wakes = stirs(mama); const [wide, tall] = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = Math.max(1 - ease(wakes * 2.1), 0.5 * ease((wakes - 0.8) / 0.2));
+  putDanger(pen, 'mama-awake', MIDDLE, at, turn, wide, tall, { size: 0.5 }); drawJaws(pen, MIDDLE, at, shut, turn, wide, tall);
+}
+
 /** Asleep: a hill in the dark, seen through the belts. When she stirs the hill turns into a face. */
 export function drawMamaAsleep(pen, mama, time) {
   if (mama.stares > 0) return; const swell = 1 + 0.014 * Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI); const y = heightOf(mama, time); const face = faceOf(mama);
   pen.save(); pen.globalAlpha = 0.8 * (1 - face); if (face < 1) put(pen, 'mama-asleep', MIDDLE, y, 0, swell, 2 - swell);
-  if (face > 0) { pen.globalAlpha = face; shine(pen, MIDDLE, ARM_Y - 30, 600, 'rgba(255,44,20,0.9)', 0.75 * face); const grow = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = Math.max(1 - ease(stirs(mama) * 2.1), 0.5 * ease((stirs(mama) - 0.58) / 0.42)); putDanger(pen, 'mama-awake', MIDDLE, at, turn, grow, grow, { size: 0.5 }); drawJaws(pen, MIDDLE, at, shut, turn, grow); }
+  if (face > 0) { pen.globalAlpha = face; shine(pen, MIDDLE, ARM_Y - 30, 600, 'rgba(255,44,20,0.9)', 0.75 * face); drawFace(pen, mama, time); }
   pen.restore();
 }
 
@@ -106,11 +112,9 @@ export function drawMamaEyes(pen, mama, time, paw) {
 const jaws = (mama) => { const age = STARES - mama.stares; return age < 0.1 ? 1 - age / 0.1 * 0.2 : age < 0.2 ? 0.8 : Math.max(0, 0.8 - (age - 0.2) / 0.14); }; // shut on whatever was there, then wide open
 function awakeAt(mama, time) { const age = STARES - mama.stares; const size = 1 + 0.22 * Math.max(0, 1 - age / 0.13) - 0.1 * ease(1 - mama.stares / 0.22); return [MIDDLE + Math.sin(time * 3) * 8, AWAKE_Y + 130 * ease(1 - mama.stares / 0.22), size]; }
 
-/** While she wakes her look burns through whatever rides past in front of it. */
+/** While she wakes she comes out in front of the belts; what can still bite rides past in front of her. */
 export function drawMamaLook(pen, mama, time) {
-  const face = faceOf(mama); if (mama.stares > 0 || !face) return; const y = faceAt(mama, time); const grow = growOf(mama);
-  pen.save(); pen.globalAlpha = 0.92 * face; pen.beginPath(); for (const side of [-1, 1]) { pen.moveTo(MIDDLE + side * 178 * grow + 128, y - 104 * grow); pen.ellipse(MIDDLE + side * 178 * grow, y - 104 * grow, 128, 84, 0, 0, Math.PI * 2); } pen.clip();
-  put(pen, 'mama-awake', MIDDLE, y, Math.sin(time * 31) * 0.008, grow); pen.restore();
+  const face = faceOf(mama); if (mama.stares > 0 || !face) return; pen.save(); pen.globalAlpha = face * face; drawFace(pen, mama, time); pen.restore();
 }
 
 /** Awake: all of a sudden the whole room is Mama. */

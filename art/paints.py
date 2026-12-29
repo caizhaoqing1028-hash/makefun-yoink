@@ -60,7 +60,7 @@ MIX = {
     'eye glass': eye_glass,
     'red': lambda: stuff('red', '#ff2418', rough=0.26, coat=0.75, edge='#ff7a3a', edge_power=2.6, edge_from=0.55, second=('#c4062c', 0.5, -1.9), glow=0.2, glow_color='#ff1a14'),
     'red dull': lambda: stuff('red dull', '#8e2a5e', rough=0.45, coat=0.3, edge='#c45a9a', edge_power=0.8, edge_from=0.6),
-    'throat': lambda: stuff('throat', '#3a0228', rough=0.6, coat=0.1, glow=0.05, glow_color='#5a0030'),
+    'throat': lambda: stuff('throat', '#12000e', rough=0.8, coat=0.0, glow=0.02, glow_color='#3a0020'),
     'gum': lambda: stuff('gum', '#6a0230', rough=0.4, coat=0.5, glow=0.1),
     'steel': lambda: stuff('steel', '#ffd8d0', rough=0.16, coat=0.4, metal=0.85, edge='#ff5a3a', edge_power=2.0, edge_from=0.5),
     'hot steel': lambda: stuff('hot steel', '#ff9a90', rough=0.2, coat=0.6, metal=0.55, edge='#ff3a1e', edge_power=3.0, edge_from=0.35, glow=0.28, glow_color='#ff3a2a'),

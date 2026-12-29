@@ -263,6 +263,7 @@ def bedroom():
 
 MAMA_EYE = (1.62, 0.92)
 MAMA_MOUTH = (-1.42, 2.95, 1.5)  # its middle, half its width, half its height
+MAMA_GAPE = (-1.47, 2.95, 1.7)  # awake: as wide open as it goes, so that a whole arm fits in without touching a tooth
 
 
 def mama(awake=False, part='face'):
@@ -272,17 +273,18 @@ def mama(awake=False, part='face'):
         skin = paint('red')
     else:
         skin = stuff('mama asleep', '#4a1048', rough=0.4, coat=0.4, edge='#ff3f6e', edge_power=1.5, edge_from=0.5, second=('#22083a', 0.4, -0.6))
-    mid, wide, tall = MAMA_MOUTH
-    deep = lambda x, z: -2.6 * math.sqrt(max(0.02, 1 - (x / 3.95) ** 2 - ((z + 0.3) / 3.0) ** 2))
+    mid, wide, tall = MAMA_GAPE if awake else MAMA_MOUTH
+    middle, high = (-0.48, 3.22) if awake else (-0.3, 3.0)  # her jaw drops
+    deep = lambda x, z: -2.6 * math.sqrt(max(0.02, 1 - (x / 3.95) ** 2 - ((z - middle) / high) ** 2))
     if part == 'face':
-        face = solid('face', lambda w: ball(w, (0, 0, -0.3), (3.95, 2.6, 3.0), rings=72), skin, root)
+        face = solid('face', lambda w: ball(w, (0, 0, middle), (3.95, 2.6, high), rings=72), skin, root)
         if awake:
             hole = solid('hole', lambda w: ball(w, (0, -2.1, mid), (wide, 2.2, tall), rings=48), paint('throat'), root)
             cut = face.modifiers.new('mouth', 'BOOLEAN')
             cut.object, cut.operation, cut.material_mode = hole, 'DIFFERENCE', 'TRANSFER'
             hole.hide_render = True
             solid('throat', lambda w: ball(w, (0, 0.2, mid), (wide * 0.98, 0.6, tall * 0.98), rings=40), paint('throat'), root)
-            solid('tongue', lambda w: ball(w, (0.2, -1.2, mid - tall * 0.66), (1.5, 0.9, 0.5), rings=32), paint('pink'), root)
+            solid('tongue', lambda w: ball(w, (0.2, -1.0, mid - tall * 0.8), (1.5, 0.9, 0.42), rings=32), stuff('mama tongue', '#8a1440', rough=0.35, coat=0.6), root)
             tube('lip', [[(math.cos(a) * wide, deep(math.cos(a) * wide, math.sin(a) * tall + mid) - 0.04, math.sin(a) * tall + mid) for a in [TAU * i / 96 for i in range(97)]]], 0.2, skin, root)
         else:
             mouth = smooth_line([(-1.5, 0, -1.3), (-0.9, 0, -1.52), (-0.3, 0, -1.4), (0.35, 0, -1.54), (1.0, 0, -1.42), (1.6, 0, -1.2)])
@@ -327,7 +329,7 @@ def mama(awake=False, part='face'):
                 t = (i - (count - 1) / 2) / ((count - 1) / 2)
                 x = t * wide * 0.86
                 z = side * tall * math.sqrt(max(0, 1 - (x / wide) ** 2)) + mid
-                long = (0.76 if part == 'up' else 0.98) - abs(t) * 0.24  # the upper row ends above the food on the arm
+                long = (0.62 if part == 'up' else 0.8) - abs(t) * 0.2  # both rows stay clear of the arm and the food on it
                 horn(w, (x, deep(x, z) - 0.12, z + side * 0.06), (x * 0.96, deep(x, z) - 0.5, z - side * long), fat, 0.02, 1.0, 40)
         solid('teeth', teeth, paint('white'), root)
     return root
