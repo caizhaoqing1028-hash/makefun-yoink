@@ -98,7 +98,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
     for (const [y, words, size, color] of [[461, 'HOLD TO STEAL SUSHI', 36, '#ffffff'], [509, 'LET GO BEFORE', 45, '#ffd84a'], [564, 'THE BITE!', 52, '#ff765a']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
     shine(pen, keyX, 682, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 675 + press, 0, 1.46, 0.92); say(pen, 'PRESS SPACE', keyX, 656 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
     drawClock(pen, 486 + slide, 680, 0.74, RUN_SECONDS); say(pen, 'SEC', 544 + slide, 662, 36, '#ffffff', { weight: 0.22 });
-    let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 762, 29, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 29, 0.24) + 12; say(pen, what, at, 762, 29, '#b9c6ff', { weight: 0.21 }); at += measure(what, 29, 0.21) + 58; }
+    let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 762, 29, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 29, 0.24) + 12; say(pen, what, at, 762, 29, '#ccd6ff', { weight: 0.21 }); at += measure(what, 29, 0.21) + 58; }
     if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
   return go;

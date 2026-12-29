@@ -64,6 +64,7 @@ export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0, healed =
   say(pen, commas(shown), 34, 46 - hop * 3, 60 + hop * 6, hop > 0.15 || record ? '#ffe36a' : '#ffffff', { weight: 0.22, space: 0.16 });
   // the seconds, the biggest thing up here after the score
   const beat = rush ? Math.max(0, 1 - (1 - (left % 1)) * 3) * 0.16 : 0;
+  say(pen, 'TIME', CLOCK_AT[0] - 72, 8, 29, rush ? '#ffd84a' : '#c4d0ff', { align: 1, weight: 0.21, space: 0.2 });
   drawClock(pen, CLOCK_AT[0], CLOCK_AT[1], 1 + beat, left, { rush });
   drawSpark(pen, left, time);
   levelLamps(pen, 702, 14, run.level, 54, 24);
