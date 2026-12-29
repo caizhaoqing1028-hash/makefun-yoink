@@ -226,7 +226,7 @@ function hatInTheAir(view) {
 /** The score has gone past something: the next rank, or the best night so far. It is said on the counter, out of the way. */
 function callOut(view, hear) {
   const rank = rankOf(view.shown);
-  if (rank > view.rank) { view.rank = rank; view.plates.push({ text: `${RANKS[rank][1]}!`, age: 0 }); view.hatted = 0; view.squash.kick(4); }
+  if (rank > view.rank) { view.rank = rank; view.plates.push({ text: `${RANKS[rank][1]}!`, age: 0 }); view.hatted = 0; view.squash.kick(4); hear({ type: 'hat' }); if (!(view.danger?.soon < 1)) setMood(view, 'happy', 0.6); }
   if (view.best && !view.record && view.shown > view.best) { view.record = true; view.plates.push({ text: 'NEW BEST!', age: 0 }); }
   const [plate] = view.plates; if (!plate || view.banner) return;
   if (!plate.age) hear({ type: 'plate', rank: view.rank, record: plate.text === 'NEW BEST!' });
@@ -248,7 +248,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   const waiting = view.sums.reduce((total, sum) => total + sum.paid, 0); const target = run.score - waiting;
   view.shown = view.shown < target ? Math.min(target, view.shown + Math.max(60, (target - view.shown) * 14) * dt + (target - view.shown > 5 ? 0 : 5)) : target;
   view.hop = Math.max(0, view.hop - dt * 3.4);
-  callOut(view, hear); view.hatted += dt; view.struck += dt;
+  callOut(view, hear); view.hatted += dt; if (view.rank && view.struck < 0.9 && view.struck + dt >= 0.9) hear({ type: 'hat', back: true }); view.struck += dt;
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);

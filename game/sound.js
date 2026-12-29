@@ -147,6 +147,10 @@ const SOUNDS = {
     const up = lift() * 2 ** (CLIMB[times - 2] / 12); const ear = earOf(x); note({ hz: 2093 * up, long: 0.2, loud: 0.3, shape: 'sine', soft: 0.001, ear }); note({ hz: 3136 * up, at: 0.03, long: 0.16, loud: 0.14, shape: 'sine', soft: 0.001, ear }); }, // ting: now
   cooled: () => { breath({ hz: 1500, to: 260, long: 0.3, loud: 0.12 }); },
   burp: ({ count }) => burp(count),
+  hat: ({ back }) => { // it whistles down, and lands with a puff
+    const at = back ? 0 : 0.2; if (!back) note({ hz: 1500, to: 520, long: 0.2, loud: 0.1, shape: 'sine', soft: 0.02, ear: 0.5 });
+    breath({ hz: 620, to: 170, at, long: 0.09, loud: back ? 0.3 : 0.5, kind: 'lowpass', ear: 0.5 }); note({ hz: 330, to: 215, at, long: 0.09, loud: back ? 0.16 : 0.28, ear: 0.5 });
+  },
   plate: ({ record }) => { (record ? [0, 7, 12, 16, 19, 24] : [7, 12, 19]).forEach((step, index, all) => note({ hz: pitch(step, 440), at: index * 0.075, long: index === all.length - 1 ? 0.45 : 0.14, loud: 0.17, shape: 'triangle' })); },
   empty: () => { stopStretch(); note({ hz: 220, to: 150, long: 0.12, loud: 0.1 }); },
   miss: ({ danger, x }) => { if (danger === 'snapper') { const ear = earOf(x); breath({ hz: 2600, to: 700, long: 0.06, loud: 0.4, ear }); note({ hz: 420, to: 150, long: 0.07, loud: 0.22, shape: 'square', low: 1800, ear }); } },
