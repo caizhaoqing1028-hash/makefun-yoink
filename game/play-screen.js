@@ -199,7 +199,7 @@ function feelEvent(view, run, event) {
       break;
     }
     case 'level': view.fresh = 1; view.before = view.place; view.place = PLACES[run.floors[event.level]]; view.lift = 0; view.since = 0; view.banner = { big: `LEVEL ${event.level + 1}`, small: FLOORS[run.floors[event.level]].adds, age: 0 }; jolt(feel, 5); break;
-    case 'last-rush': view.fresh = 1; view.place = LIT_VAULT; view.lights = 0; view.banner = { big: 'LAST 10!', small: 'SUSHI PAYS DOUBLE', age: 0, gold: true }; jolt(feel, 8, 0.4, '#ffd84a'); break;
+    case 'last-rush': view.fresh = 1; view.place = LIT_VAULT; view.lights = 0; view.banner = { big: 'LAST 10!', small: 'FOOD PAYS DOUBLE', age: 0, gold: true }; jolt(feel, 8, 0.4, '#ffd84a'); break;
     case 'turn': burst(feel, 'spark', beltX(event.belt), ARM_Y, 18, { speed: 700, life: 0.5 }); break;
     default: break;
   }

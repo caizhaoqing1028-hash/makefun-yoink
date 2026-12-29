@@ -1,5 +1,5 @@
-// What the banners say about the toys is what they do: "nothing can bite", "let them bite", "sushi flies to you", "the
-// teeth are fried", "faster than teeth", "all sushi is gold".
+// What the banners say about the toys is what they do: "nothing can bite", "let them bite", "food flies to you", "the
+// teeth are fried", "faster than teeth", "all food is gold".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';

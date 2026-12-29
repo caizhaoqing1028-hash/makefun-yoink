@@ -57,9 +57,10 @@ function finish() {
   const { run } = game; const record = run.score > game.best;
   if (record) { game.best = run.score; keep(BEST_KEY, run.score); }
   game.night += 1; keep(NIGHT_KEY, game.night);
-  game.result = { score: run.score, best: game.best, record, eaten: run.eaten, bestHaul: run.bestHaul, bestCount: run.bestCount, how: run.over, by: run.by };
+  game.next = tonight(); const fresh = game.next.floors.filter((floor) => !run.floors.includes(floor)).length;
+  game.result = { fresh, score: run.score, best: game.best, record, eaten: run.eaten, bestHaul: run.bestHaul, bestCount: run.bestCount, how: run.over, by: run.by };
   go('over'); hear({ type: 'photo', how: run.over, record }); playMusic('later');
-  tell(`Game over. Score ${run.score}. Best ${game.best}. Press Space to play again.`);
+  tell(`Game over. Score ${run.score}. Best ${game.best}. ${fresh ? `The next night has ${fresh} new floors. ` : ''}Press Space to play again.`);
 }
 
 function update(dt) {

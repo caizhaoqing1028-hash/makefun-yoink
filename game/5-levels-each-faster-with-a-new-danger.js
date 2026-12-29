@@ -15,6 +15,8 @@ export const LEVELS = [
   { belt: 240, wave: 1.8, fish: [1, 2, 2], sushi: [156, 310], gold: 0.5 },
   { belt: 264, wave: 1.75, fish: [1, 2, 2], sushi: [152, 270], gold: 0.6 },
 ];
+/** Where somebody is asleep the snappers come more rarely, on tiptoe. */
+const QUIET = 1.35;
 export const levelAt = (clock) => Math.min(LEVELS.length - 1, Math.floor(clock / LEVEL_SECONDS));
 
 /** The floors of the tower: what bites there, and what is served. The night begins at the bar and ends in the vault. */
@@ -25,7 +27,7 @@ export const FLOORS = {
   engine: { adds: 'BELTS TURN', brings: 'turns', serves: ['drumstick', 'dumpling', 'egg'] },
   kitchen: { adds: 'BOMBS STICK', brings: 'bomb', serves: ['pancakes', 'dumpling', 'tempura'] },
   roof: { adds: 'THE LIGHT HUNTS', brings: 'searchlight', serves: ['croissant', 'dango', 'drumstick'] },
-  bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true, serves: ['pudding', 'riceball', 'dango'] }, // nothing else but snappers makes a noise in here
+  bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true, serves: ['pudding', 'riceball', 'dango'] }, // nothing but snappers comes in here
   vault: { adds: 'THE CHEF CHOPS', brings: 'chef', serves: ['egg', 'tempura', 'pudding', 'corn', 'clam', 'croissant', 'roll', 'pancakes', 'drumstick', 'dango', 'dumpling', 'riceball'] }, // the best of everything
 };
 export const FIRST_NIGHT = ['bar', 'market', 'bedroom', 'engine', 'vault'];
@@ -45,7 +47,7 @@ const HOW_OFTEN = {
   turns: { here: [[], [2], [1, 3], [1, 3]], after: [[], [], [], [], [1, 3]] },
   bomb: { here: [0, 2.4, 2.2, 2.0], after: [0, 0, 6.5, 6.0, 5.0] },
   searchlight: { here: [0, 4.7, 4.7, 4.7], after: [0, 0, 9, 9, 8] },
-  mama: { here: [0, 7, 8, 9], after: [0, 0, 0, 0, 0] }, // so many pieces wake her, and she never leaves her bedroom
+  mama: { here: [0, 7, 8, 8], after: [0, 0, 0, 0, 0] }, // so many pieces wake her, and she never leaves her bedroom
   chef: { here: [0, 0, 0, 0, 3.6], after: [] },
 };
 /** In the vault the chef has room for two of the three from below: the one from the middle floor stays there. */
@@ -138,7 +140,7 @@ export function runBelts(run, dt) {
   if (run.nextWave > 0.2 && breathed(run) && toyDue(run) && !lifeIsDue(run) && run.belts.some((line, belt) => belt >= TOY_FROM_BELT && belt !== run.lastWave && !line.queue.length)) run.nextWave = 0.2; // a toy does not wait long for its teeth
   run.nextWave -= dt;
   if (run.nextWave <= 0 && !run.calm) {
-    run.nextWave = level.wave * run.random.between(0.82, 1.16); run.waved = run.clock;
+    run.nextWave = level.wave * (FLOORS[run.floors[run.level]].hushed ? QUIET : 1) * run.random.between(0.82, 1.16); run.waved = run.clock;
     const chosen = chooseBelts(run, run.random.pick(level.fish));
     for (const belt of chosen) {
       // gold rides just in front of a snapper: worth it, if you dare

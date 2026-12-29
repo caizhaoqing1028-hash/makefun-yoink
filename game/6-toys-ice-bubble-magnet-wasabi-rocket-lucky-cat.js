@@ -14,10 +14,10 @@ import { put, shine } from './neon-ink.js';
 export const TOYS = {
   ice: { seconds: 4.5, shout: 'FROZEN!', tells: 'NOTHING CAN BITE' },
   bubble: { seconds: 0, shout: 'BUBBLE!', tells: 'LET THEM BITE' }, // until something does
-  magnet: { seconds: 6, shout: 'MAGNET!', tells: 'SUSHI FLIES TO YOU' },
+  magnet: { seconds: 6, shout: 'MAGNET!', tells: 'FOOD FLIES TO YOU' },
   wasabi: { seconds: 5, shout: 'WASABI!', tells: 'THE TEETH ARE FRIED' },
   rocket: { seconds: 6, shout: 'ROCKET!', tells: 'FASTER THAN TEETH' },
-  lucky: { seconds: 5, shout: 'LUCKY CAT!', tells: 'ALL SUSHI IS GOLD' },
+  lucky: { seconds: 5, shout: 'LUCKY CAT!', tells: 'ALL FOOD IS GOLD' },
 };
 export const isToy = (kind) => kind in TOYS;
 

@@ -9,6 +9,7 @@ import { RANKS, rankOf } from './ranks.js';
 const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF', bomb: 'THE BOMB', searchlight: 'THE LIGHT', mama: 'MAMA' };
 
 const PHOTO_X = 876;
+const RAIN = ['egg', 'pudding', 'gold', 'tempura', 'roll', 'croissant', 'gold', 'drumstick', 'corn', 'pancakes', 'gold', 'riceball'];
 
 const clamp = (t) => Math.min(1, Math.max(0, t));
 const settle = (t) => 1 + 2.2 * (clamp(t) - 1) ** 3 + 1.2 * (clamp(t) - 1) ** 2;
@@ -28,7 +29,7 @@ function getaway(pen, time) { // nobody caught it: gold light, and it is raining
   pen.save(); pen.translate(PHOTO_X, 420); pen.rotate(time * 0.12); pen.fillStyle = roundGradient(pen, 0, 0, 60, 800, '#fff2a8', [0.42, '#ffbe3d'], [0.7, '#ff7a5e'], [1, '#9a2fd0']);
   for (let ray = 0; ray < 12; ray += 1) { const from = (ray * Math.PI) / 6; pen.beginPath(); pen.moveTo(0, 0); pen.lineTo(Math.cos(from) * 1100, Math.sin(from) * 1100); pen.lineTo(Math.cos(from + 0.25) * 1100, Math.sin(from + 0.25) * 1100); pen.closePath(); pen.fill(); }
   pen.restore();
-  for (let drop = 0; drop < 12; drop += 1) { const x = 640 + ((drop * 211) % 640); const y = ((time * (150 + (drop % 4) * 34) + drop * 197) % 960) - 80; put(pen, ['sushi-egg', 'sushi-roll', 'sushi-corn', 'sushi-gold'][drop % 4], x, y, time * (drop % 2 ? 1.1 : -0.9) + drop, 0.62); }
+  for (let drop = 0; drop < 12; drop += 1) { const x = 640 + ((drop * 211) % 640); const y = ((time * (150 + (drop % 4) * 34) + drop * 197) % 960) - 80; put(pen, `sushi-${RAIN[drop]}`, x, y, time * (drop % 2 ? 1.1 : -0.9) + drop, 0.62); }
 }
 
 function culpritPicture(pen, danger, x, y, time) {
@@ -49,7 +50,7 @@ function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556, center = f
 
 /** `age` counts from the moment the picture was taken. */
 export function drawGameOver(pen, result, age, time) {
-  const { score, best, record, eaten, bestHaul, bestCount, how, by } = result; const caught = how === 'caught';
+  const { score, best, record, eaten, bestHaul, bestCount, how, by, fresh } = result; const caught = how === 'caught';
   if (caught) station(pen, time); else getaway(pen, time);
   const drop = (1 - settle(age / 0.34)) * 240;
   drawCat(pen, PHOTO_X, 392 + drop + lifted(fatness(eaten)) * 0.93, 0.93, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035, fat: fatness(eaten) });
@@ -59,7 +60,7 @@ export function drawGameOver(pen, result, age, time) {
   put(pen, 'slate', PHOTO_X, by_, 0.02, 1.16, 1.2);
   pen.save(); pen.translate(PHOTO_X, by_ + 4); pen.rotate(0.02);
   const tall = Math.min(46, (46 * 330) / measure(name, 46, 0.25));
-  say(pen, name, -36, -22 - tall / 2, tall, '#ffd84a', { align: 0.5, weight: 0.25 }); pair(pen, 'STOLE', `${eaten} SUSHI`, '#ffffff', -36, 26, { size: 32, room: 326, center: true });
+  say(pen, name, -36, -22 - tall / 2, tall, '#ffd84a', { align: 0.5, weight: 0.25 }); pair(pen, 'STOLE', `${eaten} SNACKS`, '#ffffff', -36, 26, { size: 32, room: 326, center: true });
   pen.restore();
   put(pen, 'cat-grip', PHOTO_X - 178, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', PHOTO_X + 178, by_ - 90, 0.12, 0.74);
   if (caught) culpritPicture(pen, by, 1172, 684 + drop * 1.8, time);
@@ -79,7 +80,8 @@ export function drawGameOver(pen, result, age, time) {
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-  say(pen, 'AGAIN!', 356 + slide(0.1), 682, 60, '#ffffff', { weight: 0.24 });
+  say(pen, 'AGAIN!', 356 + slide(0.1), fresh ? 660 : 682, 60, '#ffffff', { weight: 0.24 });
+  if (fresh) say(pen, `${fresh} NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 358 + slide(0.12), 733, 31, '#6ff2ff', { weight: 0.22 });
   // over the photograph: how it ended
   const [first, last] = caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!']; const lift = (1 - settle((age - 0.1) / 0.24)) * -240;
   shout(pen, first, 956, 46 + lift, 36, { face: '#ffffff', side: '#3a1a90', turn: 0.02 });
