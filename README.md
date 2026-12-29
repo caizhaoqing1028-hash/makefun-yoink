@@ -67,13 +67,15 @@ to pudding on Mama's night table, and the vault has everything.
   the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
-  caught you. Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets
-  there, the photograph shows the next one, and on the title the cat wears the best it has ever had. The sign over its head,
-  NO CATS, gives way to a WANTED poster then, with your best score as the reward.
+  caught you. It says what the last bite took and what was missing to the next rank; when the pretend players in `tests/`
+  are caught, the first would have paid for the second more than one time in four.
+- Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets there, the
+  photograph shows the next one, and on the title the cat wears the best it has ever had. The sign over its head, NO CATS,
+  gives way to a WANTED poster then, with your best score as the reward.
 - Leave the title alone for twelve seconds and the house plays by itself, a different floor each time: bitten once, away
   by a hair the next time, home with all the gold, while the key on the counter goes down and up with it.
 
-![The end of the same night: caught by Mama, a new best score, and the sign the cat has to hold says SNACK SNATCHER; SUSHI BANDIT is 38,100 away](screenshots/3-game-over.jpg)
+![The end of the same night: it held on, and Mama took the 57,600. A new best score all the same; the sign the cat has to hold says SNACK SNATCHER, and SUSHI BANDIT was only 38,100 away](screenshots/3-game-over.jpg)
 
 ## How it is made
 

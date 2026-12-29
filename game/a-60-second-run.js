@@ -28,7 +28,7 @@ export function newRun(seed, lessons = 0, floors = FIRST_NIGHT) {
     seed, random, floors,
     clock: 0, // seconds on the wall
     moved: 0, // seconds the bar has moved: none in a freeze, few in slow motion
-    freeze: 0, slow: 0, level: 0, over: '', by: '',
+    freeze: 0, slow: 0, level: 0, over: '', by: '', stake: 0, lost: 0,
     score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0,
     arm: newArm(), belts: newBelts(), riders: [], made: 0,
     nextWave: 0.6, lastWave: -1, waved: -9, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0, nextBomb: 0.3, light: null, nextLight: 0.1, lights: 0, mama: null,
@@ -78,7 +78,8 @@ function strike(run, danger, x, hit) {
   if (!hit) { run.events.push({ type: 'miss', danger, x }); shutOnAir(run, danger); return false; }
   if (run.toys.bubble) { bubbleBursts(run, danger, x); everyoneBacksOff(run, danger); return false; }
   const { arm } = run;
-  run.events.push({ type: 'bite', danger, x, lost: atStake(run), dropped: arm.load.map((piece) => ({ ...piece })) });
+  run.lost = Math.max(run.stake, atStake(run)); // the most that letting go would have paid
+  run.events.push({ type: 'bite', danger, x, lost: run.lost, dropped: arm.load.map((piece) => ({ ...piece })) });
   arm.load = []; arm.close = 0; arm.flees = null; run.dares = 0; arm.phase = 'hurt'; arm.hurt = HURT_SECONDS;
   run.lives -= 1; run.freeze = BITE_FREEZE; run.slow = 0; run.by = danger;
   everyoneBacksOff(run, danger); lifeLost(run);
@@ -88,6 +89,7 @@ function strike(run, danger, x, hit) {
 
 export function stepRun(run, seconds, held) {
   if (run.over) return;
+  run.stake = run.arm.load.length ? Math.max(run.stake, atStake(run)) : 0;
   const before = secondsLeft(run);
   run.clock = Math.min(RUN_SECONDS, run.clock + seconds);
   const left = secondsLeft(run);
