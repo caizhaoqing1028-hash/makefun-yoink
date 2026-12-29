@@ -10,6 +10,8 @@ import { frameOf, newSheet, pictureOf, put, putDanger, shine, walk } from './neo
 import { commas, measure, say } from './labels.js';
 import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
+import { FLOORS } from './5-levels-each-faster-with-a-new-danger.js';
+import { TOYS } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Seconds from the key to the first moment of play. */
 export const START_SECONDS = 0.62;
@@ -17,6 +19,9 @@ const O_AT = [346, 214];
 /** On the title the cat sits closer; it moves to its place at the bar as the first run begins. */
 const CLOSE = { cat: [1082, 536], size: 0.81, grip: [1222, 742], gripSize: 0.8 };
 const REACH_LINE = [[1006, 830], [984, 712], [938, 628], [852, 576], [722, 536], [596, 492], [496, 420], [430, 326]];
+/** What there is to find, counted and written on the front of the counter. Belts that turn are a nuisance, not a danger. */
+const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
+const IN_THE_HOUSE = [[1, 'KEY'], [Object.keys(FLOORS).length, 'FLOORS'], [BITES.size, 'DANGERS'], [Object.keys(TOYS).length, 'TOYS']];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
 const SNAPPER_AT = [716, 506];
 
@@ -90,6 +95,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
     for (const [y, words, size, color] of [[470, 'HOLD TO STEAL SUSHI', 36, '#ffffff'], [522, 'LET GO BEFORE', 46, '#ffd84a'], [582, 'THE BITE!', 54, '#ff6a50']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
     shine(pen, keyX, 690, 250, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 684 + press, 0, 1.5, 1.02); say(pen, 'PRESS SPACE', keyX, 665 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
     drawClock(pen, 470 + slide, 690, 0.76, RUN_SECONDS); say(pen, 'SEC', 530 + slide, 672, 36, '#ffffff', { weight: 0.22 });
+    let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 759, 33, '#ffd84a', { weight: 0.25 }); at += measure(`${count}`, 33, 0.25) + 14; say(pen, what, at, 759, 33, '#dfe6ff', { weight: 0.22 }); at += measure(what, 33, 0.22) + 56; }
     if (best) { say(pen, 'BEST', 1160 - slide, 262, 24, '#ffffff', { align: 0.5, weight: 0.21 }); say(pen, commas(best), 1160 - slide, 293, Math.min(34, (34 * 206) / measure(commas(best), 34, 0.22)), '#ffd84a', { align: 0.5, weight: 0.22 }); }
     if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
