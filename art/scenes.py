@@ -58,8 +58,8 @@ import snacks
 for name in ('tempura', 'clam', 'pudding', 'riceball', 'dango', 'dumpling', 'drumstick', 'pancakes', 'croissant'):
     add(f'sushi-{name}', getattr(snacks, name), BITE, scale=1.6)
 add('plate', sushi.plate, (-0.85, 0.85, 0.85, -0.85))
-for letter, name, band in (('Y', 'y', None), ('I', 'i', (0, -0.08, 0)), ('N', 'n', None), ('K', 'k', None), ('!', 'bang', None)):
-    add(f'letter-{name}', lambda letter=letter, band=band: letters.sushi_letter(letter, band=band), (-1.5, 1.6, 1.5, -1.6))
+for letter, name in (('Y', 'y'), ('I', 'i'), ('N', 'n'), ('K', 'k'), ('!', 'bang')):
+    add(f'letter-{name}', lambda letter=letter: letters.sushi_letter(letter), (-1.5, 1.6, 1.5, -1.6))
 add('letter-o', letters.roll_letter, (-1.5, 1.6, 1.5, -1.6))
 for glyph, name in [(d, d) for d in '0123456789'] + [(',', 'comma'), ('+', 'plus'), ('x', 'times')]:
     add(f'gold-{name}', lambda glyph=glyph: letters.gold_glyph(glyph), (-0.75, 0.9, 0.75, -0.95), scale=1.3)

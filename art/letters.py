@@ -58,8 +58,8 @@ def smooth_corners(path, gap):
     return clean if len(clean) > 1 else [out[0], out[0] + Vector((0, 0, -0.001))]
 
 
-def sushi_letter(letter, high=1.7, fat=0.43, band=None):
-    """band = (x, z, turn): where a belt of seaweed goes round it."""
+def sushi_letter(letter, high=1.7, fat=0.43):
+    """A slab of egg in the shape of a letter, on a bed of rice."""
     root = empty(letter)
     exact, _ = strokes(letter, high)
     paths = [smooth_corners(path, 0.045) for path in exact]
@@ -87,14 +87,6 @@ def sushi_letter(letter, high=1.7, fat=0.43, band=None):
                     v = v - 2 * v.dot(way) * way
                 places.append(end + Vector((0.04, 0.2, -0.2)) + v * fat * 1.04)
     grains_over(root, places, dice, size=0.92)
-    if band:
-        x, z, turn = band
-        def wrap(clay):
-            w = clay.piece()
-            bmesh.ops.create_cone(w, cap_ends=True, segments=64, radius1=fat * 1.13, radius2=fat * 1.13, depth=0.34)
-            bmesh.ops.bevel(w, geom=[e for e in w.edges if abs(e.calc_face_angle(0)) > 1], offset=0.04, segments=3, profile=0.5, affect='EDGES')
-            bmesh.ops.transform(w, matrix=Matrix.Translation((x, -0.4, z)) @ Matrix.Rotation(turn, 4, 'Y'), verts=w.verts[:])
-        solid('band', wrap, paint('nori'), root)
     return root
 
 

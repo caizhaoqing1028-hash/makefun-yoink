@@ -63,7 +63,7 @@ export function drawGameOver(pen, result, age, time) {
   words.forEach((word, line) => say(pen, word, 0, -66 + line * 70, tall, line ? '#ffd84a' : '#ffffff', { align: 0.5, weight: 0.26 }));
   pen.restore();
   put(pen, 'cat-grip', PHOTO_X - 178, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', PHOTO_X + 178, by_ - 90, 0.12, 0.74);
-  const nosy = settle((age - 3.4) / 0.4); if (caught && nosy > 0) culpritPicture(pen, by, 1226, 920 - 214 * nosy, time); // after a while whoever did it has a look, too
+  const nosy = settle((age - 3.4) / 0.4); if (caught && nosy > 0) culpritPicture(pen, by, 1252, 920 - 210 * nosy, time); // after a while whoever did it has a look, too
   // what it came to
   pen.fillStyle = gradient(pen, 0, 0, 660, 0, 'rgba(5,8,44,0.93)', [0.82, 'rgba(5,10,48,0.8)'], [1, 'rgba(5,14,54,0)']); pen.fillRect(0, 0, 664, HIGH);
   const slide = (delay) => (1 - settle((age - delay) / 0.24)) * -640;
@@ -78,6 +78,8 @@ export function drawGameOver(pen, result, age, time) {
     for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#f0a800', Math.max(66, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 548 - grow, long + grow * 2, 66 + grow * 2, 33 + grow); pen.fill(); }
     say(pen, `${commas(next[0] - score)} TO GO`, x + wide / 2, 558, 47, '#ffffff', { align: 0.5, weight: 0.24 });
     say(pen, 'NEXT RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, next[1], x, 472, Math.min(60, (60 * 548) / measure(next[1], 60, 0.24)), '#ffffff', { weight: 0.24 });
+  } else { // there is no higher rank than this
+    const x = 56 + slide(0.2); say(pen, 'TOP RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, 'NOTHING LEFT', x, 472, 60, '#ffffff', { weight: 0.24 }); say(pen, 'TO STEAL!', x, 548, 60, '#ffd84a', { weight: 0.24 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
