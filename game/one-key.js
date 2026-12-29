@@ -12,7 +12,7 @@ export function listen(canvas) {
     if (HOLD.has(event.code)) { event.preventDefault(); if (!event.repeat) press(event.code); } else if (!event.repeat && (event.code === 'KeyM' || event.code === 'KeyP' || event.code === 'Escape')) state.taps.push(event.code);
   });
   window.addEventListener('keyup', (event) => { if (HOLD.has(event.code)) { event.preventDefault(); release(event.code); } });
-  canvas.addEventListener('pointerdown', (event) => { event.preventDefault(); canvas.setPointerCapture?.(event.pointerId); press('pointer'); });
+  canvas.addEventListener('pointerdown', (event) => { event.preventDefault(); canvas.focus({ preventScroll: true }); canvas.setPointerCapture?.(event.pointerId); press('pointer'); }); // the focus: inside a frame on somebody's page the key belongs to that page until then
   for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, () => release('pointer'));
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   const letGo = () => { down.clear(); refresh(); };
