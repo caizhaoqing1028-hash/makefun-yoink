@@ -11,7 +11,7 @@ import { measure, say } from './labels.js';
 import { write } from './lettering.js';
 import { hatFor } from './ranks.js';
 import { drawPoster } from './wanted-poster.js';
-import { drawJaws } from './danger-7-mama.js';
+import { drawMouth, drawTeeth } from './danger-7-mama.js';
 import { FLOORS, LEVELS } from './5-levels-each-faster-new-dangers.js';
 import { TOYS } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
@@ -19,7 +19,7 @@ import { TOYS } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js
 export const START_SECONDS = 0.62;
 const O_AT = [346, 216];
 /** On the title the cat sits closer; it moves to its place at the bar as the first run begins. */
-const CLOSE = { cat: [1046, 520], size: 0.915, grip: [1222, 742], gripSize: 0.8 };
+const CLOSE = { cat: [1066, 534], size: 0.885, grip: [1222, 742], gripSize: 0.8 };
 const REACH_LINE = [[1006, 830], [984, 722], [936, 652], [850, 608], [740, 588], [600, 582], [462, 568], [374, 524], [332, 452], [328, 372]];
 /** What there is to find, counted and written on the front of the counter. Belts that turn are a nuisance, not a danger. */
 const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
@@ -28,7 +28,7 @@ const IN_THE_HOUSE = [[RUN_SECONDS, 'SECONDS'], [LEVELS.length, 'LEVELS, EACH FA
 const RULE = [[324, 'HOLD TO', 36, '#ffffff'], [367, 'STEAL', 36, '#ffffff'], [410, 'SUSHI', 36, '#ffffff'], [464, 'LET GO', 44, '#ffd84a'], [516, 'BEFORE', 44, '#ffd84a'], [568, 'THE BITE!', 44, '#ff765a']];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
 /** Mama fills the room between the sign and the counter; the arm crosses the dark between her two rows of teeth. */
-const MAMA_AT = [600, 474]; const MAMA_SIZE = 0.74; const BITE_AT = 0.17;
+const MAMA_AT = [592, 474]; const MAMA_SIZE = 0.74; const BITE_AT = 0.17;
 
 const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -78,7 +78,8 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   }
   const tremble = waiting ? 1 : 0;
   const sink = Math.max(0, gone - 0.27); const [mx, my, turn] = [MAMA_AT[0] + Math.sin(time * 47) * 2 * tremble, MAMA_AT[1] + sink * sink * 5200, 0.01 + Math.sin(time * 31) * 0.004 * tremble];
-  if (my < 1100) { shine(pen, mx, my, 440, 'rgba(255,50,20,0.75)'); putDanger(pen, 'mama-awake', mx, my, turn, MAMA_SIZE, MAMA_SIZE, { size: 0.5 }); }
+  const shut = -0.14 + 1.14 * clamp((gone - BITE_AT) / 0.05);
+  if (my < 1100) { shine(pen, mx, my, 440, 'rgba(255,50,20,0.75)'); putDanger(pen, 'mama-awake', mx, my, turn, MAMA_SIZE, MAMA_SIZE, { size: 0.5 }); drawMouth(pen, mx, my, shut, turn, MAMA_SIZE, MAMA_SIZE, '#c0170f'); }
   for (let index = 0; index < LETTERS.length; index += 1) {
     const [name, x, y, turn] = LETTERS[index]; const late = Math.max(0, gone - 0.05 * index); const fall = 2600 * late * late - 260 * late; const hang = waiting ? Math.sin(time * 1.7 + index * 1.1) * 3 : 0;
     if (y + fall > 1000) continue;
@@ -102,7 +103,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   }
   if (waiting) drawSnap(pen, O_AT[0], O_AT[1], time);
   if (waiting) put(pen, 'cat-paw-up', px - 2, py - 6, Math.sin(time * 29) * 0.02, 1.1); else drawPaw(pen, line, { size: 1.05, grab: 1 });
-  if (my < 1100) drawJaws(pen, mx, my, clamp((gone - BITE_AT) / 0.05), turn, MAMA_SIZE, MAMA_SIZE, '#c0170f');
+  if (my < 1100) drawTeeth(pen, mx, my, shut, turn, MAMA_SIZE);
   drawCounter(pen, place);
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {

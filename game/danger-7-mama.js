@@ -65,23 +65,32 @@ export const faceOf = (mama) => ease(stirs(mama) * 2.2);
 const growOf = (mama) => [0.85 + 0.05 * stirs(mama), 0.96 + 0.05 * stirs(mama)];
 const faceAt = (mama, time) => heightOf(mama, time) - 14;
 
-/** Both rows of teeth, `shut` from 0 to 1, and the lips that come along with them. */
-const JAW = 118; const LIPS = [292, 168];
-export function drawJaws(pen, x, y, shut, turn, wide, tall = wide, lips = '#5c0820') {
-  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); const way = JAW * shut;
-  if (way > 2) {
-    const mouth = (up, more = 0) => pen.ellipse(0, MOUTH_LOW + up, LIPS[0] + more, LIPS[1] + more, 0, 0, Math.PI * 2);
-    pen.save(); pen.beginPath(); mouth(0, 4); pen.clip();
+/** Before she bites her jaws go this much wider still than in her portrait: room for everything that is on the arm. */
+const GAPE = 0.2; const JAW = 118; const LIPS = [292, 168];
+/** Her lips and the dark behind them, `shut` from 0 (as in the portrait) to 1. Below 0 she opens even wider. */
+export function drawMouth(pen, x, y, shut, turn, wide, tall = wide, lips = '#5c0820') {
+  const way = JAW * shut; if (Math.abs(way) < 2) return; pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall);
+  const mouth = (up, more = 0) => pen.ellipse(0, MOUTH_LOW + up, LIPS[0] + more, LIPS[1] + more, 0, 0, Math.PI * 2);
+  if (way > 0) {
+    pen.beginPath(); mouth(0, 4); pen.clip();
     for (const up of [way, -way]) { pen.beginPath(); pen.rect(-330, -40, 660, 380); mouth(up); pen.fillStyle = lips; pen.fill('evenodd'); pen.beginPath(); mouth(up); pen.strokeStyle = '#ff4a34'; pen.lineWidth = 12; pen.stroke(); }
-    pen.restore();
+  } else {
+    const round = (up) => pen.ellipse(0, MOUTH_LOW, LIPS[0] + up * 0.25, LIPS[1] + up, 0, 0, Math.PI * 2);
+    pen.beginPath(); round(-way); pen.moveTo(LIPS[0] - 12, MOUTH_LOW); round(-12); pen.fillStyle = '#14020f'; pen.fill('evenodd');
+    pen.beginPath(); round(-way); pen.strokeStyle = '#d3201c'; pen.lineWidth = 15; pen.stroke(); pen.strokeStyle = 'rgba(255,120,90,0.8)'; pen.lineWidth = 3; pen.stroke();
   }
-  put(pen, 'mama-teeth-low', 0, -way); put(pen, 'mama-teeth-up', 0, way); pen.restore();
+  pen.restore();
 }
+/** Both rows of teeth, which go wherever the lips go. */
+export function drawTeeth(pen, x, y, shut, turn, wide, tall = wide) {
+  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); put(pen, 'mama-teeth-low', 0, -JAW * shut); put(pen, 'mama-teeth-up', 0, JAW * shut); pen.restore();
+}
+function drawJaws(pen, x, y, shut, turn, wide, tall = wide) { drawMouth(pen, x, y, shut, turn, wide, tall); drawTeeth(pen, x, y, shut, turn, wide, tall); }
 
 /** Below her eyes she stays in the dark, so that her teeth, and what lies between them, stand out. */
 const CHIN = [-24, 96, 'rgba(30,0,36,0.7)'];
 function drawFace(pen, mama, time) {
-  const wakes = stirs(mama); const [wide, tall] = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = Math.max(1 - ease(wakes * 2.1), 0.5 * ease((wakes - 0.8) / 0.2));
+  const wakes = stirs(mama); const [wide, tall] = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = Math.max(1 - (1 + GAPE) * ease(wakes * 2.1), (0.5 + GAPE) * ease((wakes - 0.9) / 0.1) - GAPE);
   putDanger(pen, 'mama-awake', MIDDLE, at, turn, wide, tall, { size: 0.5 }); putShaded(pen, 'mama-awake', MIDDLE, at, turn, wide, tall, CHIN); drawJaws(pen, MIDDLE, at, shut, turn, wide, tall);
 }
 
