@@ -87,7 +87,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   if (pulled < 1) {
     const swallow = clamp((gone - 0.12) / 0.12); const grow = 1 - 0.75 * swallow; const drift = waiting ? Math.sin(time * 2) * 2 : 0;
     const ox = waiting ? O_AT[0] : px - 60 + (MOUTH_AT[0] - px + 60) * swallow; const oy = waiting ? O_AT[1] + drift : py - 60 + (MOUTH_AT[1] - py + 60) * swallow;
-    shine(pen, ox, oy, 230, 'rgba(255,190,60,0.5)'); put(pen, 'letter-o', ox, oy, 0.1 + gone * (waiting ? 0 : 5), 1.02 * grow);
+    shine(pen, ox, oy, 230, 'rgba(255,190,60,0.5)'); (waiting ? putSign : put)(pen, 'letter-o', ox, oy, 0.1 + gone * (waiting ? 0 : 5), 1.02 * grow);
   }
   if (waiting) put(pen, 'cat-paw-up', px - 2, py - 6, Math.sin(time * 29) * 0.02, 1.1); else drawPaw(pen, line, { size: 1.05, grab: 1 });
   if (sy < 1100 && !bites) put(pen, 'snapper-teeth-3', sx, sy, 0.03, big * (1 + push), big * (1 - push));
