@@ -6,7 +6,7 @@ import { FIRST_NIGHT, LEVEL_SECONDS, SECOND_NIGHT } from './5-levels-each-faster
 import { pawIn } from './longer-arm-bigger-haul-bigger-risk.js';
 import { strikesOn } from './a-close-call-doubles-the-haul.js';
 import { goldLandsIn } from './a-row-of-gold-teeth-right-behind.js';
-import { isSafe } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
+import { isSafe } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { BELT_LEFT, BELT_RIGHT, HIGH, PAW_FULL, PAW_HOME, WIDE } from './sushi-bar.js';
 import { drawPlay, newView, ringTheBell, stepView } from './play-screen.js';
 import { put } from './neon-ink.js';

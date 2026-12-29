@@ -11,7 +11,7 @@ import { createRandom } from '../game/random.js';
 import { blowsIn } from '../game/danger-5-bomb.js';
 import { spotsIn } from '../game/danger-6-searchlight.js';
 import { wakesIn } from '../game/danger-7-mama.js';
-import { isSafe, isToy } from '../game/6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
+import { isSafe, isToy } from '../game/6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Every danger on the screen: where along the arm it strikes and in how many seconds. */
 export function dangersInSight(run) {

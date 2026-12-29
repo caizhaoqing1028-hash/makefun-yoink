@@ -30,7 +30,7 @@ A computer that is set to show less movement gets a picture that hardly shakes o
 
 ## The sixty seconds
 
-Every twelve seconds the lift goes up a floor: another place, faster belts, something new that bites, and a toy to steal.
+Every twelve seconds the lift goes up a floor: another place, faster belts, something new that bites, and a power-up to steal.
 
 | Seconds | Level | Where | What joins in |
 |---|---|---|---|
@@ -53,7 +53,7 @@ to pudding on Mama's night table, and the vault has everything.
 
 - A snack is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every level pays more than
   the last: on level 5 everything is worth five times as much.
-- From the second floor on a toy rides by in a cyan bubble with teeth behind it. Bring it home and it goes off at once;
+- From the second floor on a power-up, a toy, rides by in a cyan bubble with teeth behind it. Bring it home and it goes off at once;
   there is no second key. Four of the six are drawn every night:
   **ice** freezes everything that bites, a **bubble** takes the next bite, a **magnet** pulls the food in, **wasabi**
   breath fries the snappers so that they are food, a **rocket** makes the paw faster than teeth, and the **lucky cat**

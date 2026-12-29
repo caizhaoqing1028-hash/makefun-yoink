@@ -12,7 +12,7 @@ import { lightLeaves, stepSearchlight } from './danger-6-searchlight.js';
 import { mamaSleeps, stepMama } from './danger-7-mama.js';
 import { bubbleBursts, goldenNow, homeAgain, lessonRate, letGo, nextTimes, shutOnAir } from './a-close-call-doubles-the-haul.js';
 import { lifeHome, lifeLost } from './lose-a-life-steal-it-back.js';
-import { isSafe, newToys, pullSushi, stepToys, toysHome } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
+import { isSafe, newToys, pullSushi, stepToys, toysHome } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 
 export const LIVES = 3;

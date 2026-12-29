@@ -13,7 +13,7 @@ import { write } from './lettering.js';
 import { hatFor } from './ranks.js';
 import { drawPoster } from './wanted-poster.js';
 import { FLOORS, LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
-import { TOYS } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
+import { TOYS } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Seconds from the key to the first moment of play. */
 export const START_SECONDS = 0.62;
@@ -23,7 +23,7 @@ const CLOSE = { cat: [1046, 520], size: 0.915, grip: [1222, 742], gripSize: 0.8 
 const REACH_LINE = [[1006, 830], [984, 712], [938, 628], [852, 576], [722, 540], [606, 500], [500, 426], [432, 330]];
 /** What there is to find, counted and written on the front of the counter. Belts that turn are a nuisance, not a danger. */
 const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
-const IN_THE_HOUSE = [[LEVELS.length, 'LEVELS'], [BITES.size, 'DANGERS'], [Object.keys(TOYS).length, 'TOYS']];
+const IN_THE_HOUSE = [[LEVELS.length, 'LEVELS, EACH FASTER'], [BITES.size, 'HAZARDS'], [Object.keys(TOYS).length, 'POWER-UPS']];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
 const SNAPPER_AT = [672, 508];
 
@@ -70,7 +70,8 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   lightTheWall(pen, between(1100, CAT_AT[0]), between(540, CAT_AT[1]), between(430, 370), between(1, 0.8)); // the sign itself stays in the dark
   if (left > 0 && best) { pen.save(); pen.globalAlpha = left; drawPoster(pen, best, 1166, 20 - (1 - left) * 330, time); pen.restore(); }
   if (left > 0 && !best) { // the sign of the house
-    pen.save(); pen.globalAlpha = left; pen.translate(1172, 122 - (1 - left) * 290); pen.rotate(0.04 * Math.sin(time * 1.3) + 0.04); put(pen, 'bar-no-cats', 0, 0, 0, 0.84); pen.restore();
+    pen.save(); pen.globalAlpha = left; pen.translate(1168, 94 - (1 - left) * 290); pen.rotate(0.04 * Math.sin(time * 1.3) + 0.04); put(pen, 'bar-no-cats', 0, 0, 0, 0.8);
+    shine(pen, 0, 112, 110, 'rgba(255,60,200,0.55)', 1, 0.42); write(pen, 'NO CATS', 0, 94, 33, '#ff4fd0', { align: 0.5, weight: 0.24 }); write(pen, 'NO CATS', 0, 94, 33, '#ffe3f8', { align: 0.5, weight: 0.1 }); pen.restore();
   }
   const tremble = waiting ? 1 : 0;
   for (let index = 0; index < LETTERS.length; index += 1) {
@@ -105,7 +106,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 226 + slide;
-    for (const [y, words, size, color] of [[454, 'HOLD TO STEAL', 46, '#ffffff'], [508, 'LET GO BEFORE', 46, '#ffd84a'], [563, 'THE BITE!', 52, '#ff765a']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
+    for (const [y, words, size, color] of [[459, 'HOLD TO STEAL SUSHI', 37, '#ffffff'], [508, 'LET GO BEFORE', 46, '#ffd84a'], [563, 'THE BITE!', 52, '#ff765a']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
     shine(pen, keyX, 682, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 675 + press, 0, 1.46, 0.92); say(pen, 'PRESS SPACE', keyX, 656 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
     drawClock(pen, 486 + slide, 680, 0.74, RUN_SECONDS); say(pen, 'SEC', 544 + slide, 662, 36, '#ffffff', { weight: 0.22 });
     let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 762, 29, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 29, 0.24) + 12; say(pen, what, at, 762, 29, '#ccd6ff', { weight: 0.21 }); at += measure(what, 29, 0.21) + 58; }

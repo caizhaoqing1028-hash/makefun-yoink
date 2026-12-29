@@ -5,7 +5,7 @@ import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.j
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { mostUrgent, nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
 import { FLOORS, LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
-import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawRocket, drawToyClock, isSafe, isToy } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
+import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawRocket, drawToyClock, isSafe, isToy } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { bitesIn, drawSnapper } from './danger-1-snapper.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish.js';
 import { drawOctopus, drawTurns } from './danger-3-octopus.js';

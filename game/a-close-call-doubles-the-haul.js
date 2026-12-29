@@ -11,7 +11,7 @@ import { OUT_OF_SIGHT, wakesIn } from './danger-7-mama.js';
 import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { ARM_Y, PAW_HOME, beltX } from './sushi-bar.js';
 import { armCrosses, armIsOut, clearsIn, yoink } from './longer-arm-bigger-haul-bigger-risk.js';
-import { isSafe } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
+import { isSafe } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** The way the belts go while it is gold. They get faster, so the moment gets shorter: half a second on level 1, which is time
  * enough to see it and let go, and 0.30 on level 5, where it takes seeing it coming. On one level it is the same every time,
