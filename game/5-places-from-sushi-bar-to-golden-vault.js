@@ -221,11 +221,12 @@ export function neonRail(pen, x, color, strength = 1) {
 }
 
 /** What a piece from each belt is worth, painted on the belt like the distance on a running track. The ones the arm has reached light up. */
-export function drawPrices(pen, place, { lit = 0, pay = 1, fresh = 0 } = {}) {
+export function drawPrices(pen, place, { lit = 0, pay = 1, fresh = 0, seen = 1 } = {}) {
+  if (seen < 0.02) return;
   for (let belt = 0; belt < BELTS; belt += 1) {
-    const text = String(beltWorth(belt) * pay); const on = belt < lit;
+    const text = `+${beltWorth(belt) * pay}`; const on = belt < lit;
     const jump = Math.sin(Math.PI * Math.max(0, Math.min(1, (1 - fresh) * 2.4 - belt * 0.34))); // new prices pop up one after the other
-    pen.save(); pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = Math.max(on ? 0.8 : 0.5, jump); pen.translate(beltX(belt), 696); pen.scale(1 + jump * 0.3, 1 + jump * 0.3); write(pen, text, 0, -28, 56, on || jump > 0.05 ? '#ffd84a' : place.rail, { align: 0.5, weight: 0.2 }); pen.restore();
+    pen.save(); pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = Math.max(on ? 0.8 : 0.5, jump) * seen; pen.translate(beltX(belt), 696); pen.scale(1 + jump * 0.3, 1 + jump * 0.3); write(pen, text, 0, -28, 56, on || jump > 0.05 ? '#ffd84a' : place.rail, { align: 0.5, weight: 0.2 }); pen.restore();
   }
 }
 

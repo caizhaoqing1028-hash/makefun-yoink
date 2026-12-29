@@ -10,7 +10,7 @@ A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and
 touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there are. The
 longer the arm, the bigger the haul, and the more of it there is to bite.
 
-![Mama wakes behind the belts while the arm races home with a haul of puddings, a rice ball and a stolen heart](screenshots/2-gameplay.jpg)
+![Mama wakes behind the belts: the arm is out at full stretch, six snacks stick to it, and it is high time to let go](screenshots/2-gameplay.jpg)
 
 ![The title screen: the cat steals the O out of its own title through the jaws of a red snapper](screenshots/1-title-screen.jpg)
 
@@ -65,7 +65,7 @@ to pudding on Mama's night table, and the vault has everything.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
   caught the cat.
 
-![The end of the same night: caught by Mama, a new best score, and the sign the cat has to hold says SUSHI BURGLAR](screenshots/3-game-over.jpg)
+![The end of the same night: caught by Mama, a new best score, and the sign the cat has to hold says SUSHI BANDIT](screenshots/3-game-over.jpg)
 
 ## How it is made
 

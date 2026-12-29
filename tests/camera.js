@@ -4,7 +4,7 @@
 import { newRun, stepRun } from '../game/a-60-second-run.js';
 import { watchful } from './players.mjs';
 
-export const NIGHT = { seed: 225, spare: 0.04, shaky: 0.1, blind: 0.08, shutter: 28.417 };
+export const NIGHT = { seed: 1817, spare: 0.09, shaky: 0.16, blind: 0.14, shutter: 29.275 };
 const STEP = 1 / 120;
 export const thief = () => watchful({ spare: NIGHT.spare, shaky: NIGHT.shaky, blind: NIGHT.blind, seed: NIGHT.seed });
 

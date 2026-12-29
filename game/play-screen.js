@@ -70,7 +70,7 @@ const SHOWS = { snapper: [1.1, 92], bomb: [1.1, 92], searchlight: [0.9, 40], mam
 export function heatOnArm(run, golden = null) {
   return strikesOn(run).map(({ danger, x, soon, at }) => {
     const [from, half] = SHOWS[danger]; const now = golden?.danger === danger && golden.x === x;
-    return { x: at[0], half, glows: danger === 'mama' ? (now ? 0.45 : 0.1) : 1, golden: now, left: now ? golden.left : 0, heat: now ? 1 : Math.max(0, 1 - Math.max(0, soon) / from) ** 0.7 };
+    return { x: at[0], half, glows: danger === 'mama' ? (now ? 0.16 : 0.1) : 1, golden: now, left: now ? golden.left : 0, heat: now ? 1 : Math.max(0, 1 - Math.max(0, soon) / from) ** 0.7 };
   });
 }
 
@@ -351,16 +351,23 @@ function drawHaul(pen, run, view) {
 }
 
 /** As tall as wished, but never wider than the space above the cat. */
-const fitGold = (text, wish) => Math.min(wish, (404 * 100) / goldWidth(text, 100));
+const fitGold = (text, wish) => Math.min(wish, (392 * 100) / goldWidth(text, 100));
 
 /** What letting go now would pay, right above the greedy face. */
+/** The chef is about to chop everything, or Mama to see everything: there is one thing to do, and no other word on the screen. */
+const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down || run.mama?.wakes < Infinity);
+function shoutHide(pen, run, view) {
+  const [face, side] = view.golden ? ['#ffe36a', '#b85a00'] : ['#ffffff', '#e01230'];
+  shout(pen, run.arm.phase === 'reach' ? 'LET GO!' : 'HIDE!', 440, ARM_Y + (run.chef ? 188 : 236), run.chef ? 96 : 92, { face, side, grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 });
+}
+
 function drawStake(pen, run, view) {
   const { load } = run.arm; const stake = atStake(run);
   if (load.length && armIsOut(run.arm) && !view.sums.some((sum) => sum.age < 0.34)) {
     const fear = view.danger?.soon < 0.6 ? 5 : 0; const text = `+${commas(stake)}`;
     const high = fitGold(text, 88 + load.length * 5) * (0.8 + 0.2 * view.stake.at); const x = PRICE_X + Math.sin(view.time * 67) * fear;
     if (view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
-    else say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
+    else if (!mustHide(run)) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
     gold(pen, text, x, view.jackpot < 1.1 ? 246 : 240, high);
   }
   for (const sum of view.sums) { // on its way to the score
@@ -422,7 +429,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const { feel } = view; const [dx, dy] = shaken(feel);
   pen.save(); pen.translate(dx, dy);
   drawPlace(pen, run, view);
-  drawPrices(pen, view.place, { pay: payRate(run), fresh: view.fresh, lit: armIsOut(run.arm) ? run.belts.filter((_, belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
+  drawPrices(pen, view.place, { seen: run.mama ? 1 - faceOf(run.mama) : 1, pay: payRate(run), fresh: view.fresh, lit: armIsOut(run.arm) ? run.belts.filter((_, belt) => armCrosses(run.arm, beltX(belt))).length : 0 });
   if (isLastRush(run) && !run.over) drawCountdown(pen, secondsLeft(run));
   drawToyClock(pen, run.toys, COUNTER_Y, view.time);
   if (run.sword) drawSwordLane(pen, run.sword, view.time);
@@ -456,8 +463,8 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
   drawLesson(pen, hot, view);
   drawRing(pen, run, view);
-  if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
-  if (run.mama?.wakes < Infinity && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 236, 92, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 });
+  if (run.chef) drawChef(pen, run.chef, view.time);
+  if (mustHide(run)) shoutHide(pen, run, view);
   drawCounter(pen, view.place);
   drawPlate(pen, view);
   put(pen, 'cat-grip', GRIP_AT[0], GRIP_AT[1], 0, GRIP_SIZE);
