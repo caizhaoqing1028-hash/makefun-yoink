@@ -481,9 +481,9 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const squash = view.squash.at;
   if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });
-  const hot = heatOnArm(run, view.golden);
-  if (face) shadeUnderArm(pen, view.line, face);
-  drawArm(pen, view.line, 1.2, hot);
+  const hot = face ? [] : heatOnArm(run, view.golden); // between her teeth the arm stays the cat's own colour, all of it, and brighter than ever
+  if (face) shadeUnderArm(pen, view.line, face * 1.6);
+  drawArm(pen, view.line, 1.2, hot, 1 + 2.4 * face); if (face) shine(pen, run.arm.paw - 30, armHeightAt(view.line, run.arm.paw), 190, 'rgba(46,230,255,0.85)', face);
   drawHaul(pen, run, view);
   heatGlow(pen, hot, view);
   drawFire(pen, view.line, Math.min(4, view.fire) * (1 + 0.5 * view.flare) * (run.mama ? 1 - 0.55 * faceOf(run.mama) : 1), view.time, view.drift);

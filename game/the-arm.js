@@ -36,14 +36,14 @@ const CYAN = [65, 243, 255]; const RED = [255, 52, 30]; const GOLD = [255, 216, 
 const HALF = 36; // from the middle of the arm to the outside of its neon edge
 
 /** `hot` lists where something is about to strike, and how nearly: there the arm's own light turns from cyan to red, and to gold when it is time to let go. */
-export function drawArm(pen, line, wide = 1, hot = []) {
+export function drawArm(pen, line, wide = 1, hot = [], light = 1) {
   const sheet = armSlice(); const high = frameOf('cat-arm')[3] * wide;
   const heatAt = (x) => { let most = 0; let color = RED; for (const spot of hot) { const near = 1 - Math.abs(x - spot.x) / (spot.half * (spot.golden ? 1.3 : 1)); const heat = spot.heat * Math.min(1, near * 2.2); if (heat > most) { most = heat; color = spot.golden ? GOLD : RED; } } return [most, color]; };
   pen.save();
   // light spilling off the neon edge
   pen.globalCompositeOperation = 'lighter'; pen.lineCap = 'round'; pen.lineJoin = 'round';
   pen.beginPath(); line.forEach(([x, y], index) => (index ? pen.lineTo(x, y) : pen.moveTo(x, y)));
-  for (let step = 0; step < 12; step += 1) { pen.strokeStyle = `rgba(40,190,255,${0.012 + step * 0.0042})`; pen.lineWidth = (118 - step * 4.6) * wide; pen.stroke(); }
+  for (let step = 0; step < 12; step += 1) { pen.strokeStyle = `rgba(40,190,255,${(0.012 + step * 0.0042) * light})`; pen.lineWidth = (118 - step * 4.6) * wide; pen.stroke(); }
   pen.restore();
   for (const { x, heat, half, golden, glows = 1 } of hot) if (heat > 0.02) shine(pen, x, armHeightAt(line, x), half * (golden ? 2.1 : 1.7), golden ? 'rgba(255,196,40,0.95)' : 'rgba(255,44,20,0.95)', heat * glows, 0.8);
   for (const [x, y, angle] of line) {

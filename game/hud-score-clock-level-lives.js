@@ -60,8 +60,8 @@ export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0, healed =
   pen.fillStyle = gradient(pen, 0, 0, 0, 124, '#0b0636', '#120a4c'); pen.fillRect(0, 0, WIDE, 122);
   pen.fillStyle = gradient(pen, 0, 123, 0, 152, 'rgba(6,3,30,0.75)', 'rgba(6,3,30,0)'); pen.fillRect(0, 123, WIDE, 30);
   drawFuse(pen, left, rush);
-  say(pen, record ? 'NEW BEST!' : 'SCORE', 34, 10, 22, record ? '#ffd84a' : '#9fb0ff', { weight: 0.19, space: 0.24 });
-  say(pen, commas(shown), 34, 40 - hop * 3, 62 + hop * 6, hop > 0.15 || record ? '#ffe36a' : '#ffffff', { weight: 0.22, space: 0.16 });
+  say(pen, record ? 'NEW BEST!' : 'SCORE', 34, 8, 29, record ? '#ffd84a' : '#c4d0ff', { weight: 0.21, space: 0.2 });
+  say(pen, commas(shown), 34, 46 - hop * 3, 60 + hop * 6, hop > 0.15 || record ? '#ffe36a' : '#ffffff', { weight: 0.22, space: 0.16 });
   // the seconds, the biggest thing up here after the score
   const beat = rush ? Math.max(0, 1 - (1 - (left % 1)) * 3) * 0.16 : 0;
   drawClock(pen, CLOCK_AT[0], CLOCK_AT[1], 1 + beat, left, { rush });

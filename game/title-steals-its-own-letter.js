@@ -12,7 +12,7 @@ import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
 import { hatFor } from './ranks.js';
 import { drawPoster } from './wanted-poster.js';
-import { FLOORS } from './5-levels-each-faster-with-a-new-danger.js';
+import { FLOORS, LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { TOYS } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Seconds from the key to the first moment of play. */
@@ -23,7 +23,7 @@ const CLOSE = { cat: [1082, 536], size: 0.81, grip: [1222, 742], gripSize: 0.8 }
 const REACH_LINE = [[1006, 830], [984, 712], [938, 628], [852, 576], [722, 536], [596, 492], [496, 420], [430, 326]];
 /** What there is to find, counted and written on the front of the counter. Belts that turn are a nuisance, not a danger. */
 const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
-const IN_THE_HOUSE = [[1, 'KEY'], [Object.keys(FLOORS).length, 'FLOORS'], [BITES.size, 'DANGERS'], [Object.keys(TOYS).length, 'TOYS']];
+const IN_THE_HOUSE = [[LEVELS.length, 'LEVELS'], [BITES.size, 'DANGERS'], [Object.keys(TOYS).length, 'TOYS']];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
 const SNAPPER_AT = [716, 506];
 
@@ -95,10 +95,10 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 226 + slide;
-    for (const [y, words, size, color] of [[461, 'HOLD TO STEAL SUSHI', 36, '#ffffff'], [512, 'LET GO BEFORE', 46, '#ffd84a'], [570, 'THE BITE!', 55, '#ff765a']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
-    shine(pen, keyX, 690, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 684 + press, 0, 1.46, 1); say(pen, 'PRESS SPACE', keyX, 665 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-    drawClock(pen, 484 + slide, 690, 0.76, RUN_SECONDS); say(pen, 'SEC', 543 + slide, 672, 36, '#ffffff', { weight: 0.22 });
-    let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 759, 33, '#ffd84a', { weight: 0.25 }); at += measure(`${count}`, 33, 0.25) + 14; say(pen, what, at, 759, 33, '#dfe6ff', { weight: 0.22 }); at += measure(what, 33, 0.22) + 56; }
+    for (const [y, words, size, color] of [[461, 'HOLD TO STEAL SUSHI', 36, '#ffffff'], [509, 'LET GO BEFORE', 45, '#ffd84a'], [564, 'THE BITE!', 52, '#ff765a']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
+    shine(pen, keyX, 682, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 675 + press, 0, 1.46, 0.92); say(pen, 'PRESS SPACE', keyX, 656 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
+    drawClock(pen, 486 + slide, 680, 0.74, RUN_SECONDS); say(pen, 'SEC', 544 + slide, 662, 36, '#ffffff', { weight: 0.22 });
+    let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 762, 29, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 29, 0.24) + 12; say(pen, what, at, 762, 29, '#b9c6ff', { weight: 0.21 }); at += measure(what, 29, 0.21) + 58; }
     if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
   return go;
