@@ -10,7 +10,7 @@ A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and
 touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there are. The
 longer the arm, the bigger the haul, and the more of it there is to bite.
 
-![Mama wakes behind the belts: the arm is out at full stretch, six snacks stick to it, and it is high time to let go](screenshots/2-gameplay.jpg)
+![Mama wakes behind the belts and a golden ring closes round her face: the arm is out at full stretch between her teeth, six snacks stick to it, and letting go now is worth 57,600](screenshots/2-gameplay.jpg)
 
 ![The title screen: the cat steals the O out of its own title through the jaws of a red snapper](screenshots/1-title-screen.jpg)
 
@@ -60,12 +60,13 @@ to pudding on Mama's night table, and the vault has everything.
 - The last moment before a bite is golden: a white ring closes on the spot, a beat at a time, and on the third beat it
   turns gold. Let go while it is gold and the teeth shut on air and the haul counts twice. Do it again on the next haul and
   it counts three times, then four, then five, and the paw is on fire. The gold lasts half a second on level 1 and 0.30 on
-  level 5, the same every time, so the finger can learn it. For somebody new the first two rings go by in slow motion.
+  level 5, the same every time, so the finger can learn it. When Mama wakes the ring goes round the whole of her. For
+  somebody new the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
   caught the cat.
 
-![The end of the same night: caught by Mama, a new best score, and the sign the cat has to hold says SUSHI BANDIT](screenshots/3-game-over.jpg)
+![The end of the same night: caught by Mama, a new best score, and the sign the cat has to hold says SNACK SNATCHER; SUSHI BANDIT is 38,100 away](screenshots/3-game-over.jpg)
 
 ## How it is made
 

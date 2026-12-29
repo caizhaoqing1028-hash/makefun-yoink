@@ -8,7 +8,7 @@ import { RANKS, rankOf } from './ranks.js';
 
 const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF', bomb: 'THE BOMB', searchlight: 'THE LIGHT', mama: 'MAMA' };
 
-const PHOTO_X = 876;
+const PHOTO_X = 946;
 const RAIN = ['egg', 'pudding', 'gold', 'tempura', 'roll', 'croissant', 'gold', 'drumstick', 'corn', 'pancakes', 'gold', 'riceball'];
 
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -59,11 +59,11 @@ export function drawGameOver(pen, result, age, time) {
   const by_ = 668 + drop * 1.4; const rank = rankOf(score); const name = RANKS[rank][1];
   put(pen, 'slate', PHOTO_X, by_, 0.02, 1.16, 1.2);
   pen.save(); pen.translate(PHOTO_X, by_ + 4); pen.rotate(0.02);
-  const words = name.split(' '); const tall = Math.min(58, (58 * 312) / Math.max(...words.map((word) => measure(word, 58, 0.26))));
-  words.forEach((word, line) => say(pen, word, -31, -66 + line * 68, tall, line ? '#ffd84a' : '#ffffff', { align: 0.5, weight: 0.26 }));
+  const words = name.split(' '); const tall = Math.min(60, (60 * 360) / Math.max(...words.map((word) => measure(word, 60, 0.26))));
+  words.forEach((word, line) => say(pen, word, 0, -66 + line * 70, tall, line ? '#ffd84a' : '#ffffff', { align: 0.5, weight: 0.26 }));
   pen.restore();
   put(pen, 'cat-grip', PHOTO_X - 178, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', PHOTO_X + 178, by_ - 90, 0.12, 0.74);
-  if (caught) culpritPicture(pen, by, 1172, 684 + drop * 1.8, time);
+  const nosy = settle((age - 3.4) / 0.4); if (caught && nosy > 0) culpritPicture(pen, by, 1226, 920 - 214 * nosy, time); // after a while whoever did it has a look, too
   // what it came to
   pen.fillStyle = gradient(pen, 0, 0, 660, 0, 'rgba(5,8,44,0.93)', [0.82, 'rgba(5,10,48,0.8)'], [1, 'rgba(5,14,54,0)']); pen.fillRect(0, 0, 664, HIGH);
   const slide = (delay) => (1 - settle((age - delay) / 0.24)) * -640;
@@ -71,12 +71,13 @@ export function drawGameOver(pen, result, age, time) {
   const count = score * clamp((age - 0.08) / 0.4); const text = commas(count);
   gold(pen, text, 44 + slide(0.05), 230, Math.min(156, (560 * 100) / goldWidth(commas(score), 100)), { align: 0, hop: (index) => Math.max(0, Math.sin(time * 5 - index * 0.6)) * (record ? 9 : 0) });
   if (record) shout(pen, 'NEW BEST!', 252 + slide(0.1), 352, 64, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.04 * Math.sin(time * 9) }); else say(pen, `BEST ${commas(best)}`, 56 + slide(0.1), 330, 52, '#ffd84a', { weight: 0.21 });
-  pair(pen, 'BEST YOINK', `+${commas(bestHaul)}`, '#ffd84a', 56 + slide(0.14), 428, { size: 44 });
+  pair(pen, 'BEST YOINK', `+${commas(bestHaul)}`, '#ffd84a', 56 + slide(0.14), 414, { size: 44 });
   const next = RANKS[rank + 1];
   if (next) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
-    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ffd84a', Math.max(24, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 520 - grow, long + grow * 2, 30 + grow * 2, 15 + grow); pen.fill(); }
-    pair(pen, `${commas(next[0] - score)} TO`, next[1], '#ffffff', x, 570, { size: 44 });
+    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#f0a800', Math.max(62, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 478 - grow, long + grow * 2, 62 + grow * 2, 31 + grow); pen.fill(); }
+    say(pen, `${commas(next[0] - score)} TO GO`, x + wide / 2, 487, 44, '#ffffff', { align: 0.5, weight: 0.24 });
+    pair(pen, 'NEXT', next[1], '#ffffff', x, 566, { size: 47 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
   const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 712 + press, 0, 1.14, 1.06); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });

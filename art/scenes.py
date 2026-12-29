@@ -23,7 +23,6 @@ add('cat-eye-star', cat.star_eye, EYE)
 add('cat-body', cat.body, (-2.8, -0.4, 2.8, -4.6))
 add('cat-paw-up', lambda: cat.paw(-0.72), (-1.4, 1.4, 1.4, -1.4))
 add('cat-paw-left', lambda: cat.paw(-1.5), (-1.4, 1.4, 1.4, -1.4))
-add('cat-paw-hurt', lambda: cat.paw(-1.5, True), (-1.4, 1.4, 1.4, -1.4))
 add('cat-arm', cat.arm_piece, (-0.5, 0.5, 0.5, -0.5))
 add('cat-grip', cat.hand_on_counter, (-1.1, 0.9, 1.1, -0.9))
 

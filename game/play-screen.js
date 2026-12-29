@@ -13,7 +13,7 @@ import { drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { drawBomb, drawRidingBomb, fuseSeconds } from './danger-5-bomb-sticks-to-the-arm.js';
 import { drawSearchlight } from './danger-6-searchlight-hunts-the-arm.js';
 import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceOf } from './danger-7-mama-wakes-from-the-noise.js';
-import { armHeightAt, armLine, drawArm, drawFire, drawPaw } from './the-arm.js';
+import { armHeightAt, armLine, drawArm, drawFire, drawPaw, shadeUnderArm } from './the-arm.js';
 import { COUNTER_Y, LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
 import { RANKS, rankOf } from './ranks.js';
@@ -54,7 +54,7 @@ export function newView(best = 0) {
   return {
     best, record: false, rank: 0, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
-    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES.bar, before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, thrust: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
+    tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES.bar, before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, thrust: 0, alarm: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
 }
 
@@ -90,9 +90,9 @@ const ringOf = (left) => RING.shut + RING.beat * left;
  * teeth. Beside it stands what the close call will multiply the haul by. */
 function drawRing(pen, run, view) {
   const { ring: now } = view; if (!now) return;
-  const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x);
-  const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); } };
-  pen.save(); pen.translate(now.x, y);
+  const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x); const whole = now.by === 'mama'; // hers goes round the whole of her
+  const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); if (whole) pen.ellipse(0, 0, 354 + 0.62 * size, 246 + 0.58 * size, 0, 0, Math.PI * 2); else pen.arc(0, 0, size, 0, Math.PI * 2); pen.stroke(); } };
+  pen.save(); if (whole) { pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); } pen.translate(now.x, whole ? ARM_Y - 20 : y);
   if (golden) circle(ringOf(now.left) + 34 * pop, [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]);
   else {
     pen.globalAlpha = Math.min(1, (RING.beats - now.left) * 2.2);
@@ -100,7 +100,7 @@ function drawRing(pen, run, view) {
     circle(ringOf(now.left), [['rgba(40,14,90,0.5)', 15], ['#ffffff', 7]]);
   }
   pen.restore();
-  if (!view.lesson) shout(pen, `×${nextTimes(run)}`, Math.min(1190, Math.max(62, now.x)), y + now.side * (ringOf(1) + 42), golden ? 74 : 54, { ...(golden ? { face: '#ffe36a', side: '#b85a00' } : { face: '#ffffff', side: '#3a22d8' }), grow: 1 + 0.5 * pop, turn: -0.05, alpha: Math.min(1, (RING.beats - now.left) * 2.2) });
+  if (!view.lesson && !mustHide(run)) shout(pen, `×${nextTimes(run)}`, Math.min(1190, Math.max(62, now.x)), y + now.side * (ringOf(1) + 42), golden ? 74 : 54, { ...(golden ? { face: '#ffe36a', side: '#b85a00' } : { face: '#ffffff', side: '#3a22d8' }), grow: 1 + 0.5 * pop, turn: -0.05, alpha: Math.min(1, (RING.beats - now.left) * 2.2) });
 }
 
 /** The first time, everything else goes dark and the words stand right next to it. */
@@ -246,7 +246,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);
-  view.cold = drawn(view.cold, toys.on === 'ice', 9); view.film = drawn(view.film, toys.bubble, 12); view.pull = drawn(view.pull, toys.on === 'magnet', 12); view.thrust = drawn(view.thrust, toys.on === 'rocket', 12); view.blaze = Math.min(1, view.blaze + dt / 0.75);
+  view.alarm = drawn(view.alarm, mustHide(run), 16); view.cold = drawn(view.cold, toys.on === 'ice', 9); view.film = drawn(view.film, toys.bubble, 12); view.pull = drawn(view.pull, toys.on === 'magnet', 12); view.thrust = drawn(view.thrust, toys.on === 'rocket', 12); view.blaze = Math.min(1, view.blaze + dt / 0.75);
   view.fresh = Math.max(0, view.fresh - dt * 1.1); view.jackpot += dt; view.rich += ((run.row ? 1 : 0) - view.rich) * Math.min(1, dt * 6);
   view.fat += (fatness(run.eaten) - view.fat) * Math.min(1, dt * 5);
   // blinking and looking
@@ -258,7 +258,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.danger = danger;
   // the ring that closes, and the beat it closes to: tock, tock, and on the third it turns gold
   const next = mostUrgent(run); const beat = next && next.left > 0 ? Math.ceil(next.left) : 9; if (beat < view.beat && (beat === 2 || beat === 3)) hear({ type: 'count', beat, x: next.at[0], times: nextTimes(run) }); view.beat = beat;
-  view.ring = beat <= RING.beats ? { x: next.at[0], left: next.left, side: next.danger === 'snapper' ? run.belts[next.rider.belt].way : next.danger === 'swordfish' ? 1 : -1 } : null;
+  view.ring = beat <= RING.beats ? { by: next.danger, x: next.at[0], left: next.left, side: next.danger === 'snapper' ? run.belts[next.rider.belt].way : next.danger === 'swordfish' ? 1 : -1 } : null;
   view.line = armLine(run.arm.paw, { sag: Math.min(16, run.arm.load.length * 2.4), wave: view.wave, time: view.time, lift: run.arm.phase === 'home' ? Math.sin(view.time * 3.2) * 5 : 0 });
 }
 
@@ -309,7 +309,8 @@ export function drawRiders(pen, run, view) {
     if (rider.kind === 'fried' && run.moved - rider.changedAt < fireAt(rider.belt)) { for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer); continue; } // the fire is on its way
     const x = beltX(rider.belt); const bob = Math.sin(view.time * 5 + rider.id) * 0.03;
     const past = ((rider.y - ARM_Y) * (run.belts[rider.belt].way) - 50) / 70; // out of reach, and it looks it
-    pen.save(); pen.globalAlpha *= 1 - 0.68 * Math.min(1, Math.max(0, past));
+    pen.save(); if (rider.kind === 'bomb') pen.globalAlpha = 1; // what can hurt is never faded
+    pen.globalAlpha *= 1 - 0.68 * Math.min(1, Math.max(0, past));
     if (rider.kind === 'bomb') { drawRidingBomb(pen, rider, view.time); pen.restore(); continue; }
     if (isToy(rider.kind)) { drawCapsule(pen, x, rider.y, view.time); put(pen, pictureFor(rider), x, rider.y, Math.sin(view.time * 3 + rider.id) * 0.16, 0.6 * BIG * (1 + 0.05 * Math.sin(view.time * 9))); twinkle(pen, x, rider.y, view.time); pen.restore(); continue; }
     put(pen, 'plate', x, rider.y, 0, 0.86 * BIG);
@@ -357,8 +358,8 @@ const fitGold = (text, wish) => Math.min(wish, (392 * 100) / goldWidth(text, 100
 /** The chef is about to chop everything, or Mama to see everything: there is one thing to do, and no other word on the screen. */
 const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down || run.mama?.wakes < Infinity);
 function shoutHide(pen, run, view) {
-  const [face, side] = view.golden ? ['#ffe36a', '#b85a00'] : ['#ffffff', '#e01230'];
-  shout(pen, run.arm.phase === 'reach' ? 'LET GO!' : 'HIDE!', 440, ARM_Y + (run.chef ? 188 : 236), run.chef ? 96 : 92, { face, side, grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 });
+  const out = run.arm.phase === 'reach'; const [face, side] = view.golden ? ['#ffe36a', '#b85a00'] : ['#ffffff', '#e01230'];
+  shout(pen, out ? 'LET GO!' : 'HIDE!', PRICE_X, 180, out ? 70 : 88, { face, side, grow: 1.02 + 0.03 * Math.sin(view.time * 30), turn: -0.03 });
 }
 
 function drawStake(pen, run, view) {
@@ -366,14 +367,15 @@ function drawStake(pen, run, view) {
   if (load.length && armIsOut(run.arm) && !view.sums.some((sum) => sum.age < 0.34)) {
     const fear = view.danger?.soon < 0.6 ? 5 : 0; const text = `+${commas(stake)}`;
     const high = fitGold(text, 88 + load.length * 5) * (0.8 + 0.2 * view.stake.at); const x = PRICE_X + Math.sin(view.time * 67) * fear;
-    if (view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
-    else if (!mustHide(run)) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
-    gold(pen, text, x, view.jackpot < 1.1 ? 246 : 240, high);
+    const hide = mustHide(run);
+    if (!hide && view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
+    else if (!hide) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
+    const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (288 - usual) * view.alarm, high);
   }
   for (const sum of view.sums) { // on its way to the score
     const t = Math.min(1, Math.max(0, (sum.age - 0.2) / 0.42)); const ease = t * t * (3 - 2 * t);
     const text = `+${commas(sum.paid)}`; const high = fitGold(text, 132) * (1 + 0.16 * Math.max(0, 1 - sum.age / 0.12)) * (1 - 0.62 * ease);
-    gold(pen, text, PRICE_X + (190 - PRICE_X) * ease, 226 + (78 - 226) * ease - Math.sin(Math.PI * ease) * 60, high, { hop: (index) => Math.max(0, Math.sin(sum.age * 26 - index * 0.7)) * 10 * (1 - t) });
+    const from = 226 + 66 * view.alarm; gold(pen, text, PRICE_X + (190 - PRICE_X) * ease, from + (78 - from) * ease - Math.sin(Math.PI * ease) * 60, high, { hop: (index) => Math.max(0, Math.sin(sum.age * 26 - index * 0.7)) * 10 * (1 - t) });
   }
 }
 
@@ -417,7 +419,7 @@ function drawPlate(pen, view) {
 
 /** Where the lift is, or a floor between two others while it goes up. In the vault the lights go on from the middle. */
 function drawPlace(pen, run, view) {
-  const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich, mama: run.mama }; if (run.mama && faceOf(run.mama) > 0) { scene.dim = view.place.dark * (1 - 0.86 * faceOf(run.mama)); scene.thin = 1 - 0.66 * faceOf(run.mama); } const { lift, lights, before } = view;
+  const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich, mama: run.mama }; if (run.mama && faceOf(run.mama) > 0) { scene.dim = view.place.dark * (1 - 0.86 * faceOf(run.mama)); scene.thin = 1 - 0.93 * faceOf(run.mama); } const { lift, lights, before } = view;
   if (lights >= 1) { drawTower(pen, view.place, scene, { before, lift: lift * lift * (3 - 2 * lift), level: run.level }); return; }
   drawTower(pen, PLACES.vault, scene);
   const far = 60 + 1100 * lights * lights; pen.save(); pen.beginPath(); pen.arc(BELTS_X, ARM_Y, far, 0, Math.PI * 2); pen.save(); pen.clip(); drawTower(pen, LIT_VAULT, scene); pen.restore();
@@ -434,25 +436,27 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   drawToyClock(pen, run.toys, COUNTER_Y, view.time);
   if (run.sword) drawSwordLane(pen, run.sword, view.time);
   if (run.mama) drawMamaEyes(pen, run.mama, view.time, run.arm.paw);
-  drawTrails(pen, run); if (run.row) drawGoldRow(pen, run, view); drawRiders(pen, run, view);
+  const face = run.mama ? faceOf(run.mama) : 0; // while she wakes nothing else matters, and nothing else is seen
+  pen.save(); pen.globalAlpha = 1 - 0.96 * face; drawTrails(pen, run); if (run.row) drawGoldRow(pen, run, view); drawRiders(pen, run, view); pen.restore();
   const iced = run.toys.on === 'ice' ? (run.toys.left < 1 ? 2 : 1) : 0;
   const near = (rider) => !iced && rider.kind === 'snapper' && Math.abs(rider.y - ARM_Y) < 150 * BIG && armCrosses(run.arm, beltX(rider.belt)) || rider.bit;
-  for (const rider of run.riders) if (rider.kind === 'snapper' && !near(rider)) for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer, iced);
+  for (const rider of run.riders) if (rider.kind === 'snapper' && !near(rider)) { pen.save(); if (rider.done) pen.globalAlpha = 1 - 0.96 * face; for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer, iced); pen.restore(); }
   drawFrost(pen, view.cold, view.time, COUNTER_Y);
   if (run.octopus) drawOctopus(pen, run.octopus, view.time);
   if (run.light) drawSearchlight(pen, run.light, view.time);
   if (run.chef) drawChefHimself(pen, run.chef, view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'fish');
   if (run.mama) { drawMamaLook(pen, run.mama, view.time); drawMamaAwake(pen, run.mama, view.time); }
+  const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1], CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat });
-  const hurt = run.lives < 3;
   const hot = heatOnArm(run, view.golden);
+  if (face) shadeUnderArm(pen, view.line, face);
   drawArm(pen, view.line, 1.2, hot);
   drawHaul(pen, run, view);
   heatGlow(pen, hot, view);
   drawFire(pen, view.line, Math.min(4, view.fire) * (1 + 0.5 * view.flare) * (run.mama ? 1 - 0.55 * faceOf(run.mama) : 1), view.time, view.drift);
-  drawPaw(pen, view.line, { hurt, size: 1.1, grab: run.arm.phase === 'yoink' ? 1 : 0 });
+  drawPaw(pen, view.line, { size: 1.1, grab: run.arm.phase === 'yoink' ? 1 : 0 });
   if (view.film > 0.02) { pen.save(); pen.globalAlpha = view.film; drawBubbles(pen, view.line, view.time); pen.restore(); }
   if (view.thrust > 0.02) drawRocket(pen, view.line, run.arm.phase, view.time, view.thrust);
   if (view.pull > 0.02) drawMagnet(pen, view.line, run.arm.paw, view.time, view.pull);
@@ -461,8 +465,8 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (!(run.mama?.stares > 0)) for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
   if (run.mama) drawMamaTeeth(pen, run.mama, view.time);
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
-  drawLesson(pen, hot, view);
-  drawRing(pen, run, view);
+  if (!mustHide(run)) drawLesson(pen, hot, view);
+  if (!behind) drawRing(pen, run, view);
   if (run.chef) drawChef(pen, run.chef, view.time);
   if (mustHide(run)) shoutHide(pen, run, view);
   drawCounter(pen, view.place);

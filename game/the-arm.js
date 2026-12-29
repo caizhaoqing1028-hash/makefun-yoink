@@ -57,6 +57,14 @@ export function drawArm(pen, line, wide = 1, hot = []) {
   }
 }
 
+/** Darkness behind the arm and its load, so that they stand out from a face that fills the room. */
+export function shadeUnderArm(pen, line, strength) {
+  pen.save(); pen.lineCap = 'round'; pen.lineJoin = 'round'; pen.strokeStyle = `rgba(22,0,42,${0.1 * strength})`;
+  pen.beginPath(); line.forEach(([x, y], index) => (index ? pen.lineTo(x, y) : pen.moveTo(x, y)));
+  for (let step = 0; step < 9; step += 1) { pen.lineWidth = 214 - step * 14; pen.stroke(); }
+  pen.restore();
+}
+
 /** The height of the arm at x, for things that ride on it. */
 export function armHeightAt(line, x) {
   let best = line[line.length - 1]; let near = Infinity;
@@ -67,10 +75,10 @@ export function armHeightAt(line, x) {
   return best[1];
 }
 
-export function drawPaw(pen, line, { grab = 0, hurt = false, size = 1 } = {}) {
+export function drawPaw(pen, line, { grab = 0, size = 1 } = {}) {
   const [x, y] = line[line.length - 1]; const [bx, by] = line[Math.max(0, line.length - 8)];
   const turn = Math.atan2(by - y, bx - x);
-  put(pen, hurt ? 'cat-paw-hurt' : 'cat-paw-left', x - 8, y, turn * 0.8, size * (1 - grab * 0.14), size * (1 + grab * 0.06));
+  put(pen, 'cat-paw-left', x - 8, y, turn * 0.8, size * (1 - grab * 0.14), size * (1 + grab * 0.06));
 }
 /** Gold fire round the paw for as long as close call follows close call: every one more makes it taller. `drift` is how far it is blown aside. */
 export function drawFire(pen, line, heat, time, drift = 0) {
