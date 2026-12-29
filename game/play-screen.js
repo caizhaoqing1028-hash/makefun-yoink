@@ -427,6 +427,13 @@ function drawPlace(pen, run, view) {
 }
 
 /** `hint` is 'hold', 'let go', 'wait' or nothing. */
+/** Pink light on the wall behind the cat, on every floor: a dark cat needs something to be dark against. */
+export function lightTheWall(pen, x, y, reach, strength) {
+  const pink = pen.createRadialGradient(x, y, reach * 0.14, x, y, reach);
+  for (const [at, color] of [[0, 'rgba(255,60,200,1)'], [0.56, 'rgba(226,30,205,0.84)'], [0.82, 'rgba(130,24,190,0.36)'], [1, 'rgba(80,14,170,0)']]) pink.addColorStop(at, color);
+  pen.save(); pen.globalAlpha *= strength; pen.globalCompositeOperation = 'screen'; pen.fillStyle = pink; pen.fillRect(BELT_RIGHT, 0, WIDE - BELT_RIGHT, COUNTER_Y); pen.restore();
+}
+
 export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}) {
   const { feel } = view; const [dx, dy] = shaken(feel);
   pen.save(); pen.translate(dx, dy);
@@ -449,6 +456,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.mama) { drawMamaLook(pen, run.mama, view.time); drawMamaAwake(pen, run.mama, view.time); }
   const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
+  if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1], CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat });
   const hot = heatOnArm(run, view.golden);
   if (face) shadeUnderArm(pen, view.line, face);

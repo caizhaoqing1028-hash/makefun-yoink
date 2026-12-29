@@ -4,7 +4,7 @@ import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { BELT_LEFT, BELT_RIGHT, BIG, PAW_HOME, beltX } from './sushi-bar.js';
 import { COUNTER_Y, PLACES, drawBelts, drawCounter, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { armLine, drawArm, drawPaw } from './the-arm.js';
-import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders } from './play-screen.js';
+import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders, lightTheWall } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
 import { frameOf, newSheet, pictureOf, put, putDanger, shine, walk } from './neon-ink.js';
 import { commas, measure, say } from './labels.js';
@@ -49,6 +49,8 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   drawTower(pen, place, { belts, time, since: 0, dim: 0.6 * left + place.dark * (1 - left), arrows: 1 - left });
   if (run && go > 0) { pen.save(); pen.globalAlpha = go; drawRiders(pen, run, { time }); pen.restore(); } // the run that is about to begin
   if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 590, 500, 'rgba(5,2,34,0.94)', left, 0.56, 'source-over'); }
+  const seat = ease(clamp(gone / 0.42)); const between = (from, to) => from + (to - from) * seat;
+  lightTheWall(pen, between(1100, CAT_AT[0]), between(540, CAT_AT[1]), between(430, 370), between(1, 0.8)); // the sign itself stays in the dark
   if (left > 0) { // the sign of the house
     pen.save(); pen.globalAlpha = left; pen.translate(1172, 98 - (1 - left) * 260); pen.rotate(0.04 * Math.sin(time * 1.3) + 0.04); put(pen, 'bar-no-cats', 0, 0, 0, 0.84);
     shine(pen, 0, 118, 110, 'rgba(255,60,200,0.55)', 1, 0.42); write(pen, 'NO CATS', 0, 100, 34, '#ff4fd0', { align: 0.5, weight: 0.24 }); write(pen, 'NO CATS', 0, 100, 34, '#ffe3f8', { align: 0.5, weight: 0.1 }); pen.restore();
@@ -66,7 +68,6 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   if (sy < 1100) { shine(pen, sx, sy, 300, 'rgba(255,50,20,0.6)'); putDanger(pen, bites ? (gone > 0.34 ? 'snapper-sulks' : 'snapper-0') : 'snapper-3', sx, sy, 0.03, big * (1 + push + snap * 0.14), big * (1 - push - snap * 0.12), { size: 1, hot: gone > 0.34 ? 0 : 1 }); }
   const mood = waiting ? 'alarmed' : gone < 0.24 ? 'terror' : 'full';
   const glance = waiting ? Math.sin(time * 0.9) : -1; const look = glance > 0.55 ? [-0.98, -0.62] : [-0.95, 0.12];
-  const seat = ease(clamp(gone / 0.42)); const between = (from, to) => from + (to - from) * seat;
   drawCat(pen, between(CLOSE.cat[0], CAT_AT[0]), between(CLOSE.cat[1], CAT_AT[1]), between(CLOSE.size, CAT_SIZE), { ...FEELINGS[mood], look, dryLeft: true }, time, { tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
   // the arm, through the teeth
   const strain = REACH_LINE.map(([x, y], index) => [x + Math.sin(time * 31 + index) * 1.2 * tremble, y + Math.cos(time * 27 + index * 2) * 1.6 * tremble]);
