@@ -1,10 +1,10 @@
 // Behind the belts of this floor Mama Snapper is asleep, with her curlers in. Every piece that is taken makes a noise, and
 // her eyes open a little more: greed itself is what wakes her. Then it takes three beats, and whoever still has an arm out
 // there is breakfast. She has a good look round, and if there is nobody she nods off again.
+import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
 import { ARM_Y, PAW_HOME } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { goldenSeconds } from './a-close-call-doubles-the-haul.js';
-import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from './a-row-of-gold-teeth-right-behind.js';
 import { put, putDanger, shine } from './neon-ink.js';
 import { say } from './labels.js';

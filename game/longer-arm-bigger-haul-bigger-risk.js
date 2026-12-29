@@ -1,5 +1,7 @@
 // The one rule. HOLD: the arm grows across the belts and everything it touches sticks to it. LET GO: it snaps home with
 // the lot. A longer arm reaches dearer sushi and catches more of it, and there is more of it for something to bite.
+import './last-10-seconds-pay-double.js'; // read on here: when a long arm pays most,
+import './a-close-call-doubles-the-haul.js'; // and what letting go at the last moment is worth
 import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from './sushi-bar.js';
 
 /** How fast the arm grows (units a second) and how it starts from rest. */

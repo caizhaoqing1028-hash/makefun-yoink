@@ -2,15 +2,15 @@
 // see on the screen, and answers one question 60 times a second: is the key down?
 import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
 import { LEVELS } from '../game/5-levels-each-faster-with-a-new-danger.js';
-import { OCTOPUS_PATIENCE } from '../game/danger-3-octopus-ties-the-arm.js';
-import { SWORD_WARNS } from '../game/danger-2-swordfish-charges.js';
-import { CHEF_WARNS } from '../game/danger-4-chef-chops-it-all.js';
+import { OCTOPUS_PATIENCE } from '../game/danger-3-octopus.js';
+import { SWORD_WARNS } from '../game/danger-2-swordfish.js';
+import { CHEF_WARNS } from '../game/danger-4-chef.js';
 import { newRun, stepRun } from '../game/a-60-second-run.js';
 import { secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { createRandom } from '../game/random.js';
-import { blowsIn } from '../game/danger-5-bomb-sticks-to-the-arm.js';
-import { spotsIn } from '../game/danger-6-searchlight-hunts-the-arm.js';
-import { wakesIn } from '../game/danger-7-mama-wakes-from-the-noise.js';
+import { blowsIn } from '../game/danger-5-bomb.js';
+import { spotsIn } from '../game/danger-6-searchlight.js';
+import { wakesIn } from '../game/danger-7-mama.js';
 import { isSafe, isToy } from '../game/6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Every danger on the screen: where along the arm it strikes and in how many seconds. */

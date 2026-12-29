@@ -5,9 +5,9 @@ import { atStake, newRun, stepRun } from '../game/a-60-second-run.js';
 import { FIRST_NIGHT, FLOORS, SECOND_NIGHT, floorsOf, howOften } from '../game/5-levels-each-faster-with-a-new-danger.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { goldenSeconds } from '../game/a-close-call-doubles-the-haul.js';
-import { BOMB_WORTH, blowsIn, fuseSeconds } from '../game/danger-5-bomb-sticks-to-the-arm.js';
-import { lightEdge, spotsIn } from '../game/danger-6-searchlight-hunts-the-arm.js';
-import { wakesIn } from '../game/danger-7-mama-wakes-from-the-noise.js';
+import { BOMB_WORTH, blowsIn, fuseSeconds } from '../game/danger-5-bomb.js';
+import { lightEdge, spotsIn } from '../game/danger-6-searchlight.js';
+import { wakesIn } from '../game/danger-7-mama.js';
 import { ARM_Y, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
 import { play, watchful } from './players.mjs';
 

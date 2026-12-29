@@ -1,6 +1,7 @@
 // The red snapper rides the belt with its mouth opening wider and wider, and snaps when it gets to the arm. An arm that
 // is already on its way home slips out from between the teeth, unless they are right over it, and the snapper that is
 // left behind jumps after it and bites the air.
+import './danger-2-swordfish.js'; // the dangers load in the order in which they were made
 import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { ARM_Y, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';

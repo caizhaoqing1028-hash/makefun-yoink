@@ -1,17 +1,17 @@
 // YOINK! One key. Title, 60 seconds of play, police photo, and the same key starts again.
 // The rules, in the order to read them:
 import './longer-arm-bigger-haul-bigger-risk.js';
-import './last-10-seconds-pay-double.js';
 import './a-close-call-doubles-the-haul.js';
 import './5-levels-each-faster-with-a-new-danger.js';
+import './last-10-seconds-pay-double.js';
 import './a-row-of-gold-teeth-right-behind.js';
-import './danger-1-snapper-bites.js';
-import './danger-2-swordfish-charges.js';
-import './danger-3-octopus-ties-the-arm.js';
-import './danger-4-chef-chops-it-all.js';
-import './danger-5-bomb-sticks-to-the-arm.js';
-import './danger-6-searchlight-hunts-the-arm.js';
-import './danger-7-mama-wakes-from-the-noise.js';
+import './danger-1-snapper.js';
+import './danger-2-swordfish.js';
+import './danger-3-octopus.js';
+import './danger-4-chef.js';
+import './danger-5-bomb.js';
+import './danger-6-searchlight.js';
+import './danger-7-mama.js';
 import './hit-stop-squash-flying-rice.js';
 // and what this file needs to run them:
 import { START_SECONDS, drawTitle } from './title-steals-its-own-letter.js';
@@ -24,7 +24,7 @@ import { floorsOf, newBelts } from './5-levels-each-faster-with-a-new-danger.js'
 import { HIGH, WIDE } from './sushi-bar.js';
 import { loadPictures, bloom, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
-import { paintPlaces } from './5-places-from-sushi-bar-to-golden-vault.js';
+import { paintPlaces } from './8-floors-from-sushi-bar-to-golden-vault.js';
 import { rehearse } from './dress-rehearsal.js';
 import { LEVELS, newPace } from './keeps-up.js';
 import { say, shout } from './labels.js';

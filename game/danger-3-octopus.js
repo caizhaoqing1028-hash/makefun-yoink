@@ -1,5 +1,6 @@
 // The octopus sits on a rail under the arm. It does not chase: it winds one turn, two turns, three turns round an arm
 // that stays too long. Be quick past it.
+import './danger-4-chef.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BELTS, BELT_WIDE, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { howOften } from './5-levels-each-faster-with-a-new-danger.js';

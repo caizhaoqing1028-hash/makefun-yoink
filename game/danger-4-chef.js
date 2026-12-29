@@ -1,4 +1,5 @@
 // A long knife goes up over all the belts at once. Whoever still has an arm out there loses the lot.
+import './danger-5-bomb.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BELT_RIGHT, PAW_HOME } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { howOften } from './5-levels-each-faster-with-a-new-danger.js';

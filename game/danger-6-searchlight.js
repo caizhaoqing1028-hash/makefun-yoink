@@ -1,5 +1,6 @@
 // A helicopter comes out of the night, and its light feels its way in from the far belt towards the cat. The arm it touches
 // is caught. How far in it comes is different every time: follow it on its way back out, and the haul grows again.
+import './danger-7-mama.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BELT_RIGHT } from './sushi-bar.js';
 import { armReaches, pawIn } from './longer-arm-bigger-haul-bigger-risk.js';
 import { howOften } from './5-levels-each-faster-with-a-new-danger.js';

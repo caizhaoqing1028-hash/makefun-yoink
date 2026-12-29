@@ -1,5 +1,6 @@
 // A bomb rides along between the sushi and sticks to the arm like all the rest. Its fuse burns for three beats, white,
 // white, gold: exactly as long as the ring takes to close. Get it home in time and the cat swallows it. That pays well.
+import './danger-6-searchlight.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BIG, beltX } from './sushi-bar.js';
 import { goldenSeconds } from './a-close-call-doubles-the-haul.js';
 import { howOften } from './5-levels-each-faster-with-a-new-danger.js';

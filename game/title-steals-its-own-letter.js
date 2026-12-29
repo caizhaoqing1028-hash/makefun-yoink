@@ -2,7 +2,7 @@
 // lets go, the arm snaps home with the letter, and that was the player's first yoink.
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { BELT_LEFT, BELT_RIGHT, BIG, PAW_HOME, beltX } from './sushi-bar.js';
-import { COUNTER_Y, PLACES, drawBelts, drawCounter, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
+import { COUNTER_Y, PLACES, drawBelts, drawCounter, drawTower } from './8-floors-from-sushi-bar-to-golden-vault.js';
 import { armLine, drawArm, drawPaw } from './the-arm.js';
 import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders, lightTheWall } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';

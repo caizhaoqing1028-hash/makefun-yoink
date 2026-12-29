@@ -3,8 +3,8 @@
 import { BELTS, BELT_LEFT, BELT_RIGHT, BELT_WIDE, BIG, HIGH, WIDE, beltX } from './sushi-bar.js';
 import { beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, pictureOf, frameOf, getDetail, gradient, newSheet, shine } from './neon-ink.js';
-import { drawRain } from './danger-6-searchlight-hunts-the-arm.js';
-import { drawMamaAsleep } from './danger-7-mama-wakes-from-the-noise.js';
+import { drawRain } from './danger-6-searchlight.js';
+import { drawMamaAsleep } from './danger-7-mama.js';
 import { say } from './labels.js';
 import { write } from './lettering.js';
 

@@ -1,13 +1,13 @@
 // The last moment before something shuts on the arm is golden: the spot turns from red to gold. Let go while it is gold
 // and the arm slips out from between the teeth, and the whole haul counts twice. Dare it again on the very next haul and
 // it counts three times, then four, then five. One haul brought home in safety, and it starts again at two.
-import { JAWS, bitesIn } from './danger-1-snapper-bites.js';
-import { stabsIn } from './danger-2-swordfish-charges.js';
-import { tiesIn } from './danger-3-octopus-ties-the-arm.js';
-import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef-chops-it-all.js';
-import { blowsIn, bombAt } from './danger-5-bomb-sticks-to-the-arm.js';
-import { spotsIn, spottedAt } from './danger-6-searchlight-hunts-the-arm.js';
-import { OUT_OF_SIGHT, wakesIn } from './danger-7-mama-wakes-from-the-noise.js';
+import { JAWS, bitesIn } from './danger-1-snapper.js';
+import { stabsIn } from './danger-2-swordfish.js';
+import { tiesIn } from './danger-3-octopus.js';
+import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef.js';
+import { blowsIn, bombAt } from './danger-5-bomb.js';
+import { spotsIn, spottedAt } from './danger-6-searchlight.js';
+import { OUT_OF_SIGHT, wakesIn } from './danger-7-mama.js';
 import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
 import { ARM_Y, PAW_HOME, beltX } from './sushi-bar.js';
 import { armCrosses, armIsOut, clearsIn, yoink } from './longer-arm-bigger-haul-bigger-risk.js';
