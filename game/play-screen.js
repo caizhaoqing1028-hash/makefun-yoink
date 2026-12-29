@@ -31,9 +31,8 @@ const PRICE_X = 1062; // the middle of the wall above the cat
 const BELTS_X = (BELT_LEFT + BELT_RIGHT) / 2;
 /** Words about the arm stay off the cat and off the sum above it. */
 const OVER_BELTS = [6, BELT_RIGHT + 60];
-const SUSHI = ['sushi-egg', 'sushi-roll', 'sushi-corn'];
 const PICTURES = { gold: 'sushi-gold', gilded: 'sushi-gold', life: 'sushi-life', fried: 'snapper-fried', bomb: 'bomb' };
-export const pictureFor = (piece) => PICTURES[piece.kind] ?? (isToy(piece.kind) ? `toy-${piece.kind}` : SUSHI[piece.look]);
+export const pictureFor = (piece) => PICTURES[piece.kind] ?? (isToy(piece.kind) ? `toy-${piece.kind}` : `sushi-${piece.food ?? 'egg'}`);
 /** A fried snapper is modelled as big as a live one. */
 const sizeOf = (piece) => (piece.kind === 'fried' ? 0.44 : 1);
 /** What a piece glows with, if it is something special. */

@@ -17,16 +17,16 @@ export const LEVELS = [
 ];
 export const levelAt = (clock) => Math.min(LEVELS.length - 1, Math.floor(clock / LEVEL_SECONDS));
 
-/** The floors of the tower, and what bites there. The night begins at the bar and ends in the vault. */
+/** The floors of the tower: what bites there, and what is served. The night begins at the bar and ends in the vault. */
 export const FLOORS = {
-  bar: { adds: 'SNAPPERS BITE', brings: 'snapper' },
-  market: { adds: 'SWORDFISH CHARGE', brings: 'swordfish' },
-  tank: { adds: 'THE OCTOPUS TIES', brings: 'octopus' },
-  engine: { adds: 'BELTS TURN', brings: 'turns' },
-  kitchen: { adds: 'BOMBS STICK', brings: 'bomb' },
-  roof: { adds: 'THE LIGHT HUNTS', brings: 'searchlight' },
-  bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true }, // nothing else but snappers makes a noise in here
-  vault: { adds: 'THE CHEF CHOPS', brings: 'chef' },
+  bar: { adds: 'SNAPPERS BITE', brings: 'snapper', serves: ['egg', 'roll', 'corn'] },
+  market: { adds: 'SWORDFISH CHARGE', brings: 'swordfish', serves: ['clam', 'tempura', 'corn'] },
+  tank: { adds: 'THE OCTOPUS TIES', brings: 'octopus', serves: ['clam', 'roll', 'riceball'] },
+  engine: { adds: 'BELTS TURN', brings: 'turns', serves: ['drumstick', 'dumpling', 'egg'] },
+  kitchen: { adds: 'BOMBS STICK', brings: 'bomb', serves: ['pancakes', 'dumpling', 'tempura'] },
+  roof: { adds: 'THE LIGHT HUNTS', brings: 'searchlight', serves: ['croissant', 'dango', 'drumstick'] },
+  bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true, serves: ['pudding', 'riceball', 'dango'] }, // nothing else but snappers makes a noise in here
+  vault: { adds: 'THE CHEF CHOPS', brings: 'chef', serves: ['egg', 'tempura', 'pudding', 'corn', 'clam', 'croissant', 'roll', 'pancakes', 'drumstick', 'dango', 'dumpling', 'riceball'] }, // the best of everything
 };
 export const FIRST_NIGHT = ['bar', 'market', 'bedroom', 'engine', 'vault'];
 export const SECOND_NIGHT = ['bar', 'kitchen', 'roof', 'tank', 'vault'];
@@ -72,7 +72,7 @@ const entry = (way) => (way > 0 ? TOP_EDGE : LOW_EDGE);
 export function put(run, belt, kind) {
   const line = run.belts[belt];
   const worth = { gold: GOLD_WORTH, sushi: beltWorth(belt), bomb: BOMB_WORTH }[kind] ?? 0;
-  const rider = { kind, belt, y: entry(line.way), worth, look: Math.floor(run.random.next() * 3), done: false, id: (run.made += 1) };
+  const rider = { kind, belt, y: entry(line.way), worth, look: Math.floor(run.random.next() * 3), done: false, id: (run.made += 1) }; const { serves } = FLOORS[run.floors[run.level]]; rider.food = serves[(rider.look + rider.id) % serves.length];
   changedOnArrival(run, rider); run.riders.push(rider); line.room = isToy(kind) ? -TOY_LEAD : 0; if (isToy(kind)) run.events.push({ type: 'toy-comes', kind, belt });
   return rider;
 }

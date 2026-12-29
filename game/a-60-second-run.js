@@ -57,7 +57,7 @@ function eat(run) {
     if (paid > run.bestHaul) { run.bestHaul = paid; run.bestCount = count; }
     homeAgain(run);
     run.freeze = count >= 3 ? EAT_FREEZE : 0;
-    run.events.push({ type: 'eat', count, paid, close: arm.close, gold: arm.load.some((piece) => piece.worth === GOLD_WORTH), pieces: arm.load.map(({ kind, look }) => ({ kind, look })) });
+    run.events.push({ type: 'eat', count, paid, close: arm.close, gold: arm.load.some((piece) => piece.worth === GOLD_WORTH), pieces: arm.load.map(({ kind, food }) => ({ kind, food })) });
   } else run.events.push({ type: 'empty' });
   arm.load = []; arm.close = 0; arm.flees = null;
 }

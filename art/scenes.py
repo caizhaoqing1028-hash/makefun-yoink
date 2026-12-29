@@ -53,6 +53,11 @@ add('sushi-roll', sushi.roll, BITE, scale=1.6)
 add('sushi-corn', sushi.corn, BITE, scale=1.6)
 add('sushi-gold', lambda: sushi.egg(True), BITE, scale=1.6)
 add('sushi-life', sushi.life, BITE, scale=1.6)
+
+import snacks
+
+for name in ('tempura', 'clam', 'pudding', 'riceball', 'dango', 'dumpling', 'drumstick', 'pancakes', 'croissant'):
+    add(f'sushi-{name}', getattr(snacks, name), BITE, scale=1.6)
 add('plate', sushi.plate, (-0.85, 0.85, 0.85, -0.85))
 for letter, name, band in (('Y', 'y', None), ('I', 'i', (0, -0.08, 0)), ('N', 'n', None), ('K', 'k', None), ('!', 'bang', None)):
     add(f'letter-{name}', lambda letter=letter, band=band: letters.sushi_letter(letter, band=band), (-1.5, 1.6, 1.5, -1.6))

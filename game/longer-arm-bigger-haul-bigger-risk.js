@@ -98,7 +98,7 @@ export function stickToArm(run, rowCaught = () => {}) {
     if (arm.paw > x + STICK_REACH || Math.abs(piece.y - ARM_Y) > STICK_HIGH) continue;
     run.riders.splice(index, 1);
     const crowd = arm.load.filter((other) => other.belt === piece.belt).length;
-    arm.load.push({ kind: piece.kind, look: piece.look, worth: piece.worth, belt: piece.belt, x: x + [0, 48, -48, 24, -24, 70, -70][crowd % 7], y: piece.y, stuckAt: run.moved });
+    arm.load.push({ kind: piece.kind, food: piece.food, worth: piece.worth, belt: piece.belt, x: x + [0, 48, -48, 24, -24, 70, -70][crowd % 7], y: piece.y, stuckAt: run.moved });
     run.events.push({ type: 'stick', kind: piece.kind, belt: piece.belt, x, count: arm.load.length, worth: haulWorth(arm.load), row: Boolean(piece.row) });
     if (piece.row) rowCaught(run);
   }
