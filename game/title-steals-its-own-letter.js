@@ -8,7 +8,6 @@ import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders, lightTheWal
 import { FEELINGS, drawCat } from './cat.js';
 import { frameOf, newSheet, pictureOf, put, putDanger, putSign, shine, walk } from './neon-ink.js';
 import { measure, say } from './labels.js';
-import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
 import { hatFor } from './ranks.js';
 import { drawPoster } from './wanted-poster.js';
@@ -21,11 +20,12 @@ export const START_SECONDS = 0.62;
 const O_AT = [346, 216];
 /** On the title the cat sits closer; it moves to its place at the bar as the first run begins. */
 const CLOSE = { cat: [1046, 520], size: 0.915, grip: [1222, 742], gripSize: 0.8 };
-const REACH_LINE = [[1006, 830], [984, 722], [936, 652], [850, 608], [740, 588], [600, 582], [456, 570], [349, 526], [287, 446], [262, 350]];
+const REACH_LINE = [[1006, 830], [984, 722], [936, 652], [850, 608], [740, 588], [600, 582], [462, 568], [374, 524], [332, 452], [328, 372]];
 /** What there is to find, counted and written on the front of the counter. Belts that turn are a nuisance, not a danger. */
 const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
-const IN_THE_HOUSE = [[LEVELS.length, 'LEVELS,'], ['', 'EACH FASTER'], [BITES.size, 'HAZARDS'], [Object.keys(TOYS).length, 'POWER-UPS']];
-const RULE = [['HOLD TO STEAL SUSHI.', '#ffffff', 30], ['LET GO BEFORE', '#ffd84a', 16], ['THE BITE!', '#ff765a', 0]];
+const IN_THE_HOUSE = [[RUN_SECONDS, 'SECONDS'], [LEVELS.length, 'LEVELS, EACH FASTER'], [BITES.size, 'HAZARDS'], [Object.keys(TOYS).length, 'POWER-UPS']];
+/** The whole rule, one step under the other: where, what, how big. */
+const RULE = [[324, 'HOLD TO', 36, '#ffffff'], [367, 'STEAL', 36, '#ffffff'], [410, 'SUSHI', 36, '#ffffff'], [464, 'LET GO', 44, '#ffd84a'], [516, 'BEFORE', 44, '#ffd84a'], [568, 'THE BITE!', 44, '#ff765a']];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
 /** Mama fills the room between the sign and the counter; the arm crosses the dark between her two rows of teeth. */
 const MAMA_AT = [600, 474]; const MAMA_SIZE = 0.74; const BITE_AT = 0.17;
@@ -107,10 +107,9 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 226 + slide;
-    let at = 40 + slide * 2.6; for (const [words, color, room] of RULE) { say(pen, words, at, 754, 34, color, { weight: 0.22 }); at += measure(words, 34, 0.22) + room; }
+    let at = 40 + slide * 2.6; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 758, 27, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 27, 0.24) + 10; say(pen, what, at, 758, 27, '#dfe6ff', { weight: 0.21 }); at += measure(what, 27, 0.21) + 28; }
     shine(pen, keyX, 682, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 675 + press, 0, 1.46, 0.92); say(pen, 'PRESS SPACE', keyX, 656 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-    drawClock(pen, 98 + slide, 378, 0.86, RUN_SECONDS); say(pen, 'SEC', 98 + slide, 434, 32, '#ffffff', { align: 0.5, weight: 0.22 });
-    IN_THE_HOUSE.forEach(([count, what], row) => { say(pen, `${count}`, 38 + slide, 484 + row * 37, 26, '#ffd84a', { weight: 0.24 }); say(pen, what, 68 + slide, 484 + row * 37, 26, '#dfe6ff', { weight: 0.21 }); });
+    shine(pen, 120 + slide, 470, 250, 'rgba(6,2,38,0.9)', left, 0.8, 'source-over'); for (const [y, words, size, color] of RULE) say(pen, words, 36 + slide, y, size, color, { weight: 0.23 });
     if (!sound) say(pen, 'SOUND OFF: M', 1168, best ? 306 : 160, 18, '#aeb8f4', { align: 0.5 });
   }
   return go;
