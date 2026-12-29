@@ -16,6 +16,13 @@ export default async function checkPage(part = 'both') {
   return notes.join('\n');
 
   function checkKeys() {
+    // 0. nobody at the bar at all: the house plays a floor by itself, then it is the title's turn again, then another floor
+    const [best, night, lessons, shows] = [game.best, game.night, game.lessons, game.shows]; const limit = shows ? 8 : 12; game.screen = 'title'; game.since = 0;
+    const waited = until('show', 20, draw); const floor = game.show?.floor; check('left alone, the title makes way for a show', Math.abs(waited - limit) < 0.1);
+    const lasted = until('title', 20, () => { if (Math.random() < 0.1) draw(); }); check('which is over after 14 seconds at most and leaves no trace', lasted > 12 && lasted < 14 && game.best === best && game.night === night && game.lessons === lessons && !game.run);
+    until('show', 20); check('the next one is on another floor', game.show.floor !== floor); wait(4, draw); key('keydown'); update(FRAME); draw();
+    check('one press in the middle of it, and it is the real thing', game.screen === 'play' && game.run !== game.show.run && game.run.score === 0 && game.run.lives === 3 && game.run.clock < 0.1); key('keyup'); until('over', 90);
+
     // 1. nobody touches the key
     game.screen = 'title'; wait(0.5); key('keydown'); key('keyup'); check('a press starts the run within 0.7 s', until('play', 2) < 0.7);
     check('left alone it lasts 60 seconds', Math.abs(until('ending') - 60) < 0.05); until('over', 3); check('and ends with the time, not with a bite', game.result.how === 'time' && game.result.score === 0);
@@ -35,12 +42,15 @@ export default async function checkPage(part = 'both') {
     // 4. still holding when the bell goes
     until('play', 5); key('keydown'); game.run.clock = 59.5; game.run.lives = 3; until('ending', 3); until('over', 3); wait(1.5); check('holding on through the end does not start a new run', game.screen === 'over'); key('keyup'); key('keydown'); update(FRAME); check('a new press does', game.screen === 'play'); key('keyup');
 
-    // 5. any window
+    // 5. and if the player has gone away
+    key('keyup'); until('over', 90); const stayed = until('title', 60, () => { if (Math.random() < 0.05) draw(); }); draw(); check('the photo is there for 40 seconds, then the title is back', Math.abs(stayed - 40) < 0.1 && until('show', 20) < 12.1); key('keydown'); key('keyup'); update(FRAME); check('from where one press starts a run', game.screen === 'play');
+
+    // 6. any window
     const size = [canvas.width, canvas.height]; window.dispatchEvent(new Event('resize')); draw(); check('a resize keeps the picture whole', canvas.width === size[0] && canvas.width / canvas.height === 1.6);
   }
 
   function checkRuns() {
-    // 6. ten runs in a row, played with the key
+    // 7. ten runs in a row, played with the key
     game.screen = 'title'; wait(0.5); key('keydown'); key('keyup'); until('play', 2);
     let best = 0; let good = true; let wentWell = 0;
     for (let round = 0; round < 10; round += 1) {

@@ -26,18 +26,21 @@ import { loadPictures, bloom, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
 import { paintPlaces } from './8-floors-from-sushi-bar-to-golden-vault.js';
 import { rehearse } from './dress-rehearsal.js';
+import { WAITS, dim, drawShow, newShow, stepShow } from './nobody-plays-so-the-cat-does.js';
 import { LEVELS, newPace } from './keeps-up.js';
 import { say, shout } from './labels.js';
 
 const STEP = 1 / 120;
 const BEST_KEY = 'yoink-best'; const NIGHT_KEY = 'yoink-night';
+const WELCOME = 'YOINK! Hold Space to reach, let go to yoink. Press Space to start.';
+const ADMIRED = 40; // seconds, and the photograph makes way for the title
 const LAST_LOOK = { caught: 1.0, time: 1.15 }; // seconds of the last moment before the photograph
 const canvas = document.getElementById('bar');
 const pen = canvas.getContext('2d', { alpha: false });
 const said = document.getElementById('said');
 const key = listen(canvas);
 
-const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, lessons: read(BEST_KEY) ? 0 : LESSONS, belts: newBelts(), best: read(BEST_KEY), night: read(NIGHT_KEY), result: null };
+const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, lessons: read(BEST_KEY) ? 0 : LESSONS, belts: newBelts(), best: read(BEST_KEY), night: read(NIGHT_KEY), result: null, show: null, shows: 0 };
 
 function read(what) { try { return Number(window.localStorage.getItem(what)) || 0; } catch { return 0; } }
 function keep(what, number) { try { window.localStorage.setItem(what, String(number)); } catch { /* then it lasts until the page closes */ } }
@@ -52,6 +55,11 @@ export function startRun(seed, floors) {
   game.run = seed !== undefined ? newRun(seed, 0, floors) : game.next ?? tonight(); game.next = null; game.view = newView(game.best); game.spare = 0;
   go('play'); tell('Go! 60 seconds, 3 lives.');
 }
+
+/** The same key, straight into a run. */
+function again() { startRun(); game.view.feel.flash = 0.7; playMusic('on', true); }
+/** How long the title waits before the house plays by itself. */
+const wait = () => WAITS[Math.min(game.shows, 1)];
 
 function finish() {
   const { run } = game; const record = run.score > game.best;
@@ -71,7 +79,9 @@ function update(dt) {
   game.time += dt; game.since += dt;
   if (game.screen === 'title') {
     for (const belt of game.belts) belt.moved += 60 * dt;
-    if (pressed) { game.next = tonight(); go('starting'); hear({ type: 'first-yoink' }); }
+    if (pressed) { game.next = tonight(); go('starting'); hear({ type: 'first-yoink' }); } else if (game.since > wait()) { game.show = newShow(game.night + game.shows); game.shows += 1; go('show'); }
+  } else if (game.screen === 'show') {
+    if (pressed) again(); else if (!stepShow(game.show, dt)) go('title');
   } else if (game.screen === 'starting') {
     if (game.since >= START_SECONDS) { startRun(); playMusic('on', true); }
   } else if (game.screen === 'play') {
@@ -84,7 +94,9 @@ function update(dt) {
   } else if (game.screen === 'ending') {
     game.run.freeze = Math.max(0, game.run.freeze - dt); stepView(game.view, game.run, dt, hear);
     if (game.since > LAST_LOOK[game.run.over]) finish();
-  } else if (game.screen === 'over' && pressed && game.since > 0.4) { startRun(); game.view.feel.flash = 0.7; playMusic('on', true); }
+  } else if (game.screen === 'over') {
+    if (pressed && game.since > 0.4) again(); else if (game.since > ADMIRED) { go('title'); playMusic('off'); tell(WELCOME); }
+  }
 }
 
 /** What a newcomer is told: hold, let go, and then the trick that pays. */
@@ -99,9 +111,11 @@ function hint() {
 export function draw() {
   const scale = canvas.width / WIDE;
   pen.setTransform(scale, 0, 0, scale, 0, 0);
-  if (game.screen === 'title' || game.screen === 'starting') drawTitle(pen, { time: game.time, gone: game.screen === 'starting' ? game.since : -1, best: game.best, belts: game.screen === 'starting' ? game.next.belts : game.belts, run: game.next, sound: !isMuted() });
+  if (game.screen === 'show') drawShow(pen, game.show);
+  else if (game.screen === 'title' || game.screen === 'starting') drawTitle(pen, { time: game.time, gone: game.screen === 'starting' ? game.since : -1, best: game.best, belts: game.screen === 'starting' ? game.next.belts : game.belts, run: game.next, sound: !isMuted() });
   else if (game.screen === 'over') drawGameOver(pen, game.result, game.since, game.time);
   else drawPlay(pen, game.run, game.view, { hint: hint(), hud: game.screen === 'play' ? Math.min(1, game.since / 0.22) : 1 });
+  if (game.screen === 'title') dim(pen, Math.min(wait() - game.since, game.shows || game.run ? game.since : 1)); else if (game.screen === 'over') dim(pen, ADMIRED - game.since);
   if (game.paused) { pen.fillStyle = 'rgba(6,3,34,0.66)'; pen.fillRect(0, 0, WIDE, HIGH); shout(pen, 'PAUSED', 640, 360, 130, { face: '#ffffff', side: '#3a22d8' }); say(pen, 'SPACE: BACK TO THE SUSHI', 640, 470, 36, '#ffd84a', { align: 0.5 }); }
   if (look.haze) bloom(pen, canvas, 0.32, 12 * scale);
 }
@@ -124,7 +138,7 @@ async function open() {
   fit(); window.addEventListener('resize', fit);
   await loadPictures('./art/', (share) => loading(share * 0.4));
   paintPlaces(); openSound(); await rehearse(pen, (share) => loading(0.4 + share * 0.6));
-  tell('YOINK! Hold Space to reach, let go to yoink. Press Space to start.');
+  tell(WELCOME);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { playMusic('off'); if (game.screen === 'play') game.paused = true; } else if (game.screen === 'over') playMusic('later'); });
   window.__ready = true;
   const asked = new URLSearchParams(window.location.search); // for the tests and the camera

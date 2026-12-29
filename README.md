@@ -66,6 +66,8 @@ to pudding on Mama's night table, and the vault has everything.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
   caught the cat.
+- Leave the title alone for twelve seconds and the house plays by itself, a different floor each time: bitten once, away
+  by a hair the next time, home with all the gold, while the key on the counter goes down and up with it.
 
 ![The end of the same night: caught by Mama, a new best score, and the sign the cat has to hold says SNACK SNATCHER; SUSHI BANDIT is 38,100 away](screenshots/3-game-over.jpg)
 
