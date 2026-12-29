@@ -87,7 +87,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 226 + slide;
-    for (const [y, words, size, color] of [[470, 'HOLD TO STEAL SUSHI.', 37, '#ffffff'], [522, 'LET GO BEFORE', 46, '#ffd84a'], [582, 'THE BITE!', 54, '#ff6a50']]) say(pen, words, 44 + slide, y, size, color, { weight: 0.22 });
+    for (const [y, words, size, color] of [[470, 'HOLD TO STEAL SUSHI', 36, '#ffffff'], [522, 'LET GO BEFORE', 46, '#ffd84a'], [582, 'THE BITE!', 54, '#ff6a50']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
     shine(pen, keyX, 690, 250, 'rgba(255,170,30,0.45)', 1, 0.5); put(pen, 'key', keyX, 684 + press, 0, 1.5, 1.02); say(pen, 'PRESS SPACE', keyX, 665 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
     drawClock(pen, 470 + slide, 690, 0.76, RUN_SECONDS); say(pen, 'SEC', 530 + slide, 672, 36, '#ffffff', { weight: 0.22 });
     if (best) { say(pen, 'BEST', 1160 - slide, 262, 24, '#ffffff', { align: 0.5, weight: 0.21 }); say(pen, commas(best), 1160 - slide, 293, Math.min(34, (34 * 206) / measure(commas(best), 34, 0.22)), '#ffd84a', { align: 0.5, weight: 0.22 }); }
