@@ -53,7 +53,7 @@ function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556 } = {}) {
 
 /** `age` counts from the moment the picture was taken. */
 export function drawGameOver(pen, result, age, time) {
-  const { score, best, record, eaten, bestHaul, bestCount, how, by, fresh, lost } = result; const caught = how === 'caught';
+  const { score, best, record, eaten, bestHaul, bestCount, how, by, fresh, lost } = result; const caught = how === 'caught'; const cost = caught && lost > 0 && age > COST_AT;
   if (caught) station(pen, time); else getaway(pen, time);
   const drop = (1 - settle(age / 0.34)) * 240;
   drawCat(pen, PHOTO_X, PHOTO_Y + drop + lifted(fatness(eaten)) * PHOTO_SIZE, PHOTO_SIZE, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035, fat: fatness(eaten), hat: hatFor(score) });
@@ -79,7 +79,8 @@ export function drawGameOver(pen, result, age, time) {
   const next = RANKS[rank + 1];
   if (next) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
-    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#f0a800', Math.max(66, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 548 - grow, long + grow * 2, 66 + grow * 2, 33 + grow); pen.fill(); }
+    const had = cost ? share + (clamp((score + lost - from) / (next[0] - from)) - share) * clamp((age - COST_AT) / 0.25) : 0; // in red: how far the haul would have taken it that the last bite took
+    for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#e0203c', wide * had], [0, '#f0a800', Math.max(66, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 548 - grow, long + grow * 2, 66 + grow * 2, 33 + grow); pen.fill(); }
     say(pen, `${commas(next[0] - score)} TO GO`, x + wide / 2, 558, 47, '#ffffff', { align: 0.5, weight: 0.24 });
     shine(pen, x + 374, 426, 110, 'rgba(120,170,255,0.55)'); drawHat(pen, next[2], x + 374, 424 + Math.sin(time * 3) * 3, 0.78, -0.06 + Math.sin(time * 2.1) * 0.05); // the hat that goes with it
     say(pen, 'NEXT RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, next[1], x, 472, Math.min(60, (60 * 548) / measure(next[1], 60, 0.24)), '#ffffff', { weight: 0.24 });
@@ -91,7 +92,7 @@ export function drawGameOver(pen, result, age, time) {
   const turns = fresh && Math.floor(Math.max(0, age - 2) / 1.3) % 2; // now and then it says why
   if (turns) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 354, 688, 38, '#6ff2ff', { weight: 0.24 }); else say(pen, 'AGAIN!', 356 + slide(0.1), 682, 60, '#ffffff', { weight: 0.24 });
   // over the photograph: how it ended, and a moment later what the last bite took
-  const cost = caught && lost > 0 && age > COST_AT; const lift = (1 - settle((age - 0.1) / 0.24)) * -240; const [small, big] = cost ? [43, 82] : [33, 76];
+  const lift = (1 - settle((age - 0.1) / 0.24)) * -240; const [small, big] = cost ? [43, 82] : [33, 76];
   const [first, last] = cost ? [`${CULPRITS[by]} ${TOOK[by] ?? 'TOOK'}`, `${commas(lost)}!`] : caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!'];
   shout(pen, last, 956, (cost ? 119 : 109) + lift, Math.min(big, (big * 500) / measure(last, big, 0.27)), { face: caught ? '#ff5a40' : '#ffe36a', side: caught ? '#7a0420' : '#b85a00', turn: 0.02, grow: cost ? 1 + 0.3 * Math.max(0, 1 - (age - COST_AT) / 0.2) : 1 });
   shout(pen, first, 956, (cost ? 36 : 40) + lift, Math.min(small, (small * 480) / measure(first, small, 0.27)), { face: '#ffffff', side: '#3a1a90', turn: 0.02 });

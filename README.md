@@ -67,8 +67,8 @@ to pudding on Mama's night table, and the vault has everything.
   the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
-  caught you. It says what the last bite took and what was missing to the next rank; when the pretend players in `tests/`
-  are caught, the first would have paid for the second more than one time in four.
+  caught you. It says what the last bite took, and the bar to the next rank shows in red how far that would have gone. When
+  the pretend players in `tests/` are caught, it would have been enough more than one time in four.
 - Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets there, the
   photograph shows the next one, and on the title the cat wears the best it has ever had. The sign over its head, NO CATS,
   gives way to a WANTED poster then, with your best score as the reward.
