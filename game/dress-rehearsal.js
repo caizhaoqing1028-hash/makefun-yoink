@@ -28,6 +28,6 @@ export async function rehearse(pen, loading) {
     }
   }
   for (const by of ['snapper', 'swordfish', 'octopus', 'chef', 'bomb', 'searchlight', 'mama', '']) drawGameOver(pen, { score: 1234567890, best: 1234567890, record: !by, eaten: 5, bestHaul: 100, how: by ? 'caught' : 'time', by }, 1, 1);
-  const show = newShow(0); show.since = 1; drawShow(pen, show); drawTitle(pen, { time: 0, belts: show.run.belts });
+  const show = newShow(0); show.since = 1; drawShow(pen, show); for (const best of [0, 5000000]) drawTitle(pen, { time: 0, best, belts: show.run.belts });
   loading(1); await nextFrame();
 }

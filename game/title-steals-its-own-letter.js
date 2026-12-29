@@ -7,10 +7,11 @@ import { armLine, drawArm, drawPaw } from './the-arm.js';
 import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders, lightTheWall } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
 import { frameOf, newSheet, pictureOf, put, putDanger, putSign, shine, walk } from './neon-ink.js';
-import { commas, measure, say } from './labels.js';
+import { measure, say } from './labels.js';
 import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
 import { hatFor } from './ranks.js';
+import { drawPoster } from './wanted-poster.js';
 import { FLOORS } from './5-levels-each-faster-with-a-new-danger.js';
 import { TOYS } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
@@ -57,7 +58,8 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 590, 500, 'rgba(5,2,34,0.94)', left, 0.56, 'source-over'); }
   const seat = ease(clamp(gone / 0.42)); const between = (from, to) => from + (to - from) * seat;
   lightTheWall(pen, between(1100, CAT_AT[0]), between(540, CAT_AT[1]), between(430, 370), between(1, 0.8)); // the sign itself stays in the dark
-  if (left > 0) { // the sign of the house
+  if (left > 0 && best) { pen.save(); pen.globalAlpha = left; drawPoster(pen, best, 1166, 20 - (1 - left) * 330, time); pen.restore(); }
+  if (left > 0 && !best) { // the sign of the house
     pen.save(); pen.globalAlpha = left; pen.translate(1172, 98 - (1 - left) * 260); pen.rotate(0.04 * Math.sin(time * 1.3) + 0.04); put(pen, 'bar-no-cats', 0, 0, 0, 0.84);
     shine(pen, 0, 118, 110, 'rgba(255,60,200,0.55)', 1, 0.42); write(pen, 'NO CATS', 0, 100, 34, '#ff4fd0', { align: 0.5, weight: 0.24 }); write(pen, 'NO CATS', 0, 100, 34, '#ffe3f8', { align: 0.5, weight: 0.1 }); pen.restore();
   }
@@ -97,7 +99,6 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
     shine(pen, keyX, 690, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 684 + press, 0, 1.46, 1); say(pen, 'PRESS SPACE', keyX, 665 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
     drawClock(pen, 484 + slide, 690, 0.76, RUN_SECONDS); say(pen, 'SEC', 543 + slide, 672, 36, '#ffffff', { weight: 0.22 });
     let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 759, 33, '#ffd84a', { weight: 0.25 }); at += measure(`${count}`, 33, 0.25) + 14; say(pen, what, at, 759, 33, '#dfe6ff', { weight: 0.22 }); at += measure(what, 33, 0.22) + 56; }
-    if (best) { say(pen, 'BEST', 1160 - slide, 249, 24, '#ffffff', { align: 0.5, weight: 0.21 }); say(pen, commas(best), 1160 - slide, 279, Math.min(34, (34 * 206) / measure(commas(best), 34, 0.22)), '#ffd84a', { align: 0.5, weight: 0.22 }); }
     if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
   }
   return go;
