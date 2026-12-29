@@ -5,6 +5,7 @@ import { FEELINGS, drawCat, drawHat, fatness, lifted } from './cat.js';
 import { put, putDanger, gradient, roundGradient, shine } from './neon-ink.js';
 import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
 import { RANKS, hatFor, rankOf } from './ranks.js';
+import { gently } from './hit-stop-squash-flying-rice.js';
 
 const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF', bomb: 'THE BOMB', searchlight: 'THE LIGHT', mama: 'MAMA' };
 
@@ -92,5 +93,5 @@ export function drawGameOver(pen, result, age, time) {
   shout(pen, first, 956, 40 + lift, 33, { face: '#ffffff', side: '#3a1a90', turn: 0.02 });
   shout(pen, last, 956, 109 + lift, Math.min(76, (76 * 500) / measure(last, 76, 0.27)), { face: caught ? '#ff5a40' : '#ffe36a', side: caught ? '#7a0420' : '#b85a00', turn: 0.02 });
   // the flash of the camera
-  const flash = clamp(1 - age / 0.3); if (flash > 0) { pen.save(); pen.globalAlpha = flash; pen.fillStyle = '#ffffff'; pen.fillRect(0, 0, WIDE, HIGH); pen.restore(); }
+  const flash = gently(clamp(1 - age / 0.3), 0.35); if (flash > 0) { pen.save(); pen.globalAlpha = flash; pen.fillStyle = '#ffffff'; pen.fillRect(0, 0, WIDE, HIGH); pen.restore(); }
 }

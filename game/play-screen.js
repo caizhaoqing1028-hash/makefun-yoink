@@ -52,7 +52,7 @@ const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', c
 /** `best` is the score to beat, 0 if there is none yet. */
 export function newView(best = 0) {
   return {
-    best, record: false, rank: 0, hatted: 9, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
+    best, record: false, rank: 0, hatted: 9, struck: 9, plates: [], fresh: 0, fat: 0, jackpot: 9, rich: 0, healed: 0, onItsWay: 0, fire: 0, flare: 0, golden: null, goldSince: 0, lesson: 0, paw: PAW_HOME, drift: 0, ring: null, beat: 9,
     feel: newFeel(), time: 0, shown: 0, hop: 0, lost: 0, mood: 'calm', moodUntil: 0, look: [-0.6, 0.1], blink: 0, nextBlink: 2,
     tilt: spring(0, 220, 14), squash: spring(1, 420, 17), lean: spring(0, 240, 16), stake: spring(1, 380, 16), wave: 0, sums: [], banner: null, later: [], place: PLACES.bar, before: null, lift: 1, since: 0, lights: 1, hinted: 0, cold: 0, film: 0, pull: 0, thrust: 0, alarm: 0, blaze: 1, culprit: null, line: armLine(PAW_HOME), used: 0,
   };
@@ -190,7 +190,7 @@ function feelEvent(view, run, event) {
     }
     case 'cooled': burst(feel, 'smoke', view.paw - 10, ARM_Y - 60, 9, { speed: 150, up: 150, life: 0.75 }); break;
     case 'bite': {
-      jolt(feel, 26, 0.5, '#ff2a1a'); view.lost = 1; view.culprit = { x: event.x, danger: event.danger, at: view.time };
+      jolt(feel, 26, 0.5, '#ff2a1a'); view.lost = 1; view.struck = 0; view.culprit = { x: event.x, danger: event.danger, at: view.time };
       burst(feel, 'ember', event.x, ARM_Y, 26, { speed: 760, life: 0.8 }); ring(feel, event.x, ARM_Y, '#ff4a30', 330);
       for (const piece of event.dropped) burst(feel, 'piece', piece.x, ARM_Y, 1, { speed: 620, up: 520, life: 1.3, picture: pictureFor(piece), size: 0.8 * BIG * sizeOf(piece) });
       if (event.danger === 'bomb') { jolt(feel, 34, 0.6, '#fff0c0'); burst(feel, 'smoke', event.x, ARM_Y, 26, { speed: 520, up: 120, life: 1.1 }); burst(feel, 'spark', event.x, ARM_Y, 22, { speed: 1100, life: 0.6 }); ring(feel, event.x, ARM_Y, '#ffd84a', 520); }
@@ -215,6 +215,12 @@ function toyGoesOff(view, run, kind) {
   if (kind === 'rocket') { ring(feel, PAW_HOME, ARM_Y, '#ffcf5a', 380); burst(feel, 'smoke', PAW_HOME + 30, ARM_Y + 20, 16, { speed: 360, up: 40, life: 0.8 }); jolt(feel, 12, 0.2, '#ffe0a0'); setMood(view, 'fire', 0.5); }
   if (kind === 'lucky') { jolt(feel, 8, 0.3, '#ffe36a'); setMood(view, 'star', 0.9); for (const rider of run.riders) if (rider.kind === 'gilded') burst(feel, 'star', beltX(rider.belt), rider.y, 5, { speed: 360, up: 160, life: 0.6 }); }
   if (kind === 'wasabi') { view.blaze = 0; jolt(feel, 20, 0.3, '#d8ff6a'); setMood(view, 'fire', 0.8); for (const rider of run.riders) if (rider.kind === 'fried') view.later.push({ at: view.time + fireAt(rider.belt) - TOY_AT, act: () => { burst(feel, 'star', beltX(rider.belt), rider.y, 8, { speed: 420, up: 180, life: 0.6 }); ring(feel, beltX(rider.belt), rider.y, '#ffe36a', 170); } }); }
+}
+
+/** A new hat drops out of the air, every bit of loot makes it hop, and a bite knocks it head over heels. */
+function hatInTheAir(view) {
+  const drop = Math.max(0, 1 - view.hatted / 0.24) ** 2; const knock = Math.min(1, Math.max(0, (view.struck - 0.1) / 0.8));
+  return { air: 340 * drop + 230 * Math.sin(Math.PI * knock) + 30 * Math.sin(Math.PI * view.hop), flip: 0.6 * drop + Math.PI * 2 * knock * knock * (3 - 2 * knock) };
 }
 
 /** The score has gone past something: the next rank, or the best night so far. It is said on the counter, out of the way. */
@@ -242,7 +248,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   const waiting = view.sums.reduce((total, sum) => total + sum.paid, 0); const target = run.score - waiting;
   view.shown = view.shown < target ? Math.min(target, view.shown + Math.max(60, (target - view.shown) * 14) * dt + (target - view.shown > 5 ? 0 : 5)) : target;
   view.hop = Math.max(0, view.hop - dt * 3.4);
-  callOut(view, hear); view.hatted += dt;
+  callOut(view, hear); view.hatted += dt; view.struck += dt;
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);
@@ -474,7 +480,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
   if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
-  if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], falls: 340 * Math.max(0, 1 - view.hatted / 0.24) ** 2 });
+  if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });
   const hot = heatOnArm(run, view.golden);
   if (face) shadeUnderArm(pen, view.line, face);
   drawArm(pen, view.line, 1.2, hot);

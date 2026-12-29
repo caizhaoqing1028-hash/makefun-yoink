@@ -26,6 +26,8 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 | P or Esc | pause |
 | M | sound on or off |
 
+A computer that is set to show less movement gets a picture that hardly shakes or flashes.
+
 ## The sixty seconds
 
 Every twelve seconds the lift goes up a floor: another place, faster belts, something new that bites, and a toy to steal.

@@ -12,7 +12,7 @@ import './danger-4-chef.js';
 import './danger-5-bomb.js';
 import './danger-6-searchlight.js';
 import './danger-7-mama.js';
-import './hit-stop-squash-flying-rice.js';
+import { jolt } from './hit-stop-squash-flying-rice.js';
 // and what this file needs to run them:
 import { START_SECONDS, drawTitle } from './title-steals-its-own-letter.js';
 import { newRun, stepRun } from './a-60-second-run.js';
@@ -57,7 +57,7 @@ export function startRun(seed, floors) {
 }
 
 /** The same key, straight into a run. */
-function again() { startRun(); game.view.feel.flash = 0.7; playMusic('on', true); }
+function again() { startRun(); jolt(game.view.feel, 0, 0.7); playMusic('on', true); }
 /** How long the title waits before the house plays by itself. */
 const wait = () => WAITS[Math.min(game.shows, 1)];
 

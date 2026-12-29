@@ -27,7 +27,10 @@ export function burst(feel, kind, x, y, count, { speed = 420, up = 160, size = 1
 export function word(feel, text, x, y, size, options = {}) { feel.words.push({ text, x, y, size, age: 0, life: 0.9, rise: 60, within: [6, 1274], ...options }); }
 export function ring(feel, x, y, color, size = 220) { feel.rings.push({ x, y, color, size, age: 0, life: 0.38 }); }
 export function fly(feel, picture, from, to, { delay = 0, time = 0.2, size = 1, small = 0.4 } = {}) { feel.flyers.push({ picture, from, to, age: -delay, life: time, size, small, turn: (dice.next() - 0.5) * 1.2 }); }
-export function jolt(feel, amount, flash = 0, color = '#ffffff') { feel.shake = Math.max(feel.shake, amount); if (flash) { feel.flash = flash; feel.flashColor = color; } }
+/** Whoever has asked the computer for less movement gets a nudge instead of a jolt, and a glimmer instead of a flash. */
+const wish = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+export const gently = (amount, share = 0.2) => (wish?.matches ? amount * share : amount);
+export function jolt(feel, amount, flash = 0, color = '#ffffff') { feel.shake = Math.max(feel.shake, gently(amount)); if (flash) { feel.flash = gently(flash, 0.35); feel.flashColor = color; } }
 
 /** How fast the light things fall; smoke goes up. */
 const FALLS = { spark: 300, gleam: 300, smoke: -420, bubble: -240 };
