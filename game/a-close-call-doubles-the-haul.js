@@ -8,7 +8,7 @@ import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef.js';
 import { blowsIn, bombAt } from './danger-5-bomb.js';
 import { spotsIn, spottedAt } from './danger-6-searchlight.js';
 import { OUT_OF_SIGHT, wakesIn } from './danger-7-mama.js';
-import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS } from './5-levels-each-faster-new-dangers.js';
 import { ARM_Y, PAW_HOME, beltX } from './sushi-bar.js';
 import { armCrosses, armIsOut, clearsIn, yoink } from './longer-arm-bigger-haul-bigger-risk.js';
 import { isSafe } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atStake, newRun, stepRun } from '../game/a-60-second-run.js';
-import { FIRST_NIGHT, FLOORS, SECOND_NIGHT, floorsOf, howOften } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { FIRST_NIGHT, FLOORS, SECOND_NIGHT, floorsOf, howOften } from '../game/5-levels-each-faster-new-dangers.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { goldenSeconds } from '../game/a-close-call-doubles-the-haul.js';
 import { BOMB_WORTH, blowsIn, fuseSeconds } from '../game/danger-5-bomb.js';

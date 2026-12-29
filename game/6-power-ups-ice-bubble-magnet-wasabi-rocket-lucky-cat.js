@@ -6,7 +6,7 @@ import { lightLeaves } from './danger-6-searchlight.js';
 import { mamaSleeps } from './danger-7-mama.js';
 import { ARM_Y, BELT_WIDE, BELTS, BELT_LEFT, TOP_EDGE, beltX } from './sushi-bar.js';
 import { GOLD_WORTH, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
-import { LEVELS, LEVEL_SECONDS } from './5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS, LEVEL_SECONDS } from './5-levels-each-faster-new-dangers.js';
 import { bitesIn } from './danger-1-snapper.js';
 import { goldLandsIn } from './a-row-of-gold-teeth-right-behind.js';
 import { put, shine } from './neon-ink.js';

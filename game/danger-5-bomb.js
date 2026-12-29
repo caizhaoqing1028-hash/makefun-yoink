@@ -3,7 +3,7 @@
 import './danger-6-searchlight.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BIG, beltX } from './sushi-bar.js';
 import { goldenSeconds } from './a-close-call-doubles-the-haul.js';
-import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
+import { howOften } from './5-levels-each-faster-new-dangers.js';
 import { put, putDanger, shine } from './neon-ink.js';
 
 export const BOMB_WORTH = 800;

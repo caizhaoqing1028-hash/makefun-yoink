@@ -3,7 +3,7 @@
 import './danger-7-mama.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BELT_RIGHT } from './sushi-bar.js';
 import { armReaches, pawIn } from './longer-arm-bigger-haul-bigger-risk.js';
-import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
+import { howOften } from './5-levels-each-faster-new-dangers.js';
 import { GOLD_ROWS, CLEAR_SECONDS } from './a-row-of-gold-teeth-right-behind.js';
 import { gradient, putDanger, shine } from './neon-ink.js';
 

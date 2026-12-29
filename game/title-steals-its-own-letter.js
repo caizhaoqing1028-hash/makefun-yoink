@@ -12,7 +12,7 @@ import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
 import { hatFor } from './ranks.js';
 import { drawPoster } from './wanted-poster.js';
-import { FLOORS, LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { FLOORS, LEVELS } from './5-levels-each-faster-new-dangers.js';
 import { TOYS } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Seconds from the key to the first moment of play. */

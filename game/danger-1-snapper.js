@@ -2,7 +2,7 @@
 // is already on its way home slips out from between the teeth, unless they are right over it, and the snapper that is
 // left behind jumps after it and bites the air.
 import './danger-2-swordfish.js'; // the dangers load in the order in which they were made
-import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS } from './5-levels-each-faster-new-dangers.js';
 import { ARM_Y, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, putDanger, shine } from './neon-ink.js';

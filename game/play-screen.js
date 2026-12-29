@@ -4,7 +4,7 @@ import { atStake, paceOf } from './a-60-second-run.js';
 import { isLastRush, payRate, secondsLeft } from './last-10-seconds-pay-double.js';
 import { armCrosses, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { mostUrgent, nextTimes, strikesOn } from './a-close-call-doubles-the-haul.js';
-import { FLOORS, LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { FLOORS, LEVELS } from './5-levels-each-faster-new-dangers.js';
 import { TOYS, drawBlaze, drawBubbles, drawCapsule, drawFrost, drawMagnet, drawRocket, drawToyClock, isSafe, isToy } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { bitesIn, drawSnapper } from './danger-1-snapper.js';
 import { drawSwordLane, drawSwordfish } from './danger-2-swordfish.js';
@@ -94,7 +94,8 @@ function drawRing(pen, run, view) {
   const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x); const whole = now.by === 'mama'; // she wants the whole arm: the ring goes with the paw
   const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); pen.arc(0, 0, whole ? size + 68 : size, 0, Math.PI * 2); pen.stroke(); } };
   pen.save(); if (whole) pen.translate(run.arm.paw - 8, armHeightAt(view.line, run.arm.paw)); else pen.translate(now.x, y);
-  if (golden) circle(ringOf(now.left) + 34 * pop, [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]);
+  if (golden && whole) { shine(pen, 0, 0, 290, 'rgba(255,176,24,0.95)', 1, 1, 'source-over'); shine(pen, 0, 0, 200, 'rgba(255,226,120,0.8)'); circle(ringOf(now.left) + 34 * pop, [['rgba(60,10,60,0.6)', 34], ['#ffb81e', 24], ['#fff3b0', 11]]); } // the paw stands in the light: this is you, and now
+  else if (golden) circle(ringOf(now.left) + 34 * pop, [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]);
   else {
     pen.globalAlpha = Math.min(1, (RING.beats - now.left) * 2.2);
     circle(ringOf(1), [['rgba(40,14,90,0.5)', 8], ['rgba(255,207,56,0.85)', 3]]);
@@ -479,7 +480,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.chef) drawChefHimself(pen, run.chef, view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'fish');
   if (run.mama) drawMamaAwake(pen, run.mama, view.time);
-    const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
+  const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
   if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });

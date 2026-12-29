@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
-import { LEVELS, LEVEL_SECONDS, howOften } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS, LEVEL_SECONDS, howOften } from '../game/5-levels-each-faster-new-dangers.js';
 import { FRIED_WORTH, TOYS, isSafe, isToy } from '../game/6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { payRate } from '../game/last-10-seconds-pay-double.js';
 import { ARM_Y, BELTS, PAW_FULL, beltX } from '../game/sushi-bar.js';

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHOWS, newShow, stepShow } from '../game/nobody-plays-so-the-cat-does.js';
-import { FLOORS } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { FLOORS } from '../game/5-levels-each-faster-new-dangers.js';
 
 function watch(which, dt = 1 / 60) {
   const show = newShow(which); const seen = []; let more = true; let pictures = 0;

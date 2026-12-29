@@ -55,6 +55,17 @@ export function drawArm(pen, line, wide = 1, hot = [], light = 1) {
     pen.drawImage(sheet, 1, 0, 2, sheet.height, -3.4, -high / 2, 6.8, high);
     pen.restore();
   }
+  drawStripes(pen, line, high * 0.47);
+}
+
+const FROM_PAW = 24; const APART = 17; // counted in the 4-pixel steps of the line, so that the stripes go out with the paw
+/** The same tabby stripes as on the forehead: whose arm it is has to be plain however long it gets. */
+function drawStripes(pen, line, half) {
+  pen.fillStyle = 'rgba(112,124,255,0.8)';
+  for (let index = line.length - 1 - FROM_PAW; index > 0; index -= APART) {
+    const [x, y, angle] = line[index]; pen.save(); pen.translate(x, y); pen.rotate(angle + Math.PI);
+    pen.beginPath(); pen.moveTo(-10, -half * 0.97); pen.quadraticCurveTo(3, -half * 0.3, -2, half * 0.55); pen.quadraticCurveTo(14, -half * 0.2, 11, -half * 0.97); pen.closePath(); pen.fill(); pen.restore();
+  }
 }
 
 /** Darkness behind the arm and its load, so that they stand out from a face that fills the room. None of it falls on the cat. */

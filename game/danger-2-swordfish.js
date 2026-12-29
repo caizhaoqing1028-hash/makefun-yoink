@@ -2,7 +2,7 @@
 import './danger-3-octopus.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BELTS, BELT_WIDE, BIG, LOW_EDGE, TOP_EDGE, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
+import { howOften } from './5-levels-each-faster-new-dangers.js';
 import { gradient, putDanger } from './neon-ink.js';
 
 export const SWORD_WARNS = 0.95;

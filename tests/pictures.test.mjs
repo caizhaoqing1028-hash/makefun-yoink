@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NIGHT, newNight, playNight, thief } from './camera.js';
 import { atStake } from '../game/a-60-second-run.js';
-import { LEVELS, floorsOf } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS, floorsOf } from '../game/5-levels-each-faster-new-dangers.js';
 import { commas } from '../game/labels.js';
 import { PAW_FULL } from '../game/sushi-bar.js';
 import { secondsLeft } from '../game/last-10-seconds-pay-double.js';

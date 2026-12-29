@@ -2,7 +2,7 @@
 import './danger-5-bomb.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BELT_RIGHT, PAW_HOME } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
+import { howOften } from './5-levels-each-faster-new-dangers.js';
 import { gradient, putDanger, shine } from './neon-ink.js';
 
 export const CHEF_WARNS = 1.25;

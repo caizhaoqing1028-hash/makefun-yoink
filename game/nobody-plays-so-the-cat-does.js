@@ -2,7 +2,7 @@
 // time, and home with the whole row of gold. The key on the counter goes down and comes up with it, so that whoever looks
 // on has learned the game before touching it. Every time the lift stops at another of the eight floors.
 import { LIVES, newRun, stepRun } from './a-60-second-run.js';
-import { FIRST_NIGHT, LEVEL_SECONDS, SECOND_NIGHT } from './5-levels-each-faster-with-a-new-danger.js';
+import { FIRST_NIGHT, LEVEL_SECONDS, SECOND_NIGHT } from './5-levels-each-faster-new-dangers.js';
 import { pawIn } from './longer-arm-bigger-haul-bigger-risk.js';
 import { strikesOn } from './a-close-call-doubles-the-haul.js';
 import { goldLandsIn } from './a-row-of-gold-teeth-right-behind.js';

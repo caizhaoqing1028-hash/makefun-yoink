@@ -1,7 +1,7 @@
 // Pretend players, used to find out whether the rules reward good judgement. Each one looks only at what a person could
 // see on the screen, and answers one question 60 times a second: is the key down?
 import { ARM_Y, BELTS, PAW_FULL, PAW_HOME, beltX } from '../game/sushi-bar.js';
-import { LEVELS } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS } from '../game/5-levels-each-faster-new-dangers.js';
 import { OCTOPUS_PATIENCE } from '../game/danger-3-octopus.js';
 import { SWORD_WARNS } from '../game/danger-2-swordfish.js';
 import { CHEF_WARNS } from '../game/danger-4-chef.js';

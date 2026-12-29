@@ -3,7 +3,7 @@
 import './danger-4-chef.js'; // the dangers load in the order in which they were made
 import { ARM_Y, BELTS, BELT_WIDE, BIG, beltX } from './sushi-bar.js';
 import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
-import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
+import { howOften } from './5-levels-each-faster-new-dangers.js';
 import { isSafe } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 import { putDanger, shine } from './neon-ink.js';
 

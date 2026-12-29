@@ -1,7 +1,7 @@
 // Every level ends on a row of gold: one piece on every belt, all at the arm in the same instant, and teeth right behind
 // them. Nothing else dares to move while it rides in. Be at full stretch when it lands, and gone before the teeth do.
 import { ARM_Y, BELTS, TOP_EDGE } from './sushi-bar.js';
-import { ROOM, LEVELS, breathed, put, sendAway } from './5-levels-each-faster-with-a-new-danger.js';
+import { ROOM, LEVELS, breathed, put, sendAway } from './5-levels-each-faster-new-dangers.js';
 
 /** The second at which each row reaches the arm: near the end of its level, and the last one just before the bell. */
 export const GOLD_ROWS = [10.4, 22.4, 34.4, 46.4, 58.6];

@@ -1,7 +1,7 @@
 // One run at the sushi bar: 60 seconds on a real clock, three lives, one key.
 import { createRandom } from './random.js';
 import { GOLD_WORTH, haulWorth, newArm, stepArm, stickToArm } from './longer-arm-bigger-haul-bigger-risk.js';
-import { FIRST_NIGHT, layTheTable, newBelts, runBelts, levelAt } from './5-levels-each-faster-with-a-new-danger.js';
+import { FIRST_NIGHT, layTheTable, newBelts, runBelts, levelAt } from './5-levels-each-faster-new-dangers.js';
 import { goldRowCaught, stepGoldRow } from './a-row-of-gold-teeth-right-behind.js';
 import { stepSnappers } from './danger-1-snapper.js';
 import { stepSwordfish } from './danger-2-swordfish.js';

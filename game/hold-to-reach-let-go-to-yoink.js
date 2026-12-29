@@ -2,7 +2,7 @@
 // The rules, in the order to read them:
 import './longer-arm-bigger-haul-bigger-risk.js';
 import './a-close-call-doubles-the-haul.js';
-import './5-levels-each-faster-with-a-new-danger.js';
+import './5-levels-each-faster-new-dangers.js';
 import './last-10-seconds-pay-double.js';
 import './a-row-of-gold-teeth-right-behind.js';
 import './danger-1-snapper.js';
@@ -20,7 +20,7 @@ import { LESSONS } from './a-close-call-doubles-the-haul.js';
 import { dangerIn, drawPlay, newView, ringTheBell, stepView } from './play-screen.js';
 import { drawGameOver } from './game-over-police-photo-and-rank.js';
 import { listen } from './one-key.js';
-import { floorsOf, newBelts } from './5-levels-each-faster-with-a-new-danger.js';
+import { floorsOf, newBelts } from './5-levels-each-faster-new-dangers.js';
 import { HIGH, WIDE } from './sushi-bar.js';
 import { loadPictures, bloom, put, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';

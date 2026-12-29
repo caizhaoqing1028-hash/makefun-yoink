@@ -1,7 +1,7 @@
 // Before the doors open the whole night is played once under the loading bar, much too fast for anyone to see. Every
 // picture, edge and light has then been painted already, and none of them can hold up a frame in the middle of a run.
 import { newRun, stepRun } from './a-60-second-run.js';
-import { FIRST_NIGHT, SECOND_NIGHT } from './5-levels-each-faster-with-a-new-danger.js';
+import { FIRST_NIGHT, SECOND_NIGHT } from './5-levels-each-faster-new-dangers.js';
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { drawPlay, newView, stepView } from './play-screen.js';
 import { allPictures, put, putDanger } from './neon-ink.js';

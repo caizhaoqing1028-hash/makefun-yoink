@@ -1,7 +1,7 @@
 // Always on the screen: the score, the seconds, the level (1 to 5) and the lives.
 import { LIVES } from './a-60-second-run.js';
 import { RUN_SECONDS, isLastRush, secondsLeft } from './last-10-seconds-pay-double.js';
-import { LEVELS } from './5-levels-each-faster-with-a-new-danger.js';
+import { LEVELS } from './5-levels-each-faster-new-dangers.js';
 import { WIDE } from './sushi-bar.js';
 import { INK, commas, say } from './labels.js';
 import { gradient, shine, smooth } from './neon-ink.js';

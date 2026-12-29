@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
-import { FIRST_NIGHT, FLOORS, LEVELS, LEVEL_SECONDS, SECOND_NIGHT, levelAt } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { FIRST_NIGHT, FLOORS, LEVELS, LEVEL_SECONDS, SECOND_NIGHT, levelAt } from '../game/5-levels-each-faster-new-dangers.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { LESSONS, MOST_TIMES, goldenSeconds, nextTimes } from '../game/a-close-call-doubles-the-haul.js';
 import { LIFE_FROM, SECOND_CHANCES } from '../game/lose-a-life-steal-it-back.js';
