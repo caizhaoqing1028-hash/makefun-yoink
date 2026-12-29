@@ -318,12 +318,12 @@ def mama(awake=False, part='face'):
         blob('fins', fin, skin, root, 0.06, 6)
     else:
         def teeth(w):
-            count, side = (8, 1) if part == 'up' else (7, -1)
+            count, side, fat = (9, 1, 0.26) if part == 'up' else (7, -1, 0.3)
             for i in range(count):
                 t = (i - (count - 1) / 2) / ((count - 1) / 2)
                 x = t * wide * 0.86
                 z = side * tall * math.sqrt(max(0, 1 - (x / wide) ** 2)) + mid
-                long = 0.98 - abs(t) * 0.34
-                horn(w, (x, deep(x, z) - 0.12, z + side * 0.06), (x * 0.96, deep(x, z) - 0.5, z - side * long), 0.31, 0.03, 1.0, 40)
+                long = (0.76 if part == 'up' else 0.98) - abs(t) * 0.24  # the upper row ends above the food on the arm
+                horn(w, (x, deep(x, z) - 0.12, z + side * 0.06), (x * 0.96, deep(x, z) - 0.5, z - side * long), fat, 0.02, 1.0, 40)
         solid('teeth', teeth, paint('white'), root)
     return root

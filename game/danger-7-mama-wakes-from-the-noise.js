@@ -81,7 +81,7 @@ function drawJaws(pen, x, y, shut, turn, size) {
 export function drawMamaAsleep(pen, mama, time) {
   if (mama.stares > 0) return; const swell = 1 + 0.014 * Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI); const y = heightOf(mama, time); const face = faceOf(mama);
   pen.save(); pen.globalAlpha = 0.8 * (1 - face); if (face < 1) put(pen, 'mama-asleep', MIDDLE, y, 0, swell, 2 - swell);
-  if (face > 0) { pen.globalAlpha = face; shine(pen, MIDDLE, ARM_Y - 30, 600, 'rgba(255,44,20,0.9)', 0.75 * face); const grow = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = 1 - ease(stirs(mama) * 1.3); putDanger(pen, 'mama-awake', MIDDLE, at, turn, grow, grow, { size: 0.5 }); drawJaws(pen, MIDDLE, at, shut, turn, grow); }
+  if (face > 0) { pen.globalAlpha = face; shine(pen, MIDDLE, ARM_Y - 30, 600, 'rgba(255,44,20,0.9)', 0.75 * face); const grow = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = Math.max(1 - ease(stirs(mama) * 2.1), 0.5 * ease((stirs(mama) - 0.58) / 0.42)); putDanger(pen, 'mama-awake', MIDDLE, at, turn, grow, grow, { size: 0.5 }); drawJaws(pen, MIDDLE, at, shut, turn, grow); }
   pen.restore();
 }
 

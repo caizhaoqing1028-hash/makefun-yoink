@@ -59,8 +59,9 @@ export function drawGameOver(pen, result, age, time) {
   const by_ = 668 + drop * 1.4; const rank = rankOf(score); const name = RANKS[rank][1];
   put(pen, 'slate', PHOTO_X, by_, 0.02, 1.16, 1.2);
   pen.save(); pen.translate(PHOTO_X, by_ + 4); pen.rotate(0.02);
-  const words = name.split(' '); const tall = Math.min(60, (60 * 360) / Math.max(...words.map((word) => measure(word, 60, 0.26))));
-  words.forEach((word, line) => say(pen, word, 0, -66 + line * 70, tall, line ? '#ffd84a' : '#ffffff', { align: 0.5, weight: 0.26 }));
+  const words = name.split(' '); const tall = Math.min(57, (57 * 360) / Math.max(...words.map((word) => measure(word, 57, 0.26))));
+  say(pen, 'YOUR RANK', 0, -84, 31, '#a9deff', { align: 0.5, weight: 0.22 });
+  words.forEach((word, line) => say(pen, word, 0, -44 + line * 62, tall, line ? '#ffd84a' : '#ffffff', { align: 0.5, weight: 0.26 }));
   pen.restore();
   put(pen, 'cat-grip', PHOTO_X - 178, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', PHOTO_X + 178, by_ - 90, 0.12, 0.74);
   const nosy = settle((age - 3.4) / 0.4); if (caught && nosy > 0) culpritPicture(pen, by, 1252, 920 - 210 * nosy, time); // after a while whoever did it has a look, too

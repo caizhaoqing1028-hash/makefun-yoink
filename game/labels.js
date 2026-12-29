@@ -27,7 +27,7 @@ export function drawWords(pen, feel) {
   for (const { text, x, y, size: wanted, age, life, rise, face, side, turn = 0, within: [from, to] } of feel.words) {
     const size = Math.min(wanted, (wanted * (to - from)) / 1.1 / (measure(text, wanted, 0.27) + wanted * 0.4)); // a long cry is a smaller one
     const t = age / life; const grow = age < 0.09 ? 0.4 + (age / 0.09) * 0.85 : 1 + 0.25 * Math.max(0, 1 - (age - 0.09) / 0.12);
-    const half = (measure(text, size, 0.27) / 2 + size * 0.2) * grow; const at = to - from > half * 2 ? Math.min(to - half, Math.max(from + half, x)) : (from + to) / 2;
+    const half = (measure(text, size, 0.27) / 2 + size * 0.2) * grow; const at = Math.max(from + half, Math.min(to - half, x)); // rather over the cat than off the screen
     shout(pen, text, at, y - rise * t, size, { face, side, turn, grow, alpha: Math.min(1, (1 - t) * 4) });
   }
 }

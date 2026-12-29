@@ -59,7 +59,7 @@ export function drawArm(pen, line, wide = 1, hot = []) {
 
 /** Darkness behind the arm and its load, so that they stand out from a face that fills the room. */
 export function shadeUnderArm(pen, line, strength) {
-  pen.save(); pen.lineCap = 'round'; pen.lineJoin = 'round'; pen.strokeStyle = `rgba(22,0,42,${0.1 * strength})`;
+  pen.save(); pen.lineCap = 'round'; pen.lineJoin = 'round'; pen.strokeStyle = `rgba(22,0,42,${0.17 * strength})`;
   pen.beginPath(); line.forEach(([x, y], index) => (index ? pen.lineTo(x, y) : pen.moveTo(x, y)));
   for (let step = 0; step < 9; step += 1) { pen.lineWidth = 214 - step * 14; pen.stroke(); }
   pen.restore();
