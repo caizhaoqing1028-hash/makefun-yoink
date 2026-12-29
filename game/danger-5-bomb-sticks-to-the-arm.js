@@ -26,14 +26,14 @@ export function stepBombs(run, dt, strike) {
   if (run.arm.phase !== 'reach') return;
   let gone = null;
   for (const piece of run.arm.load) if (piece.kind === 'bomb') { piece.fuse = (piece.fuse ?? fuseSeconds(run)) - dt; if (piece.fuse <= 0) gone ??= piece; }
-  if (gone) strike(run, 'bomb', gone.x, true);
+  if (gone && !strike(run, 'bomb', gone.x, true)) run.arm.load = run.arm.load.filter((piece) => piece !== gone); // it went off inside the bubble
 }
 
 /** The fuse spits. `left` of it is still there: the less, the wilder. */
 export function drawBomb(pen, x, y, size, time, { left = 1, turn = 0, id = 0 } = {}) {
   const hurry = 1 - left; const beat = 0.5 + 0.5 * Math.sin(time * (9 + 34 * hurry * hurry) + id); const swell = 1 + 0.05 * beat * (1 + 2 * hurry);
   shine(pen, x, y, 96 * size * (1 + 0.4 * hurry), 'rgba(255,40,16,0.7)', 0.5 + 0.5 * beat * (0.4 + 0.6 * hurry));
-  putDanger(pen, 'bomb', x, y, turn, size * swell, size * swell, { size: size * 0.6 });
+  putDanger(pen, 'bomb', x, y, turn, size * swell, size * swell, { size: 0.66 });
   if (hurry > 0.02) { pen.save(); pen.globalCompositeOperation = 'lighter'; pen.globalAlpha = 0.55 * hurry * beat; put(pen, 'bomb', x, y, turn, size * swell); pen.restore(); }
   const burnt = 0.34 * hurry; const [dx, dy] = [TIP[0] * (1 - burnt), TIP[1] * (1 - burnt * 0.4)]; const c = Math.cos(turn); const s = Math.sin(turn);
   spark(pen, x + (dx * c - dy * s) * size * swell, y + (dx * s + dy * c) * size * swell, (15 + 9 * hurry) * size, time * 40 + id * 7);

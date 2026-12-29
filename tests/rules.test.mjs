@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LAST_SECONDS, RUN_SECONDS, payRate, secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { LIVES, atStake, newRun, stepRun } from '../game/a-60-second-run.js';
-import { FLOORS, LEVELS, LEVEL_SECONDS, levelAt } from '../game/5-levels-each-faster-with-a-new-danger.js';
+import { FIRST_NIGHT, FLOORS, LEVELS, LEVEL_SECONDS, SECOND_NIGHT, levelAt } from '../game/5-levels-each-faster-with-a-new-danger.js';
 import { CLEAR_SECONDS, GOLD_ROWS } from '../game/a-row-of-gold-teeth-right-behind.js';
 import { LESSONS, MOST_TIMES, goldenSeconds, nextTimes } from '../game/a-close-call-doubles-the-haul.js';
 import { LIFE_FROM, SECOND_CHANCES } from '../game/lose-a-life-steal-it-back.js';
@@ -13,7 +13,7 @@ import { holdsForever, masher, play, timid, watchful } from './players.mjs';
 
 const STEP = 1 / 120;
 /** A run with an empty bar, for putting things on it by hand. */
-function quiet(seed = 1) { const run = newRun(seed); run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; for (const belt of run.belts) belt.want = 99999; return run; }
+function quiet(seed = 1) { const run = newRun(seed); run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = run.nextBomb = run.nextLight = 999; run.riders.length = 0; for (const belt of run.belts) belt.want = 99999; return run; }
 /** Where a piece must be now to be under the paw when an arm that starts now gets to its belt. */
 const meets = (belt) => ARM_Y - LEVELS[0].belt * ((PAW_HOME - beltX(belt)) / 640 + 0.03);
 const until = (run, held, stop, limit = 5) => { for (let t = 0; t < limit && !stop(run); t += STEP) stepRun(run, STEP, held); return run; };
@@ -65,17 +65,17 @@ test('a close call doubles the haul', () => {
 test('gold tells the truth: let go while it is gold and nothing bites, and the haul pays what the screen says', () => {
   let tried = 0; const by = {};
   for (let seed = 1; seed <= 40; seed += 1) {
-    const golden = []; const keys = []; const run = newRun(seed); const player = watchful({ spare: 0.02, shaky: 0.12, seed }); // somebody who often waits too long
+    const floors = seed % 2 ? FIRST_NIGHT : SECOND_NIGHT; const golden = []; const keys = []; const run = newRun(seed, 0, floors); const player = watchful({ spare: seed % 3 ? 0.02 : 0.1, shaky: 0.12, seed }); // two who often wait too long, and one who gets as far as the chef
     while (!run.over) { const from = run.golden; if (from) golden.push([keys.length, atStake(run), from.danger]); const held = player(run); keys.push(held); stepRun(run, STEP, held); }
-    for (let pick = 0; pick < golden.length; pick += 13) {
-      const [step, promised, danger] = golden[pick]; const again = newRun(seed); for (let index = 0; index < step; index += 1) stepRun(again, STEP, keys[index]);
+    const met = {}; for (const [step, promised, danger] of golden) {
+      met[danger] = (met[danger] ?? -1) + 1; if (met[danger] % (danger === 'snapper' ? 40 : 9)) continue; const again = newRun(seed, 0, floors); for (let index = 0; index < step; index += 1) stepRun(again, STEP, keys[index]);
       if (secondsLeft(again) < 0.7) continue; again.events.length = 0; const { score, lives, level } = again; const times = nextTimes(again);
       let paid = 0; let close = 0; for (let t = 0; t < 1.2 && !paid; t += STEP) { stepRun(again, STEP, false); for (const event of again.events) { if (event.type === 'eat') paid = event.paid; if (event.type === 'close') close = event.times; assert.notEqual(event.type, 'bite', `seed ${seed} step ${step}: ${danger}`); } again.events.length = 0; }
       if (again.level !== level || payRate(again) !== payRate(run) && secondsLeft(again) <= LAST_SECONDS && secondsLeft(again) > LAST_SECONDS - 1.2) continue; // the prices changed on the way home
       assert.ok(paid >= promised, `seed ${seed} step ${step}: ${danger}: ${paid} for ${promised}`); assert.equal(close, times); assert.equal(again.score - score, paid); assert.ok(again.lives >= lives); tried += 1; by[danger] = (by[danger] ?? 0) + 1;
     }
   }
-  assert.ok(tried > 400, `${tried}`); assert.deepEqual(Object.keys(by).sort(), ['chef', 'octopus', 'snapper', 'swordfish'], JSON.stringify(by));
+  assert.ok(tried > 400, `${tried}`); assert.deepEqual(Object.keys(by).sort(), ['bomb', 'chef', 'mama', 'octopus', 'searchlight', 'snapper', 'swordfish'], JSON.stringify(by));
 });
 
 test('the golden moment gets shorter with every level, from half a second to 0.30, and on one level it is always the same', () => {

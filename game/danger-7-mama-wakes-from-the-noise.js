@@ -28,16 +28,16 @@ export function mamaSleeps(run) { const { mama } = run; if (mama && mama.stares 
 /** `pieces` is how many have just been taken. */
 export function stepMama(run, dt, strike, pieces) {
   const enough = howOften(run, 'mama'); if (!enough) { run.mama = null; return; }
-  const mama = (run.mama ??= { noise: 0, enough, wakes: Infinity, takes: 1, stares: 0, breath: 0, sleptAt: -9 }); mama.enough = enough;
+  const mama = (run.mama ??= { noise: 0, enough, wakes: Infinity, takes: 1, stares: 0, fooled: false, breath: 0, sleptAt: -9 }); mama.enough = enough;
   if (mama.stares > 0) {
-    mama.stares -= dt; if (armCrosses(run.arm, PAW_HOME - OUT_OF_SIGHT)) { strike(run, 'mama', (run.arm.paw + PAW_HOME) / 2, true); return; }
+    mama.stares -= dt; if (!mama.fooled && armCrosses(run.arm, PAW_HOME - OUT_OF_SIGHT)) { mama.fooled = !strike(run, 'mama', (run.arm.paw + PAW_HOME) / 2, true); return; } // fooled: she has a mouth full of bubble
     if (mama.stares <= 0) { mama.breath = 0; mama.sleptAt = run.moved; run.events.push({ type: 'mama-sleeps' }); }
     return;
   }
   if (mama.wakes < Infinity) {
     mama.wakes -= dt; if (mama.wakes > 0) return;
     mama.wakes = Infinity; mama.noise = 0; mama.stares = STARES; run.events.push({ type: 'mama-sees' });
-    const out = armCrosses(run.arm, PAW_HOME - OUT_OF_SIGHT); strike(run, 'mama', out ? (run.arm.paw + PAW_HOME) / 2 : 440, out);
+    const out = armCrosses(run.arm, PAW_HOME - OUT_OF_SIGHT); mama.fooled = !strike(run, 'mama', out ? (run.arm.paw + PAW_HOME) / 2 : 440, out) && out;
     return;
   }
   const before = mama.breath; mama.breath += dt; if (Math.floor(before / BREATH + 0.5) !== Math.floor(mama.breath / BREATH + 0.5) && mama.noise < enough * 0.6) run.events.push({ type: 'snore' });

@@ -28,8 +28,8 @@ export const FLOORS = {
   bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true }, // nothing else but snappers makes a noise in here
   vault: { adds: 'THE CHEF CHOPS', brings: 'chef' },
 };
-export const FIRST_NIGHT = ['bar', 'market', 'tank', 'engine', 'vault'];
-export const SECOND_NIGHT = ['bar', 'kitchen', 'roof', 'bedroom', 'vault'];
+export const FIRST_NIGHT = ['bar', 'market', 'bedroom', 'engine', 'vault'];
+export const SECOND_NIGHT = ['bar', 'kitchen', 'roof', 'tank', 'vault'];
 /** The first night is five floors, the second is all news in between, and from then on nobody knows where the lift will stop. */
 export function floorsOf(night, seed = 0) {
   if (night < 2) return night ? SECOND_NIGHT : FIRST_NIGHT;

@@ -142,6 +142,7 @@ export async function loadPictures(folder = './art/', say = () => {}) {
 }
 
 export const pictureOf = (name) => pictures.get(name);
+export const allPictures = () => [...pictures.keys()];
 export const frameOf = (name) => frames[name];
 
 /** Puts a picture with its own origin at (x, y). */

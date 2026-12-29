@@ -12,7 +12,7 @@ import { play, watchful } from './players.mjs';
 
 const STEP = 1 / 120; const KINDS = Object.keys(TOYS);
 /** An empty bar in the middle of a level, with nothing on its way. */
-function quiet(level) { const run = newRun(5); run.clock = level * LEVEL_SECONDS + 2; run.level = level; run.rows = 99; run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = 999; run.riders.length = 0; run.toys.home = run.toys.floors.slice(); for (const belt of run.belts) belt.want = 99999; for (const belt of howOften(run, 'turns')) run.belts[belt].way = -1; return run; }
+function quiet(level, floors) { const run = newRun(5, 0, floors); run.clock = level * LEVEL_SECONDS + 2; run.level = level; run.rows = 99; run.nextWave = run.nextSword = run.nextOctopus = run.nextChef = run.nextBomb = run.nextLight = 999; run.riders.length = 0; run.toys.home = run.toys.floors.slice(); for (const belt of run.belts) belt.want = 99999; for (const belt of howOften(run, 'turns')) run.belts[belt].way = -1; return run; }
 const until = (run, held, stop, limit = 5) => { let t = 0; for (; t < limit && !stop(run); t += STEP) stepRun(run, STEP, held); return t; };
 /** The toy is on the arm, and the arm goes home with it. */
 function bringHome(run, kind) {
@@ -42,8 +42,10 @@ test('ice: nothing can bite until it has melted, nor for most of a second after 
 });
 
 test('bubble: whatever bites first bites the bubble; no life is lost, and the haul comes home as a close call', () => {
-  for (const [danger, put] of [['snapper', (run) => run.riders.push(snapper(1, 240, run))], ['swordfish', (run) => { run.sword = { belt: 1, way: 1, warn: 0, nose: 20, done: false }; }], ['octopus', (run) => { run.nextOctopus = 0.1; }]]) {
-    const run = quiet(2); bringHome(run, 'bubble'); assert.ok(run.toys.bubble); run.riders.push({ kind: 'sushi', belt: 0, y: ARM_Y - 70, worth: 100, look: 0, id: 9 }); put(run);
+  const kinds = [['snapper', 'market', (run) => run.riders.push(snapper(1, 240, run))], ['swordfish', 'market', (run) => { run.sword = { belt: 1, way: 1, warn: 0, nose: 20, done: false }; }], ['octopus', 'tank', (run) => { run.nextOctopus = 0.1; }],
+    ['bomb', 'kitchen', (run) => run.riders.push({ kind: 'bomb', belt: 1, y: ARM_Y - 70, worth: 800, look: 0, id: 8 })], ['searchlight', 'roof', (run) => { run.light = { age: 1, reach: 520, edge: 20, leaving: 0 }; }], ['mama', 'bedroom', (run) => { run.mama.wakes = run.mama.takes = 0.9; }]];
+  for (const [danger, floor, put] of kinds) {
+    const run = quiet(2, ['bar', 'engine', floor, 'market', 'vault'].map((name, level, all) => (all.indexOf(name) < level ? 'tank' : name))); bringHome(run, 'bubble'); assert.ok(run.toys.bubble); run.riders.push({ kind: 'sushi', belt: 0, y: ARM_Y - 70, worth: 100, look: 0, id: 9 }); put(run);
     until(run, true, (now) => !now.toys.bubble, 6); assert.equal(run.lives, LIVES, danger); const pop = run.events.find((event) => event.type === 'pop'); assert.equal(pop.danger, danger); assert.equal(pop.times, 2); const { score } = run; const count = run.arm.load.length; assert.ok(count >= 1, danger);
     until(run, true, (now) => now.arm.phase === 'home'); assert.equal(run.score - score, 100 * 2 * payRate(run), `${danger}: home by itself, twice`); assert.equal(run.dares, 1); until(run, true, () => false, 1); assert.equal(run.lives, LIVES, 'nothing else bites right after');
   }

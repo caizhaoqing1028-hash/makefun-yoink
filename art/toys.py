@@ -1,4 +1,4 @@
-"""The four toys the cat can steal, one for each floor above the bar, and what they do to a snapper."""
+"""The six toys the cat can steal, one for each floor above the bar, and what they do to a snapper."""
 import random
 
 from paints import *

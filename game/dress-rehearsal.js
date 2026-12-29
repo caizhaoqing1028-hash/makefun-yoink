@@ -4,15 +4,19 @@ import { newRun, stepRun } from './a-60-second-run.js';
 import { FIRST_NIGHT, SECOND_NIGHT } from './5-levels-each-faster-with-a-new-danger.js';
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { drawPlay, newView, stepView } from './play-screen.js';
+import { allPictures, put, putDanger } from './neon-ink.js';
 import { drawGameOver } from './game-over-police-photo-and-rank.js';
 
 const nextFrame = () => new Promise((done) => { window.requestAnimationFrame(done); });
 
 /** `loading(share)` covers up what was painted and shows how far along it is. */
 export async function rehearse(pen, loading) {
+  for (const name of allPictures()) put(pen, name, 640, 400, 0, 0.5);
+  putDanger(pen, 'swordfish-up', 640, 400, 0, 0.5); // where belts turn it comes from below, though not tonight
   for (const [night, floors] of [FIRST_NIGHT, SECOND_NIGHT].entries()) {
     const run = newRun(8, 0, floors); const view = newView();
     for (let second = 0; second < RUN_SECONDS; second += 1) {
+      if (run.mama && second % 4 === 3) run.mama.wakes = run.mama.takes = 0.5; // she has to get up at least once
       for (let step = 0; step < 120; step += 1) {
         run.lives = 2; stepRun(run, 1 / 120, step % 90 < 62);
         if (step % 4 === 3) stepView(view, run, 1 / 30);

@@ -32,10 +32,19 @@ Every twelve seconds the lift goes up a floor: another place, faster belts, some
 |---|---|---|---|
 | 0 | 1 of 5 | the sushi bar | snappers ride in and bite the arm |
 | 12 | 2 of 5 | the fish market | a swordfish charges down a belt that flashes red |
-| 24 | 3 of 5 | the aquarium | an octopus ties up an arm that lingers |
+| 24 | 3 of 5 | Mama's bedroom | every piece you take opens her eyes a little more; when she wakes, be home |
 | 36 | 4 of 5 | the engine room | two belts turn round, and danger comes from both sides |
 | 48 | 5 of 5 | the chef's vault | the chef chops the whole bar |
 | 50 | | | the vault lights up and sushi pays double |
+
+That is the first night. On the second the lift stops at three other floors, and from the third on nobody knows where it
+will stop: three of six, in any order.
+
+| Where else | What joins in |
+|---|---|
+| the aquarium | an octopus ties up an arm that lingers |
+| the kitchen | bombs stick to the arm; the fuse burns for three beats, and one brought home in time is swallowed, worth 800 |
+| the rooftop | a helicopter's searchlight feels its way in; the arm it touches is caught |
 
 - Sushi is worth 100 on the belt beside the cat, 500 on the far one, a golden piece 1,000, and every level pays more than
   the last: on level 5 everything is worth five times as much.
