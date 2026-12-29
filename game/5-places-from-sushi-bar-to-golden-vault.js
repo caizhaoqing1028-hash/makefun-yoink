@@ -173,16 +173,17 @@ export function drawTower(pen, place, scene, { before = null, lift = 1, level = 
 }
 
 /** The belts stay dark and their inner rails quiet: what rides on them has to be the bright thing. */
-export function drawBelts(pen, belts, place, { dim = place.dark, time = 0, arrows: marks = 1, rich = 0 } = {}) {
+/** `thin` below 1 lets what is behind the belts show through. */
+export function drawBelts(pen, belts, place, { dim = place.dark, time = 0, arrows: marks = 1, rich = 0, thin = 1 } = {}) {
   const line = strip(place); const long = line.height / getDetail(); const link = long / LINKS;
   pen.save();
   pen.beginPath(); pen.rect(BELT_LEFT, 0, BELTS_WIDE, COUNTER_Y); pen.clip();
   for (let belt = 0; belt < BELTS; belt += 1) {
     const x = beltX(belt); const { moved, way, turning = 0 } = belts[belt];
-    pen.drawImage(line, x - BELT_WIDE / 2, round((moved / LINK) * link, link) - link, BELT_WIDE, long);
+    pen.globalAlpha = thin; pen.drawImage(line, x - BELT_WIDE / 2, round((moved / LINK) * link, link) - link, BELT_WIDE, long); pen.globalAlpha = 1;
     const arrows = LINK * 2; const slide = round(moved, arrows);
     const swing = turning * turning * (3 - 2 * turning); // an arrow that swings round: this belt is about to
-    pen.save(); pen.globalAlpha = (0.32 + 0.68 * Math.min(1, turning * 5)) * marks;
+    pen.save(); pen.globalAlpha = (0.32 + 0.68 * Math.min(1, turning * 5)) * marks * thin;
     for (let y = slide - arrows + (belt % 2) * LINK; y < HIGH; y += arrows) put(pen, 'bar-arrow', x, y, (way > 0 ? 0 : Math.PI) + swing * Math.PI, BIG * (1 + 0.5 * Math.sin(Math.PI * Math.min(1, turning * 1.2))));
     pen.restore();
   }
@@ -191,7 +192,7 @@ export function drawBelts(pen, belts, place, { dim = place.dark, time = 0, arrow
   pen.fillStyle = gradient(pen, 0, COUNTER_Y - 90, 0, COUNTER_Y, 'rgba(6,3,34,0)', 'rgba(6,3,34,0.7)'); pen.fillRect(BELT_LEFT, COUNTER_Y - 90, BELTS_WIDE, 90);
   if (dim) { pen.save(); pen.globalAlpha = dim; pen.fillStyle = place.deep; pen.fillRect(BELT_LEFT, 0, BELTS_WIDE, HIGH); pen.restore(); }
   pen.restore();
-  for (let edge = 0; edge <= BELTS; edge += 1) { neonRail(pen, BELT_LEFT + edge * BELT_WIDE, place.rail, edge % BELTS ? 0.62 - dim * 0.4 : 1 - dim * 0.4); if (place.gold || rich > 0) chase(pen, BELT_LEFT + edge * BELT_WIDE, time, edge % 2 ? 1 : -1, place.gold ? 1 : rich); }
+  for (let edge = 0; edge <= BELTS; edge += 1) { neonRail(pen, BELT_LEFT + edge * BELT_WIDE, place.rail, (edge % BELTS ? 0.62 - dim * 0.4 : 1 - dim * 0.4) * thin); if (place.gold || rich > 0) chase(pen, BELT_LEFT + edge * BELT_WIDE, time, edge % 2 ? 1 : -1, place.gold ? 1 : rich); }
 }
 
 /** The number of seconds left, half as wide as the belts, beating behind the sushi. */

@@ -59,15 +59,21 @@ const ease = (part) => { const at = Math.max(0, Math.min(1, part)); return at * 
 const stirs = (mama) => (mama.wakes < Infinity ? 1 - mama.wakes / mama.takes : 0);
 const heightOf = (mama, time) => ASLEEP_Y + Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI) * 7 * (1 - stirs(mama)) - 60 * ease(stirs(mama)) + (stirs(mama) ? Math.sin(time * 47) * 3 * stirs(mama) : 0);
 
-/** Asleep: a hill in the dark, seen through the belts. */
+/** Her face comes out of the dark while she wakes, 0 to 1. The belts in front of it get out of the way of the light. */
+export const faceOf = (mama) => ease(stirs(mama) * 2.2);
+const growOf = (mama) => 0.96 + 0.07 * stirs(mama); const faceAt = (mama, time) => heightOf(mama, time) - 14;
+
+/** Asleep: a hill in the dark, seen through the belts. When she stirs the hill turns into a face. */
 export function drawMamaAsleep(pen, mama, time) {
-  if (mama.stares > 0) return; const swell = 1 + 0.014 * Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI);
-  pen.save(); pen.globalAlpha = 0.8; put(pen, 'mama-asleep', MIDDLE, heightOf(mama, time), 0, swell, 2 - swell); pen.restore();
+  if (mama.stares > 0) return; const swell = 1 + 0.014 * Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI); const y = heightOf(mama, time); const face = faceOf(mama);
+  pen.save(); pen.globalAlpha = 0.8 * (1 - face); if (face < 1) put(pen, 'mama-asleep', MIDDLE, y, 0, swell, 2 - swell);
+  if (face > 0) { pen.globalAlpha = face; shine(pen, MIDDLE, ARM_Y - 30, 600, 'rgba(255,44,20,0.9)', 0.75 * face); const grow = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = 58 * grow * (1 - ease(stirs(mama) * 1.3)); putDanger(pen, 'mama-awake', MIDDLE, at, turn, grow, grow, { size: 0.5 }); put(pen, 'mama-teeth-low', MIDDLE, at - shut, turn, grow); put(pen, 'mama-teeth-up', MIDDLE, at + shut, turn, grow); }
+  pen.restore();
 }
 
 /** How far her eyes are open tells how much more she will take. They shine through the belts and follow the paw. */
-export function drawMamaEyes(pen, mama, time, paw, through = false) {
-  if (mama.stares > 0 || through && !stirs(mama)) return; pen.save(); if (through) pen.globalAlpha = 0.62 * stirs(mama); const y = heightOf(mama, time) - EYE_HIGH; const wakes = stirs(mama); const open = wakes ? 0.5 + 0.5 * ease(wakes * 1.1) : 0.5 * (mama.noise / mama.enough);
+export function drawMamaEyes(pen, mama, time, paw) {
+  if (mama.stares > 0 || faceOf(mama) >= 1) return; pen.save(); pen.globalAlpha = 1 - faceOf(mama); const y = heightOf(mama, time) - EYE_HIGH; const wakes = stirs(mama); const open = wakes ? 0.5 + 0.5 * ease(wakes * 1.1) : 0.5 * (mama.noise / mama.enough);
   if (open > 0.03) for (const side of EYES) {
     const x = MIDDLE + side; const [wide, high] = [104, 104 * open]; const slant = -Math.sign(side) * 0.16 * (0.4 + wakes);
     shine(pen, x, y, 130 + 60 * open, 'rgba(255,40,20,0.9)', 0.2 + 0.4 * open);
@@ -85,6 +91,13 @@ export function drawMamaEyes(pen, mama, time, paw, through = false) {
 
 const jaws = (mama) => { const age = STARES - mama.stares; return age < 0.1 ? 1 - age / 0.1 * 0.2 : age < 0.2 ? 0.8 : Math.max(0, 0.8 - (age - 0.2) / 0.14); }; // shut on whatever was there, then wide open
 function awakeAt(mama, time) { const age = STARES - mama.stares; const size = 1 + 0.22 * Math.max(0, 1 - age / 0.13) - 0.1 * ease(1 - mama.stares / 0.22); return [MIDDLE + Math.sin(time * 3) * 8, AWAKE_Y + 130 * ease(1 - mama.stares / 0.22), size]; }
+
+/** While she wakes her look burns through whatever rides past in front of it. */
+export function drawMamaLook(pen, mama, time) {
+  const face = faceOf(mama); if (mama.stares > 0 || !face) return; const y = faceAt(mama, time); const grow = growOf(mama);
+  pen.save(); pen.globalAlpha = 0.7 * face; pen.beginPath(); for (const side of [-1, 1]) { pen.moveTo(MIDDLE + side * 178 * grow + 128, y - 104 * grow); pen.ellipse(MIDDLE + side * 178 * grow, y - 104 * grow, 128, 84, 0, 0, Math.PI * 2); } pen.clip();
+  put(pen, 'mama-awake', MIDDLE, y, Math.sin(time * 31) * 0.008, grow); pen.restore();
+}
 
 /** Awake: all of a sudden the whole room is Mama. */
 export function drawMamaAwake(pen, mama, time) {

@@ -12,7 +12,7 @@ import { drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
 import { drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { drawBomb, drawRidingBomb, fuseSeconds } from './danger-5-bomb-sticks-to-the-arm.js';
 import { drawSearchlight } from './danger-6-searchlight-hunts-the-arm.js';
-import { drawMamaAwake, drawMamaEyes, drawMamaTeeth } from './danger-7-mama-wakes-from-the-noise.js';
+import { drawMamaAwake, drawMamaEyes, drawMamaLook, drawMamaTeeth, faceOf } from './danger-7-mama-wakes-from-the-noise.js';
 import { armHeightAt, armLine, drawArm, drawFire, drawPaw } from './the-arm.js';
 import { COUNTER_Y, LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
@@ -70,7 +70,7 @@ const SHOWS = { snapper: [1.1, 92], bomb: [1.1, 92], searchlight: [0.9, 40], mam
 export function heatOnArm(run, golden = null) {
   return strikesOn(run).map(({ danger, x, soon, at }) => {
     const [from, half] = SHOWS[danger]; const now = golden?.danger === danger && golden.x === x;
-    return { x: at[0], half, golden: now, left: now ? golden.left : 0, heat: now ? 1 : Math.max(0, 1 - Math.max(0, soon) / from) ** 0.7 };
+    return { x: at[0], half, glows: danger === 'mama' ? (now ? 0.45 : 0.1) : 1, golden: now, left: now ? golden.left : 0, heat: now ? 1 : Math.max(0, 1 - Math.max(0, soon) / from) ** 0.7 };
   });
 }
 
@@ -410,7 +410,7 @@ function drawPlate(pen, view) {
 
 /** Where the lift is, or a floor between two others while it goes up. In the vault the lights go on from the middle. */
 function drawPlace(pen, run, view) {
-  const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich, mama: run.mama }; const { lift, lights, before } = view;
+  const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich, mama: run.mama }; if (run.mama && faceOf(run.mama) > 0) { scene.dim = view.place.dark * (1 - 0.86 * faceOf(run.mama)); scene.thin = 1 - 0.66 * faceOf(run.mama); } const { lift, lights, before } = view;
   if (lights >= 1) { drawTower(pen, view.place, scene, { before, lift: lift * lift * (3 - 2 * lift), level: run.level }); return; }
   drawTower(pen, PLACES.vault, scene);
   const far = 60 + 1100 * lights * lights; pen.save(); pen.beginPath(); pen.arc(BELTS_X, ARM_Y, far, 0, Math.PI * 2); pen.save(); pen.clip(); drawTower(pen, LIT_VAULT, scene); pen.restore();
@@ -436,7 +436,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.light) drawSearchlight(pen, run.light, view.time);
   if (run.chef) drawChefHimself(pen, run.chef, view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'fish');
-  if (run.mama) { drawMamaEyes(pen, run.mama, view.time, run.arm.paw, true); drawMamaAwake(pen, run.mama, view.time); }
+  if (run.mama) { drawMamaLook(pen, run.mama, view.time); drawMamaAwake(pen, run.mama, view.time); }
   const squash = view.squash.at;
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1], CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat });
   const hurt = run.lives < 3;
@@ -457,7 +457,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   drawLesson(pen, hot, view);
   drawRing(pen, run, view);
   if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
-  if (run.mama?.wakes < Infinity && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 });
+  if (run.mama?.wakes < Infinity && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 236, 92, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 });
   drawCounter(pen, view.place);
   drawPlate(pen, view);
   put(pen, 'cat-grip', GRIP_AT[0], GRIP_AT[1], 0, GRIP_SIZE);
