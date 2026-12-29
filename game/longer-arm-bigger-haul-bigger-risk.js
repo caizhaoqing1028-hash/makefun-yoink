@@ -27,8 +27,16 @@ export function newArm() {
 }
 
 export const armIsOut = (arm) => arm.phase === 'reach' || arm.phase === 'yoink';
+/** Is a paw that far out over x? */
+export const armReaches = (paw, x) => paw <= x + BITE_REACH;
 /** Is there arm across the middle of this belt for teeth to close on? */
-export const armCrosses = (arm, x) => armIsOut(arm) && arm.paw <= x + BITE_REACH;
+export const armCrosses = (arm, x) => armIsOut(arm) && armReaches(arm.paw, x);
+
+/** Where the paw will be in so many seconds if the key is held down all that time. */
+export function pawIn(arm, seconds) {
+  const top = REACH_SPEED * arm.swift; const gain = REACH_GAIN * arm.swift; const from = arm.phase === 'reach' ? Math.min(top, arm.speed) : REACH_START; const rises = Math.min(seconds, (top - from) / gain);
+  return Math.max(PAW_FULL, arm.paw - from * rises - (gain * rises * rises) / 2 - top * (seconds - rises));
+}
 
 const homeSpeed = (arm) => (arm.phase === 'yoink' ? arm.pace : (arm.swift * (PAW_HOME - PAW_FULL)) / (YOINK_SECONDS + YOINK_WEIGHT * arm.load.length));
 /** Home it goes, all the way as fast as it was when it was let go. */

@@ -1,5 +1,6 @@
 // Every 12 seconds the lift goes up a level: the belts run faster and something new wants to bite. The first night the
 // lift stops at the same five floors for everybody; after that it stops somewhere else every night.
+import { createRandom } from './random.js';
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { BOMB_WORTH } from './danger-5-bomb-sticks-to-the-arm.js';
@@ -23,23 +24,35 @@ export const FLOORS = {
   tank: { adds: 'THE OCTOPUS TIES', brings: 'octopus' },
   engine: { adds: 'BELTS TURN', brings: 'turns' },
   kitchen: { adds: 'BOMBS STICK', brings: 'bomb' },
+  roof: { adds: 'THE LIGHT HUNTS', brings: 'searchlight' },
+  bedroom: { adds: "DON'T WAKE MAMA", brings: 'mama', hushed: true }, // nothing else but snappers makes a noise in here
   vault: { adds: 'THE CHEF CHOPS', brings: 'chef' },
 };
 export const FIRST_NIGHT = ['bar', 'market', 'tank', 'engine', 'vault'];
+export const SECOND_NIGHT = ['bar', 'kitchen', 'roof', 'bedroom', 'vault'];
+/** The first night is five floors, the second is all news in between, and from then on nobody knows where the lift will stop. */
+export function floorsOf(night, seed = 0) {
+  if (night < 2) return night ? SECOND_NIGHT : FIRST_NIGHT;
+  const random = createRandom(seed + 77); const left = Object.keys(FLOORS).filter((floor) => floor !== 'bar' && floor !== 'vault'); const stops = [];
+  while (stops.length < 3) stops.push(left.splice(Math.floor(random.next() * left.length), 1)[0]);
+  return ['bar', ...stops, 'vault'];
+}
 /** How often it comes on each of the five levels, in seconds: on its own floor, and on the floors after that, for once met it does not
  * stay behind. For the belts it is which of them run the other way. */
 const HOW_OFTEN = {
   swordfish: { here: [0, 3.8, 3.7, 3.5], after: [0, 0, 4.2, 3.6, 5.0] },
   octopus: { here: [0, 2.0, 1.6, 1.5], after: [0, 0, 2.6, 2.2, 3.2] },
   turns: { here: [[], [2], [1, 3], [1, 3]], after: [[], [], [], [], [1, 3]] },
-  bomb: { here: [0, 2.4, 2.2, 2.0], after: [0, 0, 4.4, 4.0, 5.0] },
+  bomb: { here: [0, 2.4, 2.2, 2.0], after: [0, 0, 6.5, 6.0, 5.0] },
+  searchlight: { here: [0, 4.7, 4.7, 4.7], after: [0, 0, 9, 9, 8] },
+  mama: { here: [0, 7, 8, 9], after: [0, 0, 0, 0, 0] }, // so many pieces wake her, and she never leaves her bedroom
   chef: { here: [0, 0, 0, 0, 3.6], after: [] },
 };
 /** In the vault the chef has room for two of the three from below: the one from the middle floor stays there. */
 export function howOften(run, danger, level = run.level) {
   const met = run.floors.findIndex((floor) => FLOORS[floor].brings === danger); const { here, after } = HOW_OFTEN[danger];
   if (met < 0 || met > level) return here[0];
-  if (met === level) return here[level];
+  if (met === level) return here[level]; if (FLOORS[run.floors[level]].hushed) return here[0];
   return level === LEVELS.length - 1 && met === 2 ? here[0] : after[level];
 }
 

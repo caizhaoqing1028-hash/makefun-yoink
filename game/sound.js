@@ -4,7 +4,7 @@ import { beltX } from './sushi-bar.js';
 
 let air = null; let master = null; let music = null; let hiss = null; let door = null; let muted = false;
 let beat = 0; let nextAt = 0; let playing = false; let timer = 0; let stage = 0; let floor = 'bar'; let rush = false; let heat = 0;
-let stretch = null; let roll = null; let cold = null; let blaze = false;
+let stretch = null; let roll = null; let rotor = null; let cold = null; let blaze = false;
 const LOUD = 1.25;
 const BAND = 0.26; // the band plays under everything that matters
 
@@ -91,6 +91,15 @@ function startRoll(seconds) {
   level.gain.setValueAtTime(0.0001, now); level.gain.linearRampToValueAtTime(0.09, now + seconds * 0.4); level.gain.linearRampToValueAtTime(0.42, end); level.gain.setTargetAtTime(0.0001, end, 0.03);
   source.connect(filter); filter.connect(sticks); sticks.connect(level); level.connect(master); source.start(now); hands.start(now); source.stop(end + 0.2); hands.stop(end + 0.2); roll = { source, hands, level };
 }
+/** Blades that beat the air, nearer and nearer. */
+function startRotor() {
+  stopRotor();
+  const now = air.currentTime; const source = air.createBufferSource(); const filter = air.createBiquadFilter(); const blades = air.createGain(); const turn = air.createOscillator(); const depth = air.createGain(); const level = air.createGain();
+  source.buffer = hiss; source.loop = true; filter.type = 'lowpass'; filter.frequency.setValueAtTime(260, now); filter.frequency.linearRampToValueAtTime(720, now + 1); filter.Q.value = 1.6;
+  turn.type = 'sawtooth'; turn.frequency.setValueAtTime(11, now); turn.frequency.linearRampToValueAtTime(13.5, now + 0.9); depth.gain.value = -0.55; blades.gain.value = 0.5; turn.connect(depth); depth.connect(blades.gain);
+  level.gain.setValueAtTime(0.0001, now); level.gain.linearRampToValueAtTime(0.62, now + 0.8); source.connect(filter); filter.connect(blades); blades.connect(level); aside(level, -0.45, master); source.start(now); turn.start(now); source.stop(now + 9); turn.stop(now + 9); rotor = { level };
+}
+function stopRotor() { if (!rotor) return; rotor.level.gain.cancelScheduledValues(air.currentTime); rotor.level.gain.setTargetAtTime(0.0001, air.currentTime, 0.16); rotor = null; }
 function stopRoll() { if (!roll) return; roll.level.gain.cancelScheduledValues(air.currentTime); roll.level.gain.setTargetAtTime(0.0001, air.currentTime, 0.02); roll = null; }
 
 /** A voice from deep inside a full cat. */
@@ -149,6 +158,7 @@ const SOUNDS = {
     // the cat has something to say about it
     note({ hz: 520, to: 980, at: 0.12, long: 0.2, bend: 0.12, loud: 0.2, shape: 'sawtooth', low: 2200 }); note({ hz: 980, to: 340, at: 0.29, long: 0.42, loud: 0.22, shape: 'sawtooth', low: 1700 });
     if (danger === 'chef') note({ hz: 2100, to: 1900, long: 0.7, loud: 0.12, shape: 'sine' });
+    if (danger === 'searchlight') for (const at of [0, 0.34]) { note({ hz: 620, to: 1240, bend: 0.14, at: 0.1 + at, long: 0.17, loud: 0.2, shape: 'square', low: 2600 }); note({ hz: 1240, to: 620, bend: 0.14, at: 0.27 + at, long: 0.17, loud: 0.2, shape: 'square', low: 2600 }); } // the siren
     if (danger === 'bomb') { breath({ hz: 900, to: 70, long: 0.9, loud: 0.9, kind: 'lowpass', soft: 0.003 }); note({ hz: 66, to: 24, long: 0.7, loud: 0.7, shape: 'sine', soft: 0.003 }); }
   },
   'sword-warns': ({ belt }) => { for (const at of [0, 0.18, 0.36, 0.54, 0.7]) note({ hz: 1180, to: 900, at, long: 0.09, loud: 0.12, shape: 'square', low: 3000, ear: earOf(beltX(belt)) }); },
@@ -157,6 +167,13 @@ const SOUNDS = {
   turn: ({ belt }) => { const ear = earOf(beltX(belt)); note({ hz: 160, to: 52, long: 0.22, loud: 0.42, shape: 'sine', ear }); breath({ hz: 1300, to: 380, long: 0.12, loud: 0.34, ear }); },
   'octopus-comes': ({ x }) => { const ear = earOf(x); note({ hz: 110, to: 240, long: 0.22, loud: 0.16, shape: 'sine', ear }); note({ hz: 240, to: 130, at: 0.18, long: 0.2, loud: 0.14, shape: 'sine', ear }); },
   'octopus-winds': ({ turn, x }) => { const ear = earOf(x); note({ hz: 200 + turn * 120, to: 420 + turn * 190, long: 0.16, loud: 0.26, shape: 'sine', ear }); breath({ hz: 700, to: 1700, long: 0.12, loud: 0.12, ear }); },
+  'light-comes': () => { startRotor(); for (const at of [0.5, 0.62, 0.74]) note({ hz: 1560, long: 0.03, at, loud: 0.12, shape: 'square', low: 5000, ear: -0.5 }); note({ hz: 90, to: 180, at: 0.8, long: 0.3, loud: 0.4, shape: 'sawtooth', low: 1400, ear: -0.4 }); },
+  'light-gone': () => stopRotor(),
+  snore: () => { const saw = (hz, to, at, long, loud) => { for (const times of [1, 1.013]) note({ hz: hz * times, to: to * times, at, long, loud, shape: 'sawtooth', low: 320, soft: long * 0.4, ear: -0.3 }); }; saw(46, 66, 0, 0.8, 0.34); breath({ hz: 420, to: 760, long: 0.8, loud: 0.16, sharp: 0.8, soft: 0.4, ear: -0.3 }); breath({ hz: 900, to: 480, at: 1.05, long: 0.8, loud: 0.12, sharp: 1.6, soft: 0.1, ear: -0.3 }); note({ hz: 880, to: 560, at: 1.1, long: 0.6, loud: 0.035, shape: 'sine', soft: 0.1, ear: -0.3 }); },
+  'mama-hears': ({ part }) => { for (const times of [1, 1.5]) note({ hz: 62 * times * (1 + part), to: 88 * times * (1 + part), long: 0.24, loud: 0.3 + part * 0.3, shape: 'sawtooth', low: 520 + 500 * part, soft: 0.03, ear: -0.3 }); }, // mm?
+  'mama-stirs': ({ takes }) => { note({ hz: 420, to: 1900, long: 0.05, loud: 0.4, shape: 'sine', soft: 0.001, ear: -0.2 }); for (const times of [1, 1.02, 1.49]) note({ hz: 58 * times, to: 150 * times, long: takes, loud: 0.34, shape: 'sawtooth', low: 900, soft: takes * 0.7, ear: -0.2 }); hush(0.45, takes); }, // the bubble bursts, and something growls
+  'mama-sees': () => { hush(0.05, 0.6); breath({ hz: 1500, to: 240, long: 0.75, loud: 0.8, sharp: 0.7, soft: 0.01 }); for (const times of [1, 1.03, 1.52]) note({ hz: 190 * times, to: 74 * times, long: 0.8, loud: 0.34, shape: 'sawtooth', low: 1500, soft: 0.01 }); note({ hz: 90, to: 34, long: 0.3, loud: 0.7, shape: 'sine' }); for (const at of [0, 0.02]) breath({ hz: 3200, to: 900, at, long: 0.05, loud: 0.5 }); },
+  'mama-sleeps': () => { breath({ hz: 700, to: 260, long: 0.7, loud: 0.26, sharp: 0.7, soft: 0.12, ear: -0.3 }); note({ hz: 160, to: 78, long: 0.6, loud: 0.2, shape: 'triangle', soft: 0.08, ear: -0.3 }); },
   'chef-warns': () => { for (let index = 0; index < 14; index += 1) note({ hz: 130, to: 70, at: index * 0.088, long: 0.08, loud: 0.1 + index * 0.015, shape: 'triangle' });
     for (let index = 0; index < 6; index += 1) breath({ hz: index % 2 ? 6400 : 3000, to: index % 2 ? 3400 : 6800, at: index * 0.2, long: 0.16, loud: 0.2 + index * 0.05, sharp: 5, soft: 0.04 }); // he sharpens the knife
     note({ hz: 220, to: 620, long: 1.2, loud: 0.06, shape: 'sawtooth', low: 1500, soft: 0.2 }); },
@@ -215,6 +232,8 @@ function playStep(step, at) {
   if (floor === 'tank' && (place === 5 || place === 13)) for (const late of [0, 0.07]) note({ hz: 320 + late * 3000, to: 760 + late * 4200, at: when + late, long: 0.07, loud: 0.42, shape: 'sine', ear: place === 5 ? -0.5 : 0.5, out: music });
   if (floor === 'engine' && (place === 0 || place === 8 || place === 14)) for (const [hz, loud] of [[834, 0.2], [1391, 0.15], [2207, 0.1]]) note({ hz, at: when, long: 0.16, loud, shape: 'square', low: 5000, soft: 0.001, ear: place === 8 ? 0.5 : -0.5, out: music });
   if (floor === 'kitchen' && (place === 2 || place === 7 || place === 10)) { for (const [hz, loud] of [[1180, 0.2], [2370, 0.16], [3490, 0.1]]) note({ hz: hz * (place === 7 ? 1.19 : 1), at: when, long: 0.26, loud, shape: 'triangle', soft: 0.001, ear: place === 7 ? -0.5 : 0.5, out: music }); if (place === 10) breath({ hz: 7200, to: 4200, at: when, long: 0.5, loud: 0.3, sharp: 0.7, ear: -0.4, out: music }); } // lids and hot oil
+  if (floor === 'roof' && (place === 0 || place === 6 || place === 12)) { const high = [24, 31, 27][place / 6]; for (const [late, loud] of [[0, 0.26], [0.19, 0.13], [0.38, 0.06]]) note({ hz: pitch(high, root), at: when + late, long: 0.3, loud, shape: 'sine', ear: late ? 0.5 : -0.4, out: music }); if (place === 12) breath({ hz: 5200, to: 6400, at: when, long: 0.6, loud: 0.14, sharp: 0.5, soft: 0.2, out: music }); } // rain drops on glass
+  if (floor === 'bedroom' && place % 2 === 0) { const tune = [[24, null, 19, null, 27, null, 24, null], [22, null, 19, null, 26, null, null, 19]][bar % 2][place / 2]; if (tune !== null) for (const [times, loud, long] of [[1, 0.3, 0.5], [2.01, 0.1, 0.24], [5.4, 0.05, 0.06]]) note({ hz: pitch(tune, root) * times, at: when, long, loud, shape: 'sine', soft: 0.001, ear: 0.35, out: music }); } // a music box beside the bed
   if (floor === 'vault' && bar % 2 === 0 && place === 0) for (const [times, loud] of [[1, 0.5], [2.01, 0.3], [2.74, 0.2], [4.1, 0.1]]) note({ hz: 98 * lift() * times, at: when, long: 1.7, loud, shape: 'sine', out: music });
   const warm = blaze ? Math.max(3, heat) : heat;
   if (warm >= 1) { // the paw is on fire, and somebody claps along

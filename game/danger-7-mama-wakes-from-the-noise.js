@@ -1,0 +1,98 @@
+// Behind the belts of this floor Mama Snapper is asleep, with her curlers in. Every piece that is taken makes a noise, and
+// her eyes open a little more: greed itself is what wakes her. Then it takes three beats, and whoever still has an arm out
+// there is breakfast. She has a good look round, and if there is nobody she nods off again.
+import { ARM_Y, PAW_HOME } from './sushi-bar.js';
+import { armCrosses } from './longer-arm-bigger-haul-bigger-risk.js';
+import { goldenSeconds } from './a-close-call-doubles-the-haul.js';
+import { howOften } from './5-levels-each-faster-with-a-new-danger.js';
+import { CLEAR_SECONDS, GOLD_ROWS } from './a-row-of-gold-teeth-right-behind.js';
+import { put, putDanger, shine } from './neon-ink.js';
+import { say } from './labels.js';
+
+const BEATS = 3;
+/** The way home of a full arm comes on top of the three beats. */
+const WAY_HOME = 0.3;
+const STARES = 0.95;
+/** So many pieces are forgotten in a second in which no arm is out. */
+const FORGETS = 0.6;
+/** An arm this short is out of her sight. */
+export const OUT_OF_SIGHT = 58;
+const BREATH = 2.3;
+
+/** Seconds until her eyes are wide open: 0 while they are, Infinity while she sleeps. */
+export const wakesIn = (run) => (!run.mama ? Infinity : run.mama.stares > 0 ? 0 : run.mama.wakes);
+
+/** Something else has scared the cat off, or frozen the bar: she turns over and sleeps on. */
+export function mamaSleeps(run) { const { mama } = run; if (mama && mama.stares <= 0) { mama.noise = 0; mama.wakes = Infinity; } }
+
+/** `pieces` is how many have just been taken. */
+export function stepMama(run, dt, strike, pieces) {
+  const enough = howOften(run, 'mama'); if (!enough) { run.mama = null; return; }
+  const mama = (run.mama ??= { noise: 0, enough, wakes: Infinity, takes: 1, stares: 0, breath: 0, sleptAt: -9 }); mama.enough = enough;
+  if (mama.stares > 0) {
+    mama.stares -= dt; if (armCrosses(run.arm, PAW_HOME - OUT_OF_SIGHT)) { strike(run, 'mama', (run.arm.paw + PAW_HOME) / 2, true); return; }
+    if (mama.stares <= 0) { mama.breath = 0; mama.sleptAt = run.moved; run.events.push({ type: 'mama-sleeps' }); }
+    return;
+  }
+  if (mama.wakes < Infinity) {
+    mama.wakes -= dt; if (mama.wakes > 0) return;
+    mama.wakes = Infinity; mama.noise = 0; mama.stares = STARES; run.events.push({ type: 'mama-sees' });
+    const out = armCrosses(run.arm, PAW_HOME - OUT_OF_SIGHT); strike(run, 'mama', out ? (run.arm.paw + PAW_HOME) / 2 : 440, out);
+    return;
+  }
+  const before = mama.breath; mama.breath += dt; if (Math.floor(before / BREATH + 0.5) !== Math.floor(mama.breath / BREATH + 0.5) && mama.noise < enough * 0.6) run.events.push({ type: 'snore' });
+  if (run.row) return; // gold makes no noise
+  if (!pieces) { if (run.arm.phase === 'home') mama.noise = Math.max(0, mama.noise - FORGETS * dt); return; }
+  mama.noise += pieces; if (mama.noise < enough) { run.events.push({ type: 'mama-hears', part: mama.noise / enough }); return; }
+  const takes = BEATS * goldenSeconds(run) + WAY_HOME;
+  if ((GOLD_ROWS[run.rows] ?? 0) - run.clock < takes + STARES + CLEAR_SECONDS) { mama.noise = enough - 1; return; } // she never comes between the cat and the gold
+  mama.wakes = mama.takes = takes; run.events.push({ type: 'mama-stirs', takes });
+}
+
+// ---- how she looks
+
+const MIDDLE = 440;
+/** Her mouth is this far below her middle: when she wakes she comes up until it is level with the arm. */
+const MOUTH_LOW = 142; const AWAKE_Y = ARM_Y - MOUTH_LOW; const ASLEEP_Y = 436;
+const EYES = [-162, 162]; const EYE_HIGH = 116;
+const ease = (part) => { const at = Math.max(0, Math.min(1, part)); return at * at * (3 - 2 * at); };
+const stirs = (mama) => (mama.wakes < Infinity ? 1 - mama.wakes / mama.takes : 0);
+const heightOf = (mama, time) => ASLEEP_Y + Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI) * 7 * (1 - stirs(mama)) - 60 * ease(stirs(mama)) + (stirs(mama) ? Math.sin(time * 47) * 3 * stirs(mama) : 0);
+
+/** Asleep: a hill in the dark, seen through the belts. */
+export function drawMamaAsleep(pen, mama, time) {
+  if (mama.stares > 0) return; const swell = 1 + 0.014 * Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI);
+  pen.save(); pen.globalAlpha = 0.8; put(pen, 'mama-asleep', MIDDLE, heightOf(mama, time), 0, swell, 2 - swell); pen.restore();
+}
+
+/** How far her eyes are open tells how much more she will take. They shine through the belts and follow the paw. */
+export function drawMamaEyes(pen, mama, time, paw, through = false) {
+  if (mama.stares > 0 || through && !stirs(mama)) return; pen.save(); if (through) pen.globalAlpha = 0.62 * stirs(mama); const y = heightOf(mama, time) - EYE_HIGH; const wakes = stirs(mama); const open = wakes ? 0.5 + 0.5 * ease(wakes * 1.1) : 0.5 * (mama.noise / mama.enough);
+  if (open > 0.03) for (const side of EYES) {
+    const x = MIDDLE + side; const [wide, high] = [104, 104 * open]; const slant = -Math.sign(side) * 0.16 * (0.4 + wakes);
+    shine(pen, x, y, 130 + 60 * open, 'rgba(255,40,20,0.9)', 0.2 + 0.4 * open);
+    pen.save(); pen.translate(x, y + 14 * (1 - open)); pen.rotate(slant);
+    const lids = () => { pen.beginPath(); pen.moveTo(-wide, 0); pen.quadraticCurveTo(0, -high * 1.7, wide, 0); pen.quadraticCurveTo(0, high * 1.5, -wide, 0); pen.closePath(); };
+    const light = pen.createRadialGradient(0, 0, 6, 0, 0, wide); light.addColorStop(0, '#fff2c8'); light.addColorStop(0.42, '#ffb060'); light.addColorStop(1, '#ff2a12'); lids(); pen.fillStyle = light; pen.fill();
+    pen.save(); lids(); pen.clip(); const look = Math.max(-1, Math.min(1, (paw - x) / 360)); pen.fillStyle = '#e01208'; pen.beginPath(); pen.arc(look * 42, 8, 42, 0, Math.PI * 2); pen.fill(); pen.fillStyle = '#1a0210'; pen.beginPath(); pen.ellipse(look * 46, 8, 15, 38, 0, 0, Math.PI * 2); pen.fill(); pen.fillStyle = '#ffffff'; pen.beginPath(); pen.arc(look * 46 + 14, -8, 7, 0, Math.PI * 2); pen.fill(); pen.restore();
+    lids(); pen.strokeStyle = '#2a0420'; pen.lineWidth = 9; pen.lineJoin = 'round'; pen.stroke(); pen.restore();
+  }
+  pen.restore(); const deep = Math.max(0, 1 - (mama.noise / mama.enough) * 1.7); if (wakes || deep <= 0) return;
+  for (let letter = 0; letter < 3; letter += 1) { const part = (((mama.breath / BREATH) * 0.62 + letter / 3) % 1 + 1) % 1; pen.save(); pen.globalAlpha = deep * Math.sin(part * Math.PI); say(pen, 'Z', MIDDLE + 120 + part * 150 + Math.sin(part * 9 + letter) * 14, y + 170 - part * 250, 40 + part * 50, '#c8b8ff', { align: 0.5, weight: 0.24 }); pen.restore(); }
+  const full = 0.5 + 0.5 * Math.sin(((mama.breath / BREATH) * 2 - 0.5) * Math.PI); const size = (18 + 44 * full) * (0.5 + 0.5 * deep); const [bx, by] = [MIDDLE - 34 - size * 0.5, y + 170 + size * 0.7]; // the bubble at her nose
+  pen.save(); pen.globalAlpha = 0.9 * deep; const film = pen.createRadialGradient(bx - size * 0.3, by - size * 0.35, 2, bx, by, size); film.addColorStop(0, 'rgba(255,255,255,0.75)'); film.addColorStop(0.35, 'rgba(150,190,255,0.22)'); film.addColorStop(1, 'rgba(170,210,255,0.7)'); pen.fillStyle = film; pen.beginPath(); pen.arc(bx, by, size, 0, Math.PI * 2); pen.fill(); pen.strokeStyle = '#d8ecff'; pen.lineWidth = 3; pen.stroke(); pen.restore();
+}
+
+const jaws = (mama) => { const age = STARES - mama.stares; return age < 0.1 ? 1 - age / 0.1 * 0.2 : age < 0.2 ? 0.8 : Math.max(0, 0.8 - (age - 0.2) / 0.14); }; // shut on whatever was there, then wide open
+function awakeAt(mama, time) { const age = STARES - mama.stares; const size = 1 + 0.22 * Math.max(0, 1 - age / 0.13) - 0.1 * ease(1 - mama.stares / 0.22); return [MIDDLE + Math.sin(time * 3) * 8, AWAKE_Y + 130 * ease(1 - mama.stares / 0.22), size]; }
+
+/** Awake: all of a sudden the whole room is Mama. */
+export function drawMamaAwake(pen, mama, time) {
+  if (mama.stares <= 0) return; const [x, y, size] = awakeAt(mama, time);
+  pen.save(); pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); pen.fillStyle = 'rgba(60,0,16,0.55)'; pen.fillRect(0, 90, 860, 654); shine(pen, x, ARM_Y, 620, 'rgba(255,44,20,0.95)', 0.9); putDanger(pen, 'mama-awake', x, y, Math.sin(time * 5) * 0.012, size, size, { size: 0.5 }); pen.restore();
+}
+/** Her teeth close in front of the arm. */
+export function drawMamaTeeth(pen, mama, time) {
+  if (mama.stares <= 0) return; const [x, y, size] = awakeAt(mama, time); const shut = jaws(mama) * 58 * size; const turn = Math.sin(time * 5) * 0.012;
+  pen.save(); pen.beginPath(); pen.rect(0, 90, 860, 654); pen.clip(); put(pen, 'mama-teeth-low', x, y - shut, turn, size); put(pen, 'mama-teeth-up', x, y + shut, turn, size); pen.restore();
+}

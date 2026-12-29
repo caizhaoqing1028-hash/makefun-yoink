@@ -9,6 +9,8 @@ import { newRun, stepRun } from '../game/a-60-second-run.js';
 import { secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { createRandom } from '../game/random.js';
 import { blowsIn } from '../game/danger-5-bomb-sticks-to-the-arm.js';
+import { spotsIn } from '../game/danger-6-searchlight-hunts-the-arm.js';
+import { wakesIn } from '../game/danger-7-mama-wakes-from-the-noise.js';
 import { isSafe, isToy } from '../game/6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Every danger on the screen: where along the arm it strikes and in how many seconds. */
@@ -21,6 +23,8 @@ export function dangersInSight(run) {
   if (run.sword && !run.sword.done) list.push({ x: beltX(run.sword.belt), after: Math.max(0, SWORD_WARNS - run.sword.warn) + Math.max(0, (ARM_Y - run.sword.nose) * run.sword.way) / 1900, id: 'sword' });
   if (run.chef && !run.chef.down) list.push({ x: PAW_HOME - 60, after: CHEF_WARNS - run.chef.warn, id: 'chef' });
   if (blowsIn(run) < Infinity) list.push({ x: run.arm.paw, after: blowsIn(run), id: 'bomb' });
+  if (spotsIn(run) < Infinity) list.push({ x: run.arm.paw, after: spotsIn(run), id: 'light' });
+  if (wakesIn(run) < Infinity) list.push({ x: PAW_HOME - 60, after: wakesIn(run), id: 'mama' });
   return list;
 }
 
@@ -63,7 +67,7 @@ export function watchful({ spare = 0.15, shaky = 0.05, blind = 0, enough = 99, w
       if (danger < margin || arm.load.length >= enough && !toyInReach(run)) { held = false; margin = wobble(); }
       return held;
     }
-    if (arm.phase !== 'home') return false;
+    if (arm.phase !== 'home' || run.mama?.stares > 0) return false; // nobody puts an arm out while she is looking
     // is there time to get as far as the third belt and back?
     let window = Infinity;
     for (const d of dangers) { const reachIt = (PAW_HOME - d.x) / 640 + 0.1; if (reachIt < d.after + 0.1) window = Math.min(window, d.after - 0.1); }

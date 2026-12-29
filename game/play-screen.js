@@ -11,6 +11,8 @@ import { drawSwordLane, drawSwordfish } from './danger-2-swordfish-charges.js';
 import { drawOctopus, drawTurns } from './danger-3-octopus-ties-the-arm.js';
 import { drawChef, drawChefHimself } from './danger-4-chef-chops-it-all.js';
 import { drawBomb, drawRidingBomb, fuseSeconds } from './danger-5-bomb-sticks-to-the-arm.js';
+import { drawSearchlight } from './danger-6-searchlight-hunts-the-arm.js';
+import { drawMamaAwake, drawMamaEyes, drawMamaTeeth } from './danger-7-mama-wakes-from-the-noise.js';
 import { armHeightAt, armLine, drawArm, drawFire, drawPaw } from './the-arm.js';
 import { COUNTER_Y, LIT_VAULT, PLACES, drawCounter, drawCountdown, drawPrices, drawTower } from './5-places-from-sushi-bar-to-golden-vault.js';
 import { FEELINGS, drawCat, fatness } from './cat.js';
@@ -46,7 +48,7 @@ const CHEW_AT = 0.17;
 const TOY_AT = CHEW_AT + 0.06;
 /** The fire takes this long to get to a belt. */
 const fireAt = (belt) => TOY_AT + 0.12 + (850 - beltX(belt)) / 2600;
-const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', chef: 'CHOPPED!', bomb: 'KABOOM!' };
+const CRIES = { snapper: 'CHOMP!', swordfish: 'STABBED!', octopus: 'TIED UP!', chef: 'CHOPPED!', bomb: 'KABOOM!', searchlight: 'SPOTTED!', mama: 'GOOD MORNING!' };
 
 /** `best` is the score to beat, 0 if there is none yet. */
 export function newView(best = 0) {
@@ -64,7 +66,7 @@ export function dangerIn(run) {
 }
 
 /** How many seconds before it strikes each danger begins to show on the arm, and how far to either side. */
-const SHOWS = { snapper: [1.1, 92], bomb: [1.1, 92], swordfish: [1.15, 92], octopus: [0.85, 56], chef: [1.25, 700] };
+const SHOWS = { snapper: [1.1, 92], bomb: [1.1, 92], searchlight: [0.9, 40], mama: [1.6, 700], swordfish: [1.15, 92], octopus: [0.85, 56], chef: [1.25, 700] };
 /** Where on the arm something is about to strike, and how nearly. The arm shows it in red, and in gold when now is the moment. */
 export function heatOnArm(run, golden = null) {
   return strikesOn(run).map(({ danger, x, soon, at }) => {
@@ -266,6 +268,7 @@ function faceNow(view, run) {
   const { arm } = run; const out = armIsOut(arm); const { soon } = view.danger ?? { soon: 9 };
   let mood = 'hunting';
   if (view.time < view.moodUntil) mood = view.mood === 'scream' ? 'terror' : view.mood;
+  else if (!out && run.mama?.stares > 0) mood = 'innocent';
   else if (out && soon < 0.3) mood = 'terror';
   else if (out && soon < 0.75) mood = 'alarmed';
   else if (out && arm.load.length >= 2) mood = 'greedy';
@@ -372,7 +375,7 @@ function drawStake(pen, run, view) {
 function drawCulprit(pen, view) {
   if (!view.culprit) return;
   const age = view.time - view.culprit.at; if (age > 0.75) { view.culprit = null; return; }
-  const { danger } = view.culprit; const x = danger === 'chef' ? BELTS_X : view.culprit.x; const y = danger === 'octopus' ? ARM_Y + 60 : ARM_Y; const wide = danger === 'chef' ? 330 : 116;
+  const { danger } = view.culprit; const all = danger === 'chef' || danger === 'mama'; const x = all ? BELTS_X : view.culprit.x; const y = danger === 'octopus' ? ARM_Y + 60 : ARM_Y; const wide = all ? 330 : 116;
   const dark = 0.72 * Math.min(1, age / 0.05) * Math.min(1, (0.75 - age) / 0.28); const close = 1 + 1.2 * Math.max(0, 1 - age / 0.14);
   const paint = pen.createRadialGradient(x, y, wide * 0.96 * close, x, y, wide * 1.5 * close); paint.addColorStop(0, 'rgba(8,2,30,0)'); paint.addColorStop(1, `rgba(8,2,30,${dark})`);
   pen.save(); pen.fillStyle = paint; pen.fillRect(-60, 100, 1400, 760);
@@ -408,7 +411,7 @@ function drawPlate(pen, view) {
 
 /** Where the lift is, or a floor between two others while it goes up. In the vault the lights go on from the middle. */
 function drawPlace(pen, run, view) {
-  const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich }; const { lift, lights, before } = view;
+  const scene = { belts: run.belts, time: view.time, since: view.since, rich: view.rich, mama: run.mama }; const { lift, lights, before } = view;
   if (lights >= 1) { drawTower(pen, view.place, scene, { before, lift: lift * lift * (3 - 2 * lift), level: run.level }); return; }
   drawTower(pen, PLACES.vault, scene);
   const far = 60 + 1100 * lights * lights; pen.save(); pen.beginPath(); pen.arc(BELTS_X, ARM_Y, far, 0, Math.PI * 2); pen.save(); pen.clip(); drawTower(pen, LIT_VAULT, scene); pen.restore();
@@ -424,14 +427,17 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (isLastRush(run) && !run.over) drawCountdown(pen, secondsLeft(run));
   drawToyClock(pen, run.toys, COUNTER_Y, view.time);
   if (run.sword) drawSwordLane(pen, run.sword, view.time);
+  if (run.mama) drawMamaEyes(pen, run.mama, view.time, run.arm.paw);
   drawTrails(pen, run); if (run.row) drawGoldRow(pen, run, view); drawRiders(pen, run, view);
   const iced = run.toys.on === 'ice' ? (run.toys.left < 1 ? 2 : 1) : 0;
   const near = (rider) => !iced && rider.kind === 'snapper' && Math.abs(rider.y - ARM_Y) < 150 * BIG && armCrosses(run.arm, beltX(rider.belt)) || rider.bit;
   for (const rider of run.riders) if (rider.kind === 'snapper' && !near(rider)) for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer, iced);
   drawFrost(pen, view.cold, view.time, COUNTER_Y);
   if (run.octopus) drawOctopus(pen, run.octopus, view.time);
+  if (run.light) drawSearchlight(pen, run.light, view.time);
   if (run.chef) drawChefHimself(pen, run.chef, view.time);
   for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'fish');
+  if (run.mama) { drawMamaEyes(pen, run.mama, view.time, run.arm.paw, true); drawMamaAwake(pen, run.mama, view.time); }
   const squash = view.squash.at;
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1], CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat });
   const hurt = run.lives < 3;
@@ -446,11 +452,13 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (view.pull > 0.02) drawMagnet(pen, view.line, run.arm.paw, view.time, view.pull);
   drawBlaze(pen, MOUTH_AT, view.blaze);
   if (run.octopus) drawTurns(pen, run.octopus, armHeightAt(view.line, run.octopus.x), view.time);
-  for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
+  if (!(run.mama?.stares > 0)) for (const rider of run.riders) if (near(rider)) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, 'teeth');
+  if (run.mama) drawMamaTeeth(pen, run.mama, view.time);
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
   drawLesson(pen, hot, view);
   drawRing(pen, run, view);
   if (run.chef) { drawChef(pen, run.chef, view.time); if (!run.chef.down && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 }); }
+  if (run.mama?.wakes < Infinity && !run.over) shout(pen, 'HIDE!', 440, ARM_Y + 188, 96, { face: '#ffffff', side: '#e01230', grow: 1.035 + 0.035 * Math.sin(view.time * 30), turn: -0.04 });
   drawCounter(pen, view.place);
   drawPlate(pen, view);
   put(pen, 'cat-grip', GRIP_AT[0], GRIP_AT[1], 0, GRIP_SIZE);

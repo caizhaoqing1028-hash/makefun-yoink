@@ -5,6 +5,8 @@
 import { ARM_Y, BELT_WIDE, BELTS, BELT_LEFT, TOP_EDGE, beltX } from './sushi-bar.js';
 import { GOLD_WORTH, armIsOut } from './longer-arm-bigger-haul-bigger-risk.js';
 import { LEVELS, LEVEL_SECONDS } from './5-levels-each-faster-with-a-new-danger.js';
+import { lightLeaves } from './danger-6-searchlight-hunts-the-arm.js';
+import { mamaSleeps } from './danger-7-mama-wakes-from-the-noise.js';
 import { bitesIn } from './danger-1-snapper-bites.js';
 import { goldLandsIn } from './a-row-of-gold-teeth-right-behind.js';
 import { put, shine } from './neon-ink.js';
@@ -61,11 +63,11 @@ export const ROCKET_SPEED = 1.6;
 
 /** Everything that does not ride on a belt has to go. */
 function clearTheBar(run) {
-  run.sword = run.chef = null; if (run.octopus) run.octopus.leaving = true;
+  run.sword = run.chef = null; if (run.octopus) run.octopus.leaving = true; lightLeaves(run); mamaSleeps(run);
 }
 function thaw(run) {
   for (const rider of run.riders) if (rider.kind === 'snapper' && !rider.done && bitesIn(run, rider) < THAW_SECONDS) { rider.done = true; rider.doneAt = run.moved; }
-  run.nextSword = Math.max(run.nextSword, 0.6); run.nextChef = Math.max(run.nextChef, 0.6); run.nextOctopus = Math.max(run.nextOctopus, 0.6);
+  run.nextSword = Math.max(run.nextSword, 0.6); run.nextChef = Math.max(run.nextChef, 0.6); run.nextOctopus = Math.max(run.nextOctopus, 0.6); run.nextLight = Math.max(run.nextLight, 0.6);
 }
 
 /** What came home with the haul and is not to be eaten goes off. Returns how many pieces that were. */

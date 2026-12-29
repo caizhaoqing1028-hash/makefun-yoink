@@ -123,5 +123,6 @@ export const FEELINGS = {
   star: { mouth: 'happy', eyes: 'star', brow: 0.6 },
   dizzy: { ears: 'limp', eyes: 'dizzy', mouth: 'sad', brow: 0.3, browTilt: 0.9 },
   burp: { mouth: 'oh', eyes: 'joy', cheeks: 0.6 },
+  innocent: { mouth: 'oh', lid: 0.18, pupil: 0.8, brow: 1, browTilt: 0.5 },
   relief: { mouth: 'oh', lid: 0.4, lidTilt: 0.35, pupil: 1.0, brow: 0.2, browTilt: 0.7, sweat: 0.5 },
 };

@@ -9,6 +9,9 @@ import './danger-1-snapper-bites.js';
 import './danger-2-swordfish-charges.js';
 import './danger-3-octopus-ties-the-arm.js';
 import './danger-4-chef-chops-it-all.js';
+import './danger-5-bomb-sticks-to-the-arm.js';
+import './danger-6-searchlight-hunts-the-arm.js';
+import './danger-7-mama-wakes-from-the-noise.js';
 import './hit-stop-squash-flying-rice.js';
 // and what this file needs to run them:
 import { START_SECONDS, drawTitle } from './title-steals-its-own-letter.js';
@@ -17,7 +20,7 @@ import { LESSONS } from './a-close-call-doubles-the-haul.js';
 import { dangerIn, drawPlay, newView, ringTheBell, stepView } from './play-screen.js';
 import { drawGameOver } from './game-over-police-photo-and-rank.js';
 import { listen } from './one-key.js';
-import { newBelts } from './5-levels-each-faster-with-a-new-danger.js';
+import { floorsOf, newBelts } from './5-levels-each-faster-with-a-new-danger.js';
 import { HIGH, WIDE } from './sushi-bar.js';
 import { loadPictures, bloom, setDetail } from './neon-ink.js';
 import { hear, isMuted, openSound, playMusic, toggleMute, wakeSound } from './sound.js';
@@ -27,31 +30,33 @@ import { LEVELS, newPace } from './keeps-up.js';
 import { say, shout } from './labels.js';
 
 const STEP = 1 / 120;
-const BEST_KEY = 'yoink-best';
+const BEST_KEY = 'yoink-best'; const NIGHT_KEY = 'yoink-night';
 const LAST_LOOK = { caught: 1.0, time: 1.15 }; // seconds of the last moment before the photograph
 const canvas = document.getElementById('bar');
 const pen = canvas.getContext('2d', { alpha: false });
 const said = document.getElementById('said');
 const key = listen(canvas);
 
-const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, lessons: readBest() ? 0 : LESSONS, belts: newBelts(), best: readBest(), result: null };
+const game = { screen: 'title', time: 0, since: 0, run: null, next: null, view: null, spare: 0, paused: false, taught: false, lessons: read(BEST_KEY) ? 0 : LESSONS, belts: newBelts(), best: read(BEST_KEY), night: read(NIGHT_KEY), result: null };
 
-function readBest() { try { return Number(window.localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } }
-function keepBest(score) { try { window.localStorage.setItem(BEST_KEY, String(score)); } catch { /* then it lasts until the page closes */ } }
+function read(what) { try { return Number(window.localStorage.getItem(what)) || 0; } catch { return 0; } }
+function keep(what, number) { try { window.localStorage.setItem(what, String(number)); } catch { /* then it lasts until the page closes */ } }
 const tell = (words) => { said.textContent = words; };
 
 function go(screen) { game.screen = screen; game.since = 0; }
 
-const anySeed = () => Math.floor(Math.random() * 4294967296);
+/** Another night, and the lift stops at other floors. */
+function tonight() { const seed = Math.floor(Math.random() * 4294967296); return newRun(seed, game.lessons, floorsOf(game.night, seed)); }
 
-export function startRun(seed) {
-  game.run = game.next && seed === undefined ? game.next : newRun(seed ?? anySeed(), seed === undefined ? game.lessons : 0); game.next = null; game.view = newView(game.best); game.spare = 0;
+export function startRun(seed, floors) {
+  game.run = seed !== undefined ? newRun(seed, 0, floors) : game.next ?? tonight(); game.next = null; game.view = newView(game.best); game.spare = 0;
   go('play'); tell('Go! 60 seconds, 3 lives.');
 }
 
 function finish() {
   const { run } = game; const record = run.score > game.best;
-  if (record) { game.best = run.score; keepBest(run.score); }
+  if (record) { game.best = run.score; keep(BEST_KEY, run.score); }
+  game.night += 1; keep(NIGHT_KEY, game.night);
   game.result = { score: run.score, best: game.best, record, eaten: run.eaten, bestHaul: run.bestHaul, bestCount: run.bestCount, how: run.over, by: run.by };
   go('over'); hear({ type: 'photo', how: run.over, record }); playMusic('later');
   tell(`Game over. Score ${run.score}. Best ${game.best}. Press Space to play again.`);
@@ -65,7 +70,7 @@ function update(dt) {
   game.time += dt; game.since += dt;
   if (game.screen === 'title') {
     for (const belt of game.belts) belt.moved += 60 * dt;
-    if (pressed) { game.next = newRun(anySeed(), game.lessons); go('starting'); hear({ type: 'first-yoink' }); }
+    if (pressed) { game.next = tonight(); go('starting'); hear({ type: 'first-yoink' }); }
   } else if (game.screen === 'starting') {
     if (game.since >= START_SECONDS) { startRun(); playMusic('on', true); }
   } else if (game.screen === 'play') {

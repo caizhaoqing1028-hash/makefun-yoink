@@ -3,6 +3,8 @@
 import { BELTS, BELT_LEFT, BELT_RIGHT, BELT_WIDE, BIG, HIGH, WIDE, beltX } from './sushi-bar.js';
 import { beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
 import { put, pictureOf, frameOf, getDetail, gradient, newSheet, shine } from './neon-ink.js';
+import { drawRain } from './danger-6-searchlight-hunts-the-arm.js';
+import { drawMamaAsleep } from './danger-7-mama-wakes-from-the-noise.js';
 import { say } from './labels.js';
 import { write } from './lettering.js';
 
@@ -12,6 +14,8 @@ export const PLACES = {
   tank: { name: 'AQUARIUM', look: 'tank', wash: '#8a2bf0', rail: '#c98bff', deep: '#12042e', shade: '#b48ae0', dark: 0.2 },
   engine: { name: 'ENGINE ROOM', look: 'engine', wash: '#00b884', rail: '#3dffc4', deep: '#011c17', shade: '#8cf0c4', dark: 0.14 },
   kitchen: { name: 'KITCHEN', look: 'kitchen', wash: '#3f8fd0', rail: '#9fdcff', deep: '#04101f', shade: '#9cc4e8', dark: 0.18 },
+  roof: { name: 'ROOFTOP', look: 'roof', wash: '#2f6bff', rail: '#6fd8ff', deep: '#040a2c', shade: '#a4b8f0', dark: 0.1, tint: 0.24 },
+  bedroom: { name: "MAMA'S BEDROOM", look: 'bedroom', wash: '#5a3cff', rail: '#a48cff', deep: '#05021a', shade: '#8c84d8', dark: 0.5, tint: 0.3, night: 0.42 },
   vault: { name: "CHEF'S VAULT", look: 'vault', wash: '#d626c8', rail: '#ff8cf5', deep: '#1c0228', shade: '#d084cc', dark: 0.3 },
 };
 /** The last ten seconds: everything pays double, so the lights go on in the vault, and it is all gold. */
@@ -41,7 +45,7 @@ function washed(pen, sheet, color, strength, shade = '') {
 }
 
 /** A picture in the colours of a place, a little out of focus. It keeps its own frame. */
-function tinted(name, place, { soft = 1.4, strength = 0.72 } = {}) {
+function tinted(name, place, { soft = 1.4, strength = place.tint ?? 0.72 } = {}) {
   const [, , width, height] = frameOf(name); const detail = Math.min(1.5, getDetail());
   return once(`${name} ${place.wash}`, width, height, detail, (pen, sheet) => {
     const lay = () => { pen.filter = `blur(${soft * detail}px)`; pen.drawImage(pictureOf(name), 0, 0, width, height); pen.filter = 'none'; };
@@ -58,7 +62,7 @@ function wall(place) {
     pen.translate(-WALL_LEFT, 0); pen.fillStyle = place.deep; pen.fillRect(0, 0, WIDE, HIGH);
     pen.save(); pen.filter = `blur(${2.2 * getDetail()}px)`; put(pen, `${place.look}-wall`, 1046, 400); pen.restore();
     pen.save(); pen.globalCompositeOperation = 'multiply'; pen.fillStyle = gradient(pen, 0, 90, 0, HIGH, '#b8b0ff', '#8f86f0'); pen.fillRect(WALL_LEFT, 0, WIDE, HIGH); pen.restore();
-    washed(pen, sheet, place.wash, 0.78);
+    washed(pen, sheet, place.wash, place.tint ?? 0.78); if (place.night) { pen.save(); pen.globalAlpha = place.night; pen.fillStyle = place.deep; pen.fillRect(0, 0, WIDE, HIGH); pen.restore(); }
     shine(pen, 1056, 520, 470, place.wash, 0.66);
     pen.fillStyle = gradient(pen, 0, 0, 0, 170, 'rgba(6,3,30,0.92)', 'rgba(6,3,30,0)'); pen.fillRect(WALL_LEFT, 0, WIDE, 170);
   });
@@ -80,7 +84,7 @@ export function paintPlaces() {
 }
 
 // ---- what moves on a floor: far below the belts, and on the wall
-const THINGS = { market: ['market-tuna', 'market-float'], tank: ['tank-whale', 'tank-jelly'], engine: ['engine-cog'], kitchen: ['kitchen-burner'], vault: ['vault-gold', 'vault-cat', 'vault-paw'] };
+const THINGS = { market: ['market-tuna', 'market-float'], tank: ['tank-whale', 'tank-jelly'], engine: ['engine-cog'], kitchen: ['kitchen-burner'], roof: ['roof-street'], vault: ['vault-gold', 'vault-cat', 'vault-paw'] };
 const round = (value, length) => ((value % length) + length) % length;
 
 /** Seen through the open belts. `since` is how long the lift has been on this floor. */
@@ -117,6 +121,16 @@ const BELOW = {
       pen.restore();
     }
   },
+  roof(pen, place, { time }) { // the city far down, its cars, and now and then a cloud in between
+    const [x, y] = [440 + Math.sin(time * 0.5) * 9, 420 + Math.sin(time * 0.37) * 9]; pen.globalAlpha = 1; putTinted(pen, 'roof-street', place, x, y, 0, 1.06);
+    for (let car = 0; car < 34; car += 1) {
+      const across = car % 3 === 0; const street = ((car * 7) % 3) - 1; const way = car % 2 ? 1 : -1; const at = round(car * 211 + time * way * (70 + (car * 37) % 60), 900) - 450; const lane = street * 238 + way * 17;
+      const [cx, cy] = across ? [x + at, y + lane] : [x + lane, y + at]; shine(pen, cx, cy, 24, way > 0 ? '#bfe8ff' : '#ff6ae8', 0.9); pen.fillStyle = way > 0 ? '#f4fbff' : '#ff9af0'; pen.fillRect(cx - (across ? 5 : 3), cy - (across ? 3 : 5), across ? 10 : 6, across ? 6 : 10);
+    }
+    for (const [speed, height, size] of [[34, 300, 260], [52, 610, 330]]) shine(pen, round(time * speed + height, BELTS_WIDE + 700) - 350, height, size, '#7f9cff', 0.34, 0.42);
+    drawRain(pen, time, BELT_LEFT, BELT_RIGHT, '#8fd0ff', 0.4, 40);
+  },
+  bedroom(pen, place, { time, mama }) { if (mama) drawMamaAsleep(pen, mama, time); },
   vault(pen, place, { time }) { // more gold than anybody can count
     pen.globalAlpha = place.gold ? 0.9 : 0.5; for (const y of [150, 470, 790]) putTinted(pen, 'vault-gold', place, (BELT_LEFT + BELT_RIGHT) / 2, y);
     if (place.gold) for (let index = 0; index < 9; index += 1) { const beat = round(time * 0.9 + index * 0.37, 1); const dice = index * 7 + Math.floor(time * 0.9 + index * 0.37) * 13; pen.globalAlpha = 1; shine(pen, BELT_LEFT + Math.round((dice * 0.618 % 1) * BELTS) * BELT_WIDE, 140 + (dice * 0.377 % 1) * 580, 30 * Math.sin(beat * Math.PI), '#fff2b0', 1); }
@@ -128,6 +142,7 @@ const ASIDE = {
   market(pen, place, { time }) { for (const [x, y, size, start] of [[902, 262, 0.52, 0], [1232, 236, 0.6, 2]]) { const sway = Math.sin(time * 1.3 + start) * 0.07; pen.save(); pen.translate(x, y - 330 * size); pen.rotate(sway); putTinted(pen, 'market-float', place, 0, 330 * size, 0, size); pen.restore(); } },
   tank(pen, place, { time }) { for (const [x, speed, size, start] of [[918, 40, 0.56, 330], [1216, 54, 0.44, 40]]) { const beat = Math.sin(time * 3 + start); pen.globalAlpha = 0.9; putTinted(pen, 'tank-jelly', place, x + Math.sin(time * 0.7 + start) * 14, COUNTER_Y - round(start + time * speed + beat * 6, COUNTER_Y + 260), 0, size * (1 + beat * 0.07), size * (1 - beat * 0.08)); } },
   engine(pen, place, { belts }) { const turn = belts[1].moved / 90; putTinted(pen, 'engine-cog', place, 906, 246, turn, 0.52); putTinted(pen, 'engine-cog', place, 1236, 250, -turn + 0.1, 0.44); },
+  roof(pen, place, { time }) { drawRain(pen, time, BELT_RIGHT, WIDE, '#9fd8ff', 0.6, 34); },
   vault(pen, place, { time }) { for (const [x, start] of [[906, 0], [1236, 1.6]]) { putTinted(pen, 'vault-cat', place, x, 218, 0, 0.6); putTinted(pen, 'vault-paw', place, x + 34, 196, 0.12 + Math.sin(time * 5 + start) * 0.34, 0.6); } },
 };
 

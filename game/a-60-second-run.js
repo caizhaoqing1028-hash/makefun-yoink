@@ -8,6 +8,8 @@ import { stepSwordfish } from './danger-2-swordfish-charges.js';
 import { stepOctopus } from './danger-3-octopus-ties-the-arm.js';
 import { stepChef } from './danger-4-chef-chops-it-all.js';
 import { stepBombs } from './danger-5-bomb-sticks-to-the-arm.js';
+import { lightLeaves, stepSearchlight } from './danger-6-searchlight-hunts-the-arm.js';
+import { mamaSleeps, stepMama } from './danger-7-mama-wakes-from-the-noise.js';
 import { bubbleBursts, goldenNow, homeAgain, lessonRate, letGo, nextTimes, shutOnAir } from './a-close-call-doubles-the-haul.js';
 import { lifeHome, lifeLost } from './lose-a-life-steal-it-back.js';
 import { isSafe, newToys, pullSushi, stepToys, toysHome } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
@@ -29,7 +31,7 @@ export function newRun(seed, lessons = 0, floors = FIRST_NIGHT) {
     freeze: 0, slow: 0, level: 0, over: '', by: '',
     score: 0, lives: LIVES, eaten: 0, bestHaul: 0, bestCount: 0, closeCalls: 0, hauls: 0,
     arm: newArm(), belts: newBelts(), riders: [], made: 0,
-    nextWave: 0.6, lastWave: -1, waved: -9, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0, nextBomb: 0.3,
+    nextWave: 0.6, lastWave: -1, waved: -9, sword: null, nextSword: 1.6, octopus: null, nextOctopus: 0.8, lastRail: -1, chef: null, nextChef: 1.0, nextBomb: 0.3, light: null, nextLight: 0.1, lights: 0, mama: null,
     row: null, rows: 0, calm: false, hush: false, lastCall: false, // the rows of gold
     owed: 0, lifeDue: 0, chances: 0, // lives that will ride by
     toys: newToys(random, lessons > 0), // which toy is on, and for how much longer
@@ -66,6 +68,8 @@ function everyoneBacksOff(run, danger) {
   if (run.sword && danger !== 'swordfish') run.sword = null;
   if (run.chef && danger !== 'chef') run.chef = null;
   if (run.octopus) run.octopus.leaving = true;
+  if (danger !== 'mama') mamaSleeps(run);
+  lightLeaves(run); run.nextLight = Math.max(run.nextLight, 1.4);
   run.nextWave = Math.max(run.nextWave, 0.8); run.nextSword = Math.max(run.nextSword, 2.2); run.nextChef = Math.max(run.nextChef, 1.6); run.nextOctopus = Math.max(run.nextOctopus, 1.6);
 }
 
@@ -97,14 +101,16 @@ export function stepRun(run, seconds, held) {
     if (level !== run.level) { run.level = level; run.events.push({ type: 'level', level, floor: run.floors[level] }); }
     runBelts(run, dt);
     stepGoldRow(run, dt); stepToys(run, dt); pullSushi(run, dt);
-    const home = stepArm(run, dt, held, letGo);
-    stickToArm(run, goldRowCaught);
+    const home = stepArm(run, dt, held, letGo); const had = run.arm.load.length;
+    stickToArm(run, goldRowCaught); const taken = run.arm.load.length - had;
     if (home) eat(run);
     if (!isSafe(run)) stepSnappers(run, dt, strike);
     if (!run.over && !isSafe(run)) stepSwordfish(run, dt, strike);
     if (!run.over) stepOctopus(run, dt, strike);
     if (!run.over && !isSafe(run)) stepChef(run, dt, strike);
     if (!run.over && !isSafe(run)) stepBombs(run, dt, strike);
+    if (!run.over && (!isSafe(run) || run.light?.leaving)) stepSearchlight(run, dt, strike);
+    if (!run.over && !isSafe(run)) stepMama(run, dt, strike, taken);
     run.golden = goldenNow(run);
   }
   if (!run.over && left <= 0) {
