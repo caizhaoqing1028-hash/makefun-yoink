@@ -359,7 +359,7 @@ const fitGold = (text, wish) => Math.min(wish, (392 * 100) / goldWidth(text, 100
 const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down || run.mama?.wakes < Infinity);
 function shoutHide(pen, run, view) {
   const out = run.arm.phase === 'reach'; const [face, side] = view.golden ? ['#ffe36a', '#b85a00'] : ['#ffffff', '#e01230'];
-  shout(pen, out ? 'LET GO!' : 'HIDE!', PRICE_X, 180, out ? 70 : 88, { face, side, grow: 1.02 + 0.03 * Math.sin(view.time * 30), turn: -0.03 });
+  shout(pen, out ? 'LET GO!' : 'HIDE!', PRICE_X, 176, out ? 70 : 88, { face, side, grow: 1.02 + 0.03 * Math.sin(view.time * 30), turn: -0.03 });
 }
 
 function drawStake(pen, run, view) {
@@ -370,7 +370,8 @@ function drawStake(pen, run, view) {
     const hide = mustHide(run);
     if (!hide && view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
     else if (!hide) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
-    const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (288 - usual) * view.alarm, high);
+    const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (278 - usual) * view.alarm, high);
+    if (hide && run.arm.phase === 'reach') { pen.save(); pen.globalAlpha *= view.alarm; say(pen, 'OR LOSE IT!', PRICE_X, 358, 43, '#ff9a86', { align: 0.5, weight: 0.24 }); pen.restore(); }
   }
   for (const sum of view.sums) { // on its way to the score
     const t = Math.min(1, Math.max(0, (sum.age - 0.2) / 0.42)); const ease = t * t * (3 - 2 * t);

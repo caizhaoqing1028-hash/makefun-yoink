@@ -69,7 +69,7 @@ def pudding():
 
 
 def riceball():
-    """A triangle for the small hours."""
+    """A triangle for the small hours, toasted: a white one would be lost among the teeth of Mama."""
     root, dice = empty('riceball'), random.Random(8)
     corners = [(0, 0.4), (-0.4, -0.3), (0.4, -0.3)]
 
@@ -78,15 +78,15 @@ def riceball():
             for k in range(9):
                 ball(w, (ax + (bx - ax) * k / 9, 0, az + (bz - az) * k / 9), (0.23, 0.24, 0.23), rings=12)
         ball(w, (0, 0, -0.06), (0.36, 0.25, 0.36))
-    blob('body', body, paint('rice'), root, 0.03, 5)
+    blob('body', body, paint('toasted'), root, 0.03, 5)
     places = []
     while len(places) < 90:
         x, z = dice.uniform(-0.55, 0.55), dice.uniform(-0.45, 0.55)
         if abs(x) < 0.5 - (z + 0.36) * 0.5:
             places.append((x, -0.235 + 0.12 * (abs(x) + abs(z - 0.05)) ** 2.4, z))
-    grains_over(root, places, dice, size=0.6)
+    grains_over(root, places, dice, 'toasted grain', size=0.6)
     solid('sheet', lambda w: slab_mesh(w, 0.23, -0.29, 0.29, -0.56, -0.08, 0.05), paint('nori'), root)
-    solid('heart', lambda w: [ball(w, (x, -0.24, z), (0.085, 0.07, 0.075), rings=10) for x, z in ((-0.08, 0.2), (0.08, 0.21), (0, 0.32), (0, 0.13))], paint('gold'), root)
+    solid('heart', lambda w: [ball(w, (x, -0.24, z), (0.085, 0.07, 0.075), rings=10) for x, z in ((-0.08, 0.2), (0.08, 0.21), (0, 0.32), (0, 0.13))], paint('rice'), root)
     root.rotation_euler = (0.14, 0, -0.08)
     return root
 

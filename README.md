@@ -10,7 +10,7 @@ A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and
 touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there are. The
 longer the arm, the bigger the haul, and the more of it there is to bite.
 
-![Mama wakes behind the belts and a golden ring closes round her face: the arm is out at full stretch between her teeth, six snacks stick to it, and letting go now is worth 57,600](screenshots/2-gameplay.jpg)
+![Mama wakes behind the belts and a golden ring closes round her face: the arm is out at full stretch between her teeth, six snacks stick to it, letting go now is worth 57,600, and holding on loses it all](screenshots/2-gameplay.jpg)
 
 ![The title screen: the cat steals the O out of its own title through the jaws of a red snapper](screenshots/1-title-screen.jpg)
 
