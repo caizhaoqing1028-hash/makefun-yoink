@@ -12,7 +12,7 @@ longer the arm, the bigger the haul, and the more of it there is to bite.
 
 ![Mama wakes behind the belts with her jaws wide open: the arm is out at full stretch between her teeth with six pieces of sushi on it, a thick golden ring round the paw says now, letting go is worth 57,600, holding on ends the game, and the red strip counts down to her bite: 0.4 seconds](screenshots/2-gameplay.jpg)
 
-![The title screen: the cat steals the O out of its own title through the jaws of a red snapper](screenshots/1-title-screen.jpg)
+![The title screen: the cat's long arm runs right across Mama's open jaws and pulls the O, a giant sushi roll, out of the word YOINK!](screenshots/1-title-screen.jpg)
 
 ## Play it
 

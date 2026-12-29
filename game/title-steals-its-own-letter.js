@@ -1,5 +1,5 @@
-// The title is the game: the cat has its arm through a snapper's jaws and a paw on the O of YOINK. Pressing the key
-// lets go, the arm snaps home with the letter, and that was the player's first yoink.
+// The title is the game: the cat has its long arm right across Mama's open mouth and a paw on the O of YOINK. Pressing
+// the key lets go, the arm snaps home with the letter, she bites on nothing, and that was the player's first yoink.
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { BELT_LEFT, BELT_RIGHT, BIG, PAW_HOME, beltX } from './sushi-bar.js';
 import { COUNTER_Y, PLACES, drawBelts, drawCounter, drawTower } from './8-floors-from-sushi-bar-to-golden-vault.js';
@@ -12,6 +12,7 @@ import { drawClock } from './hud-score-clock-level-lives.js';
 import { write } from './lettering.js';
 import { hatFor } from './ranks.js';
 import { drawPoster } from './wanted-poster.js';
+import { drawJaws } from './danger-7-mama.js';
 import { FLOORS, LEVELS } from './5-levels-each-faster-new-dangers.js';
 import { TOYS } from './6-power-ups-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
@@ -20,12 +21,14 @@ export const START_SECONDS = 0.62;
 const O_AT = [346, 216];
 /** On the title the cat sits closer; it moves to its place at the bar as the first run begins. */
 const CLOSE = { cat: [1046, 520], size: 0.915, grip: [1222, 742], gripSize: 0.8 };
-const REACH_LINE = [[1006, 830], [984, 712], [938, 632], [852, 590], [722, 560], [606, 520], [500, 436], [432, 330]];
+const REACH_LINE = [[1006, 830], [984, 722], [936, 652], [850, 608], [740, 588], [600, 582], [456, 570], [349, 526], [287, 446], [262, 350]];
 /** What there is to find, counted and written on the front of the counter. Belts that turn are a nuisance, not a danger. */
 const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
-const IN_THE_HOUSE = [[LEVELS.length, 'LEVELS, EACH FASTER'], [BITES.size, 'HAZARDS'], [Object.keys(TOYS).length, 'POWER-UPS']];
+const IN_THE_HOUSE = [[LEVELS.length, 'LEVELS,'], ['', 'EACH FASTER'], [BITES.size, 'HAZARDS'], [Object.keys(TOYS).length, 'POWER-UPS']];
+const RULE = [['HOLD TO STEAL SUSHI.', '#ffffff', 30], ['LET GO BEFORE', '#ffd84a', 16], ['THE BITE!', '#ff765a', 0]];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
-const SNAPPER_AT = [664, 496];
+/** Mama fills the room between the sign and the counter; the arm crosses the dark between her two rows of teeth. */
+const MAMA_AT = [600, 474]; const MAMA_SIZE = 0.74; const BITE_AT = 0.17;
 
 const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -74,20 +77,18 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
     shine(pen, 0, 112, 110, 'rgba(255,60,200,0.55)', 1, 0.42); write(pen, 'NO CATS', 0, 94, 33, '#ff4fd0', { align: 0.5, weight: 0.24 }); write(pen, 'NO CATS', 0, 94, 33, '#ffe3f8', { align: 0.5, weight: 0.1 }); pen.restore();
   }
   const tremble = waiting ? 1 : 0;
+  const sink = Math.max(0, gone - 0.27); const [mx, my, turn] = [MAMA_AT[0] + Math.sin(time * 47) * 2 * tremble, MAMA_AT[1] + sink * sink * 5200, 0.01 + Math.sin(time * 31) * 0.004 * tremble];
+  if (my < 1100) { shine(pen, mx, my, 440, 'rgba(255,50,20,0.75)'); putDanger(pen, 'mama-awake', mx, my, turn, MAMA_SIZE, MAMA_SIZE, { size: 0.5 }); }
   for (let index = 0; index < LETTERS.length; index += 1) {
     const [name, x, y, turn] = LETTERS[index]; const late = Math.max(0, gone - 0.05 * index); const fall = 2600 * late * late - 260 * late; const hang = waiting ? Math.sin(time * 1.7 + index * 1.1) * 3 : 0;
     if (y + fall > 1000) continue;
     shine(pen, x, y + fall, 210, 'rgba(255,30,190,0.4)');
     putSign(pen, `letter-${name}`, x, y + hang + fall, turn + late * (index % 2 ? 2.4 : -2.2), 1.02); // all but the O, which is only sushi
   }
-  // the snapper comes up behind the cat's cheek
-  const bites = gone > 0.16; const sink = Math.max(0, gone - 0.3); const [sx, sy] = [SNAPPER_AT[0] + Math.sin(time * 47) * 2.4 * tremble, SNAPPER_AT[1] + sink * sink * 2600]; const push = Math.sin(time * 3.1) * 0.012;
-  const snap = bites ? 1 - clamp((gone - 0.16) / 0.16) : 0; const big = 1.12;
-  if (sy < 1100) { shine(pen, sx, sy, 300, 'rgba(255,50,20,0.6)'); putDanger(pen, bites ? (gone > 0.34 ? 'snapper-sulks' : 'snapper-0') : 'snapper-3', sx, sy, 0.03, big * (1 + push + snap * 0.14), big * (1 - push - snap * 0.12), { size: 1, hot: gone > 0.34 ? 0 : 1 }); }
   const mood = waiting ? 'alarmed' : gone < 0.24 ? 'terror' : 'full';
   const glance = waiting ? Math.sin(time * 0.9) : -1; const look = glance > 0.55 ? [-0.98, -0.62] : [-0.95, 0.12];
   drawCat(pen, between(CLOSE.cat[0], CAT_AT[0]), between(CLOSE.cat[1], CAT_AT[1]), between(CLOSE.size, CAT_SIZE), { ...FEELINGS[mood], look, dry: true }, time, { hat: hatFor(best), air: 900 * clamp(gone / 0.3) ** 2, flip: 5 * clamp(gone / 0.3) ** 2, tilt: -0.05 + Math.sin(time * 34) * 0.004 * tremble, tall: waiting ? 1 + Math.sin(time * 2.4) * 0.008 : 1 - 0.09 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)), wide: waiting ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp((gone - 0.22) / 0.3)) });
-  // the arm, through the teeth
+  // the arm, between the teeth
   const strain = REACH_LINE.map(([x, y], index) => [x + Math.sin(time * 31 + index) * 1.2 * tremble, y + Math.cos(time * 27 + index * 2) * 1.6 * tremble]);
   let line = walk(strain, 4); const pulled = ease(clamp(gone / 0.22));
   if (pulled > 0) line = line.slice(0, Math.max(60, Math.round(line.length * (1 - pulled * 0.72))));
@@ -101,16 +102,16 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   }
   if (waiting) drawSnap(pen, O_AT[0], O_AT[1], time);
   if (waiting) put(pen, 'cat-paw-up', px - 2, py - 6, Math.sin(time * 29) * 0.02, 1.1); else drawPaw(pen, line, { size: 1.05, grab: 1 });
-  if (sy < 1100 && !bites) put(pen, 'snapper-teeth-3', sx, sy, 0.03, big * (1 + push), big * (1 - push));
+  if (my < 1100) drawJaws(pen, mx, my, clamp((gone - BITE_AT) / 0.05), turn, MAMA_SIZE, MAMA_SIZE, '#c0170f');
   drawCounter(pen, place);
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 226 + slide;
-    for (const [y, words, size, color] of [[459, 'HOLD TO STEAL SUSHI', 37, '#ffffff'], [508, 'LET GO BEFORE', 46, '#ffd84a'], [563, 'THE BITE!', 52, '#ff765a']]) say(pen, words, 38 + slide, y, size, color, { weight: 0.22 });
+    let at = 40 + slide * 2.6; for (const [words, color, room] of RULE) { say(pen, words, at, 754, 34, color, { weight: 0.22 }); at += measure(words, 34, 0.22) + room; }
     shine(pen, keyX, 682, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 675 + press, 0, 1.46, 0.92); say(pen, 'PRESS SPACE', keyX, 656 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
-    drawClock(pen, 486 + slide, 680, 0.74, RUN_SECONDS); say(pen, 'SEC', 544 + slide, 662, 36, '#ffffff', { weight: 0.22 });
-    let at = 40 + slide; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 762, 29, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 29, 0.24) + 12; say(pen, what, at, 762, 29, '#ccd6ff', { weight: 0.21 }); at += measure(what, 29, 0.21) + 58; }
-    if (!sound) say(pen, 'SOUND OFF: M', 1050, 770, 18, '#8f9be0');
+    drawClock(pen, 98 + slide, 378, 0.86, RUN_SECONDS); say(pen, 'SEC', 98 + slide, 434, 32, '#ffffff', { align: 0.5, weight: 0.22 });
+    IN_THE_HOUSE.forEach(([count, what], row) => { say(pen, `${count}`, 38 + slide, 484 + row * 37, 26, '#ffd84a', { weight: 0.24 }); say(pen, what, 68 + slide, 484 + row * 37, 26, '#dfe6ff', { weight: 0.21 }); });
+    if (!sound) say(pen, 'SOUND OFF: M', 1168, best ? 306 : 160, 18, '#aeb8f4', { align: 0.5 });
   }
   return go;
 }

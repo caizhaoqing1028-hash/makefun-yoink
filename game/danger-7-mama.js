@@ -67,12 +67,12 @@ const faceAt = (mama, time) => heightOf(mama, time) - 14;
 
 /** Both rows of teeth, `shut` from 0 to 1, and the lips that come along with them. */
 const JAW = 118; const LIPS = [292, 168];
-function drawJaws(pen, x, y, shut, turn, wide, tall = wide) {
+export function drawJaws(pen, x, y, shut, turn, wide, tall = wide, lips = '#5c0820') {
   pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); const way = JAW * shut;
   if (way > 2) {
     const mouth = (up, more = 0) => pen.ellipse(0, MOUTH_LOW + up, LIPS[0] + more, LIPS[1] + more, 0, 0, Math.PI * 2);
     pen.save(); pen.beginPath(); mouth(0, 4); pen.clip();
-    for (const up of [way, -way]) { pen.beginPath(); pen.rect(-330, -40, 660, 380); mouth(up); pen.fillStyle = '#5c0820'; pen.fill('evenodd'); pen.beginPath(); mouth(up); pen.strokeStyle = '#ff4a34'; pen.lineWidth = 12; pen.stroke(); }
+    for (const up of [way, -way]) { pen.beginPath(); pen.rect(-330, -40, 660, 380); mouth(up); pen.fillStyle = lips; pen.fill('evenodd'); pen.beginPath(); mouth(up); pen.strokeStyle = '#ff4a34'; pen.lineWidth = 12; pen.stroke(); }
     pen.restore();
   }
   put(pen, 'mama-teeth-low', 0, -way); put(pen, 'mama-teeth-up', 0, way); pen.restore();
