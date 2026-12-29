@@ -2,6 +2,7 @@
 // lift stops at the same five floors for everybody; after that it stops somewhere else every night.
 import { ARM_Y, BELTS, LOW_EDGE, TOP_EDGE } from './sushi-bar.js';
 import { GOLD_WORTH, beltWorth } from './longer-arm-bigger-haul-bigger-risk.js';
+import { BOMB_WORTH } from './danger-5-bomb-sticks-to-the-arm.js';
 import { LIFE_FROM, lifeIsDue, lifeSetsOut, lifeWaits } from './lose-a-life-steal-it-back.js';
 import { TOY_FROM_BELT, changedOnArrival, isToy, toyDue, toySetsOut } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
@@ -21,6 +22,7 @@ export const FLOORS = {
   market: { adds: 'SWORDFISH CHARGE', brings: 'swordfish' },
   tank: { adds: 'THE OCTOPUS TIES', brings: 'octopus' },
   engine: { adds: 'BELTS TURN', brings: 'turns' },
+  kitchen: { adds: 'BOMBS STICK', brings: 'bomb' },
   vault: { adds: 'THE CHEF CHOPS', brings: 'chef' },
 };
 export const FIRST_NIGHT = ['bar', 'market', 'tank', 'engine', 'vault'];
@@ -30,6 +32,7 @@ const HOW_OFTEN = {
   swordfish: { here: [0, 3.8, 3.7, 3.5], after: [0, 0, 4.2, 3.6, 5.0] },
   octopus: { here: [0, 2.0, 1.6, 1.5], after: [0, 0, 2.6, 2.2, 3.2] },
   turns: { here: [[], [2], [1, 3], [1, 3]], after: [[], [], [], [], [1, 3]] },
+  bomb: { here: [0, 2.4, 2.2, 2.0], after: [0, 0, 4.4, 4.0, 5.0] },
   chef: { here: [0, 0, 0, 0, 3.6], after: [] },
 };
 /** In the vault the chef has room for two of the three from below: the one from the middle floor stays there. */
@@ -55,7 +58,7 @@ const entry = (way) => (way > 0 ? TOP_EDGE : LOW_EDGE);
 
 export function put(run, belt, kind) {
   const line = run.belts[belt];
-  const worth = kind === 'gold' ? GOLD_WORTH : kind === 'sushi' ? beltWorth(belt) : 0;
+  const worth = { gold: GOLD_WORTH, sushi: beltWorth(belt), bomb: BOMB_WORTH }[kind] ?? 0;
   const rider = { kind, belt, y: entry(line.way), worth, look: Math.floor(run.random.next() * 3), done: false, id: (run.made += 1) };
   changedOnArrival(run, rider); run.riders.push(rider); line.room = isToy(kind) ? -TOY_LEAD : 0; if (isToy(kind)) run.events.push({ type: 'toy-comes', kind, belt });
   return rider;

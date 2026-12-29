@@ -8,6 +8,7 @@ import { CHEF_WARNS } from '../game/danger-4-chef-chops-it-all.js';
 import { newRun, stepRun } from '../game/a-60-second-run.js';
 import { secondsLeft } from '../game/last-10-seconds-pay-double.js';
 import { createRandom } from '../game/random.js';
+import { blowsIn } from '../game/danger-5-bomb-sticks-to-the-arm.js';
 import { isSafe, isToy } from '../game/6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** Every danger on the screen: where along the arm it strikes and in how many seconds. */
@@ -19,6 +20,7 @@ export function dangersInSight(run) {
   }
   if (run.sword && !run.sword.done) list.push({ x: beltX(run.sword.belt), after: Math.max(0, SWORD_WARNS - run.sword.warn) + Math.max(0, (ARM_Y - run.sword.nose) * run.sword.way) / 1900, id: 'sword' });
   if (run.chef && !run.chef.down) list.push({ x: PAW_HOME - 60, after: CHEF_WARNS - run.chef.warn, id: 'chef' });
+  if (blowsIn(run) < Infinity) list.push({ x: run.arm.paw, after: blowsIn(run), id: 'bomb' });
   return list;
 }
 
@@ -44,7 +46,7 @@ export function watchful({ spare = 0.15, shaky = 0.05, blind = 0, enough = 99, w
   let lit = 0; let slow = reacts; const wobble = () => spare + shaky * (random.next() + random.next() + random.next() - 1.5) * 1.6;
   return (run) => {
     const dangers = dangersInSight(run).filter((d) => {
-      if (d.id !== 'chef' && d.id !== 'sword') { if (!seen.has(d.id)) { seen.add(d.id); if (random.next() < blind) missed.add(d.id); } }
+      if (typeof d.id === 'number') { if (!seen.has(d.id)) { seen.add(d.id); if (random.next() < blind) missed.add(d.id); } }
       return !missed.has(d.id);
     });
     const { arm } = run;
@@ -86,8 +88,8 @@ export function timid(seed = 1) {
   return look;
 }
 
-export function play(player, seed, step = 1 / 120, each) {
-  const run = newRun(seed); run.log = [];
+export function play(player, seed, step = 1 / 120, each, floors) {
+  const run = newRun(seed, 0, floors); run.log = [];
   while (!run.over) { const held = player(run); stepRun(run, step, held); each?.(run); for (const event of run.events) if (event.type === 'bite' || event.type === 'eat' || event.type === 'toy') run.log.push({ ...event, at: run.clock }); run.events.length = 0; }
   return run;
 }

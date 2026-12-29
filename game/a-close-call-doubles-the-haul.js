@@ -8,6 +8,7 @@ import { JAWS, bitesIn } from './danger-1-snapper-bites.js';
 import { stabsIn } from './danger-2-swordfish-charges.js';
 import { tiesIn } from './danger-3-octopus-ties-the-arm.js';
 import { AWAY_FROM_THE_CHEF, chopsIn } from './danger-4-chef-chops-it-all.js';
+import { blowsIn, bombAt } from './danger-5-bomb-sticks-to-the-arm.js';
 import { isSafe } from './6-toys-ice-bubble-magnet-wasabi-rocket-lucky-cat.js';
 
 /** The way the belts go while it is gold. They get faster, so the moment gets shorter: half a second on level 1, which is time
@@ -38,6 +39,7 @@ export function strikesOn(run) {
   if (sword && !sword.done && armCrosses(arm, beltX(sword.belt))) list.push({ danger: 'swordfish', x: beltX(sword.belt), soon: stabsIn(sword), slips: 0, at: [beltX(sword.belt), 160] });
   if (octopus && !octopus.leaving && armCrosses(arm, octopus.x)) list.push({ danger: 'octopus', x: octopus.x, soon: tiesIn(octopus), slips: 0, at: [octopus.x, ARM_Y + 60] });
   if (chef && !chef.down) list.push({ danger: 'chef', x: PAW_HOME - AWAY_FROM_THE_CHEF, soon: chopsIn(chef), slips: 0, at: [400, ARM_Y - 160] });
+  const fuse = blowsIn(run); if (fuse < Infinity) list.push({ danger: 'bomb', x: arm.paw - 99, soon: fuse, slips: 0, at: bombAt(run) }); // it comes along: once the arm is on its way home there is nothing to clear
   return list;
 }
 

@@ -63,6 +63,41 @@ def snapper(gape=1.0, mood='angry', part='all'):
     return root
 
 
+def bomb():
+    """A round one with a short fuse and a temper. The spark at the end of the fuse is alive, so the game draws it."""
+    root = empty('bomb')
+    shell = stuff('shell', '#4a0a20', rough=0.16, coat=1.0, edge='#ff3a1e', edge_power=3.2, edge_from=0.42, second=('#1c0414', 0.4, -0.7), glow=0.16, glow_color='#ff1a14')
+    ball_ = solid('ball', lambda w: ball(w, (0, 0, -0.1), (0.66, 0.6, 0.64), rings=48), shell, root)
+    front = skin_of(ball_)
+    neck = empty('neck')
+    neck.parent = root
+    neck.rotation_euler = (0, 0.32, 0)
+    solid('neck', lambda w: ball(w, (0, 0, 0.55), (0.24, 0.24, 0.13), rings=28), paint('gum'), neck)
+    solid('collar', lambda w: ball(w, (0, 0, 0.64), (0.17, 0.17, 0.06), rings=24), paint('red'), neck)
+    rope = stuff('rope', '#ffe9cf', rough=0.7, coat=0.1, glow=0.4, glow_color='#ffd8a8')
+    tube('fuse', [smooth_line([(0.2, 0, 0.5), (0.3, 0, 0.72), (0.47, 0, 0.78), (0.6, 0, 0.7)])], 0.05, rope, root)
+    for s in (-1, 1):
+        x, z = s * 0.23, 0.06
+        solid('eye', lambda w: ball(w, (x, front(x, z) + 0.02, z), (0.18, 0.11, 0.19), rings=28), paint('white'), root)
+        solid('pupil', lambda w: ball(w, (x - s * 0.05, front(x, z) - 0.1, z - 0.03), (0.075, 0.04, 0.085)), paint('ink'), root)
+        solid('spark', lambda w: ball(w, (x - s * 0.05 + 0.03, front(x, z) - 0.14, z + 0.01), (0.025, 0.02, 0.025)), paint('spark'), root)
+        tube('brow', [[(s * 0.42, front(s * 0.42, 0.3) - 0.04, 0.32), (s * 0.24, front(s * 0.24, 0.24) - 0.1, 0.25), (s * 0.07, front(s * 0.07, 0.14) - 0.1, 0.13)]], 0.05, paint('red'), root)
+    hole = [(math.cos(a) * 0.33, front(math.cos(a) * 0.33, -0.34 + math.sin(a) * 0.12) - 0.01, -0.34 + math.sin(a) * 0.12) for a in [TAU * k / 40 for k in range(41)]]
+    solid('mouth', lambda w: ball(w, (0, front(0, -0.34) + 0.03, -0.34), (0.33, 0.07, 0.13), rings=28), paint('throat'), root)
+    tube('lip', [hole], 0.03, paint('red'), root)
+
+    def grin(w):
+        for i in range(6):
+            x = (i - 2.5) * 0.098
+            y = front(x, -0.34) - 0.03
+            horn(w, (x, y, -0.255), (x, y - 0.02, -0.36), 0.052, 0.012, 0.8, 10)
+            if i < 5:
+                horn(w, (x + 0.049, y, -0.425), (x + 0.049, y - 0.02, -0.32), 0.05, 0.012, 0.8, 10)
+    solid('teeth', grin, paint('white'), root)
+    solid('shine', lambda w: ball(w, (-0.34, front(-0.34, 0.26) - 0.0, 0.26), (0.1, 0.03, 0.07), 0.6), paint('spark'), root)
+    return root
+
+
 def swordfish(up=False):
     """Nose down (or up), side on. The tip of the blade is at the origin."""
     v = -1 if up else 1

@@ -37,6 +37,7 @@ for name, gape in (('0', 0.0), ('1', 0.35), ('2', 0.7), ('3', 1.0)):
     if gape:
         add(f'snapper-teeth-{name}', lambda gape=gape: dangers.snapper(gape, part='teeth'), FISH)
 add('snapper-sulks', lambda: dangers.snapper(0.0, 'sulk'), FISH)
+add('bomb', dangers.bomb, (-0.85, 0.95, 0.85, -0.85), scale=1.6)
 add('swordfish', dangers.swordfish, (-1.8, 6.4, 1.9, -0.2))
 add('swordfish-up', lambda: dangers.swordfish(True), (-1.8, 0.2, 1.9, -6.4))
 add('octopus', dangers.octopus, (-1.6, 1.75, 1.6, -1.5))
@@ -74,6 +75,7 @@ add('slate', station.slate, (-2.1, 0.95, 2.1, -0.95))
 add('cap', station.cap, (-1.4, 1.3, 1.4, -0.4))
 add('shades', station.shades, (-2.35, 1.0, 2.35, -0.9))
 
+import floors
 import levels
 
 BELT = (-0.74, 0.48, 0.74, -0.48)
@@ -94,6 +96,9 @@ add('vault-wall', levels.vault, WALL, light=9, power=1.6)
 add('vault-cat', levels.lucky_cat, (-0.85, 1.15, 0.85, -1.35))
 add('vault-paw', levels.lucky_paw, (-0.35, 1.0, 0.35, -0.25))
 add('vault-gold', levels.heap, (-4.1, 1.6, 4.1, -1.6), light=9, power=1.2)
+add('kitchen-belt', floors.grill_belt, BELT)
+add('kitchen-wall', floors.kitchen, WALL, light=9, power=1.6)
+add('kitchen-burner', floors.burner, (-1.5, 1.5, 1.5, -1.5))
 add('level-beam', levels.beam, (-6.4, 0.68, 6.4, -0.68), light=9, power=1.6)
 
 import toys

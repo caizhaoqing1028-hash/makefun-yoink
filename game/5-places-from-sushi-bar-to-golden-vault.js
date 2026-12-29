@@ -11,6 +11,7 @@ export const PLACES = {
   market: { name: 'FISH MARKET', look: 'market', wash: '#00a9d6', rail: '#3fe4ff', deep: '#021524', shade: '#8ce6f4', dark: 0.16 },
   tank: { name: 'AQUARIUM', look: 'tank', wash: '#8a2bf0', rail: '#c98bff', deep: '#12042e', shade: '#b48ae0', dark: 0.2 },
   engine: { name: 'ENGINE ROOM', look: 'engine', wash: '#00b884', rail: '#3dffc4', deep: '#011c17', shade: '#8cf0c4', dark: 0.14 },
+  kitchen: { name: 'KITCHEN', look: 'kitchen', wash: '#3f8fd0', rail: '#9fdcff', deep: '#04101f', shade: '#9cc4e8', dark: 0.18 },
   vault: { name: "CHEF'S VAULT", look: 'vault', wash: '#d626c8', rail: '#ff8cf5', deep: '#1c0228', shade: '#d084cc', dark: 0.3 },
 };
 /** The last ten seconds: everything pays double, so the lights go on in the vault, and it is all gold. */
@@ -79,7 +80,7 @@ export function paintPlaces() {
 }
 
 // ---- what moves on a floor: far below the belts, and on the wall
-const THINGS = { market: ['market-tuna', 'market-float'], tank: ['tank-whale', 'tank-jelly'], engine: ['engine-cog'], vault: ['vault-gold', 'vault-cat', 'vault-paw'] };
+const THINGS = { market: ['market-tuna', 'market-float'], tank: ['tank-whale', 'tank-jelly'], engine: ['engine-cog'], kitchen: ['kitchen-burner'], vault: ['vault-gold', 'vault-cat', 'vault-paw'] };
 const round = (value, length) => ((value % length) + length) % length;
 
 /** Seen through the open belts. `since` is how long the lift has been on this floor. */
@@ -102,6 +103,18 @@ const BELOW = {
     for (const [row, y] of [250, 632].entries()) for (let gap = 0; gap < BELTS - 1; gap += 1) {
       const turn = (belts[gap].moved - belts[gap + 1].moved) / 2 / reach; pen.globalAlpha = 1;
       putTinted(pen, 'engine-cog', place, beltX(gap) - BELT_WIDE / 2, y, turn + (gap % 2 ? Math.PI / 14 : 0) + row * 0.2, size);
+    }
+  },
+  kitchen(pen, place, { time }) { // the gas is on: blue flames under every belt
+    for (const [index, [x, y]] of [[0, 214], [1, 330], [0, 566], [1, 682]].entries()) {
+      const at = BELT_LEFT + BELT_WIDE * (0.5 + x * 2 + (index % 2)); pen.globalAlpha = 1; putTinted(pen, 'kitchen-burner', place, at, y, 0, 1.02);
+      shine(pen, at, y, 230, '#1d7dff', 0.5); pen.save(); pen.translate(at, y); pen.globalCompositeOperation = 'lighter';
+      for (let flame = 0; flame < 14; flame += 1) {
+        const long = 58 + 16 * Math.sin(time * 17 + flame * 2.7 + index * 1.3) + 9 * Math.sin(time * 29 + flame * 5.1); pen.save(); pen.rotate((flame * Math.PI) / 7 + Math.sin(time * 5 + flame) * 0.05);
+        for (const [far, half, color] of [[long, 13, 'rgba(24,96,255,0.6)'], [long * 0.6, 7, 'rgba(130,225,255,0.75)']]) { pen.fillStyle = color; pen.beginPath(); pen.moveTo(66, -half); pen.quadraticCurveTo(66 + far * 0.6, -half * 1.1, 66 + far, 0); pen.quadraticCurveTo(66 + far * 0.6, half * 1.1, 66, half); pen.closePath(); pen.fill(); }
+        pen.restore();
+      }
+      pen.restore();
     }
   },
   vault(pen, place, { time }) { // more gold than anybody can count

@@ -6,7 +6,7 @@ import { put, putDanger, gradient, roundGradient, shine } from './neon-ink.js';
 import { commas, gold, goldWidth, measure, say, shout } from './labels.js';
 import { RANKS, rankOf } from './ranks.js';
 
-const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF' };
+const CULPRITS = { snapper: 'SNAPPER', swordfish: 'SWORDFISH', octopus: 'OCTOPUS', chef: 'THE CHEF', bomb: 'THE BOMB' };
 
 const PHOTO_X = 876;
 
@@ -35,7 +35,7 @@ function culpritPicture(pen, danger, x, y, time) {
   const nod = Math.sin(time * 4) * 0.05;
   pen.save(); pen.translate(x, y); pen.rotate(nod);
   shine(pen, 0, 0, 170, 'rgba(255,50,20,0.5)');
-  if (danger === 'octopus') { putDanger(pen, 'octopus', 0, 0, 0, 0.74, 0.74, { size: 0.74 }); put(pen, 'cap', 0, -84, -0.06, 0.74); } else if (danger === 'swordfish') { putDanger(pen, 'swordfish-up', 0, -236, 0, 0.6, 0.6, { size: 0.6 }); put(pen, 'cap', 0, -176, -0.08, 0.6); } else if (danger === 'chef') { putDanger(pen, 'chef-bare', 0, 22, 0, 0.66, 0.66, { size: 0.66 }); put(pen, 'cap', 0, -92, -0.06, 0.78); } else { putDanger(pen, 'snapper-0', 0, 0, 0, 0.56, 0.56, { size: 0.56 }); put(pen, 'cap', 0, -84, -0.08, 0.72); }
+  if (danger === 'octopus') { putDanger(pen, 'octopus', 0, 0, 0, 0.74, 0.74, { size: 0.74 }); put(pen, 'cap', 0, -84, -0.06, 0.74); } else if (danger === 'swordfish') { putDanger(pen, 'swordfish-up', 0, -236, 0, 0.6, 0.6, { size: 0.6 }); put(pen, 'cap', 0, -176, -0.08, 0.6); } else if (danger === 'bomb') { putDanger(pen, 'bomb', 0, 0, 0, 1.55, 1.55, { size: 0.9 }); put(pen, 'cap', -8, -104, -0.1, 0.72); } else if (danger === 'chef') { putDanger(pen, 'chef-bare', 0, 22, 0, 0.66, 0.66, { size: 0.66 }); put(pen, 'cap', 0, -92, -0.06, 0.78); } else { putDanger(pen, 'snapper-0', 0, 0, 0, 0.56, 0.56, { size: 0.56 }); put(pen, 'cap', 0, -84, -0.08, 0.72); }
   pen.restore();
 }
 
