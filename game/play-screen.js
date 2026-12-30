@@ -254,7 +254,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);
-  if (mustHide(run)) view.strikes = [...(run.chef && !run.chef.down ? ['THE CHEF CHOPS IN', chopsIn(run.chef)] : ['MAMA BITES IN', wakesIn(run)]), !armIsOut(run.arm) ? '' : run.lives === 1 ? '= GAME OVER' : '= -1 LIFE'];
+  if (mustHide(run)) view.strikes = run.chef && !run.chef.down ? ['THE CHEF CHOPS IN', chopsIn(run.chef)] : ['MAMA BITES IN', wakesIn(run)];
   view.alarm = drawn(view.alarm, mustHide(run), 16); view.cold = drawn(view.cold, toys.on === 'ice', 9); view.film = drawn(view.film, toys.bubble, 12); view.pull = drawn(view.pull, toys.on === 'magnet', 12); view.thrust = drawn(view.thrust, toys.on === 'rocket', 12); view.blaze = Math.min(1, view.blaze + dt / 0.75);
   view.fresh = Math.max(0, view.fresh - dt * 1.1); view.jackpot += dt; view.rich += ((run.row ? 1 : 0) - view.rich) * Math.min(1, dt * 6);
   view.fat += (fatness(run.eaten) - view.fat) * Math.min(1, dt * 5);
@@ -377,7 +377,7 @@ function drawStake(pen, run, view) {
   if (load.length && armIsOut(run.arm) && !view.sums.some((sum) => sum.age < 0.34)) {
     const fear = view.danger?.soon < 0.6 ? 5 : 0; const text = `+${commas(stake)}`;
     const high = fitGold(text, 88 + load.length * 5 + 10 * view.alarm) * (0.8 + 0.2 * view.stake.at); const x = PRICE_X + Math.sin(view.time * 67) * fear;
-    const hide = mustHide(run); // then the strip below says what it costs, and up here is only what there is to win
+    const hide = mustHide(run); // then the strip below says who bites and when, and up here is only what there is to win
     if (!hide && view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
     else if (!hide) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
     const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + (286 - usual) * view.alarm, high);
@@ -421,19 +421,15 @@ function drawStrip(pen, fill, edge) {
   pen.fillStyle = fill; pen.fill(); pen.strokeStyle = edge; pen.lineWidth = 6; pen.stroke();
 }
 
-/** Who is about to strike, in how many seconds, and what that costs as long as the arm is out: one sentence. */
+/** Who is about to strike, and in how many seconds. What it costs is up there beside the last heart. */
 function drawStrikes(pen, view) {
-  const [who, left, cost] = view.strikes; const long = measure(who, 48, 0.27); const more = cost ? measure(cost, 48, 0.27) + 26 : 0; const size = Math.min(1.17, (cost ? 1096 : 812) / (long + 246 + more));
+  const [who, left] = view.strikes; const long = measure(who, 48, 0.27); const size = Math.min(1.24, 860 / (long + 246)); // a long name shrinks until it fits
   const wide = long * size; const end = 28 + wide + 246 * size; const count = Math.max(0, left).toFixed(1); const beat = 1 + 0.14 * (1 - (left * 5) % 1);
-  pen.save(); pen.translate(-(1 - view.alarm) * (cost ? 1160 : 820), 0);
-  if (cost) {
-    pen.beginPath(); pen.moveTo(end - 30, 734); pen.lineTo(1158, 728); pen.lineTo(1136, 802); pen.lineTo(end - 30, 802); pen.closePath(); pen.fillStyle = '#e51a34'; pen.fill(); pen.strokeStyle = '#ff9a80'; pen.lineWidth = 6; pen.stroke();
-    shout(pen, cost, end + 22 * size + ((more - 26) * size) / 2, 760, 48 * size, { face: '#ffffff', side: '#6a0018', turn: -0.006 });
-  }
-  pen.beginPath(); pen.moveTo(-10, 736); pen.lineTo(end - 12, 730); pen.lineTo(end + 8, 765); pen.lineTo(end - 12, 802); pen.lineTo(-10, 802); pen.closePath(); pen.fillStyle = '#8c0524'; pen.fill(); pen.strokeStyle = '#ff6a50'; pen.lineWidth = 6; pen.stroke();
-  shout(pen, who, 28 + wide / 2, 762, 48 * size, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
-  shout(pen, count, 28 + wide + 78 * size, 760, 62 * size, { face: '#ffe36a', side: '#b85a00', turn: -0.006, grow: beat });
-  shout(pen, 'SEC', 28 + wide + 196 * size, 761, 40 * size, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
+  pen.save(); pen.translate(-(1 - view.alarm) * 940, 0);
+  pen.beginPath(); pen.moveTo(-10, 732); pen.lineTo(end + 30, 726); pen.lineTo(end + 4, 802); pen.lineTo(-10, 802); pen.closePath(); pen.fillStyle = '#8c0524'; pen.fill(); pen.strokeStyle = '#ff6a50'; pen.lineWidth = 6; pen.stroke();
+  shout(pen, who, 28 + wide / 2, 760, 48 * size, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
+  shout(pen, count, 28 + wide + 78 * size, 758, 62 * size, { face: '#ffe36a', side: '#b85a00', turn: -0.006, grow: beat });
+  shout(pen, 'SEC', 28 + wide + 196 * size, 759, 40 * size, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
   pen.restore();
 }
 

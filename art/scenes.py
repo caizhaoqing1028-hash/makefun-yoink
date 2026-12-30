@@ -65,6 +65,7 @@ add('letter-o', letters.roll_letter, (-1.5, 1.6, 1.5, -1.6))
 for glyph, name in [(d, d) for d in '0123456789'] + [(',', 'comma'), ('+', 'plus'), ('x', 'times')]:
     add(f'gold-{name}', lambda glyph=glyph: letters.gold_glyph(glyph), (-0.75, 0.9, 0.75, -0.95), scale=1.3)
 add('key', letters.key, (-1.4, 0.7, 1.4, -0.8))
+add('key-wide', lambda: letters.key(4.9), (-2.7, 0.7, 2.7, -0.8))
 
 import bar
 

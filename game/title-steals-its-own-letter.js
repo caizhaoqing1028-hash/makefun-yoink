@@ -108,7 +108,9 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   put(pen, 'cat-grip', between(CLOSE.grip[0], GRIP_AT[0]), between(CLOSE.grip[1], GRIP_AT[1]), 0, between(CLOSE.gripSize, GRIP_SIZE));
   if (left > 0) {
     const slide = (1 - left) * -500; const press = waiting ? Math.max(0, Math.sin(time * 4)) * 5 : 9; const keyX = 226 + slide;
-    let at = 40 + slide * 2.6; for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 758, 27, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 27, 0.24) + 10; say(pen, what, at, 758, 27, '#dfe6ff', { weight: 0.21 }); at += measure(what, 27, 0.21) + 28; }
+    let at = 0; pen.save(); pen.translate(36 + slide * 2.6, 755); pen.scale(0.82, 1); // high and narrow letters: it is a long line
+    for (const [count, what] of IN_THE_HOUSE) { say(pen, `${count}`, at, 0, 33, '#ffd84a', { weight: 0.24 }); at += measure(`${count}`, 33, 0.24) + 12; say(pen, what, at, 0, 33, '#ffffff', { weight: 0.22 }); at += measure(what, 33, 0.22) + 34; }
+    pen.restore();
     shine(pen, keyX, 682, 250, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 675 + press, 0, 1.46, 0.92); say(pen, 'PRESS SPACE', keyX, 656 + press, 37, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
     shine(pen, 120 + slide, 470, 250, 'rgba(6,2,38,0.9)', left, 0.8, 'source-over'); for (const [y, words, size, color] of RULE) say(pen, words, 36 + slide, y, size, color, { weight: 0.23 });
     if (!sound) say(pen, 'SOUND OFF: M', 1168, best ? 306 : 160, 18, '#aeb8f4', { align: 0.5 });

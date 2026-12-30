@@ -3,7 +3,7 @@ import os
 import random
 
 from paints import *
-from sushi import drum, grains_over
+from sushi import drum, grains_over, slab_mesh
 
 SHAPES = letter_lines(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game', 'lettering.js'), encoding='utf-8').read())
 
@@ -90,21 +90,27 @@ def sushi_letter(letter, high=1.7, fat=0.43):
     return root
 
 
-def roll_letter(r=1.27):
-    """The O is what the cat came for: a whole fat roll, end on. Its egg is a ring as thick as the other letters, so that it stays a letter."""
+def roll_letter(r=1.31):
+    """The O is what the cat came for: a whole fat roll, end on. A thick ring of egg lies on it, a letter like the others; inside are salmon and cucumber."""
     root = empty('O')
     dice = random.Random(79)
-    solid('nori', lambda w: drum(w, r, -0.62, 0.7, 0.13), paint('nori'), root)
-    solid('bed', lambda w: drum(w, r * 0.885, -0.7, 0.2, 0.1), paint('rice'), root)
-    middle, thick = r * 0.55, r * 0.285
-    ring = [Vector((math.sin(TAU * i / 64) * middle, 0, math.cos(TAU * i / 64) * middle)) for i in range(65)]
-    melted(root, 'slab', [ring], thick, paint('gold'), (0, -0.74, 0))
-    solid('heart', lambda w: drum(w, middle - thick * 0.72, -0.86, -0.1, 0.08), paint('nori'), root)
+    solid('nori', lambda w: drum(w, r + 0.03, -0.5, 0.7, 0.13), paint('nori'), root)
+    solid('bed', lambda w: drum(w, r - 0.05, -0.62, 0.2, 0.1), paint('rice'), root)
+    thick = 0.345
+    middle = r - 0.105 - thick
+    ring = [Vector((math.sin(TAU * i / 72) * middle, 0, math.cos(TAU * i / 72) * middle)) for i in range(73)]
+    melted(root, 'slab', [ring], thick, paint('gold'), (0, -0.66, 0))
+    core, up = 0.29, 0.03
+    for name, side, mat in (('salmon', -0.56, 'salmon'), ('cucumber', 0.56, 'cucumber')):
+        thing = solid(name, lambda w: slab_mesh(w, core / 2, -0.15, 0.15, -core * 1.05, core * 1.05, 0.06), paint(mat), root)
+        thing.location = (side * core, -0.86, up)
     places = []
     for i in range(760):
-        a, far = i * 2.39996, math.sqrt((i + 0.5) / 760) * r * 0.86
-        if far > middle + thick * 0.72:
-            places.append((math.cos(a) * far, -0.72 - dice.random() * 0.07, math.sin(a) * far))
+        a, far = i * 2.39996, math.sqrt((i + 0.5) / 760) * (r - 0.04)
+        x, z = math.cos(a) * far, math.sin(a) * far
+        covered = abs(x) < core * 1.12 and abs(z - up) < core * 1.12
+        if (far < middle - thick * 0.7 and not covered) or far > middle + thick * 0.72:
+            places.append((x, -0.76 - dice.random() * 0.07, z))
     grains_over(root, places, dice, size=0.92)
     root.rotation_euler = (0.16, 0, -0.3)
     return root

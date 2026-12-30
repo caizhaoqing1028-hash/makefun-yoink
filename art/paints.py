@@ -68,6 +68,7 @@ MIX = {
     'treasure': lambda: stuff('treasure', '#ffd23a', rough=0.14, coat=0.6, metal=0.9, edge='#fffbd0', edge_power=2.0, edge_from=0.5, glow=0.35, glow_color='#ffa400'),
     'life': lambda: stuff('life', '#3df0ff', rough=0.1, coat=1.0, edge='#e8ffff', edge_power=1.3, edge_from=0.5, second=('#0a62e8', 0.45, -0.62), glow=0.5, glow_color='#22ccff'),
     'salmon': lambda: stuff('salmon', '#ff7a24', rough=0.24, coat=0.85, edge='#ffd9a8', edge_power=1.3, edge_from=0.55, second=('#ff4a10', 0.6, -0.95), glow=0.46, glow_color='#ff6a10'),
+    'cucumber': lambda: stuff('cucumber', '#5fe04a', rough=0.3, coat=0.8, edge='#e8ffc0', edge_power=1.4, edge_from=0.5, glow=0.35, glow_color='#38c020'),
     'salmon fat': lambda: stuff('salmon fat', '#fff2e4', rough=0.3, coat=0.7, glow=0.34, glow_color='#ffe2cc'),
     'rice': lambda: stuff('rice', '#fdfcff', rough=0.42, coat=0.25, soft=0.2, soft_color='#ffe6c8', glow=0.2, glow_color='#dfe4ff'),
     'crust': lambda: stuff('crust', '#ffb02c', rough=0.38, coat=0.55, edge='#ffe59a', edge_power=1.6, edge_from=0.55, second=('#e2680a', 0.55, -0.75), glow=0.34, glow_color='#ff9418'),

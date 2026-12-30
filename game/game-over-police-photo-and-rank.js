@@ -82,16 +82,16 @@ export function drawGameOver(pen, result, age, time) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
     const had = cost ? share + (clamp((score + lost - from) / (next[0] - from)) - share) * clamp((age - COST_AT) / 0.25) : 0; // in red: how far the haul would have taken it that the last bite took
     for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ff2f45', wide * had], [0, '#ffc21a', Math.max(36, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 520 - grow, long + grow * 2, 36 + grow * 2, 18 + grow); pen.fill(); }
-    // One sentence, so that nobody takes the next rank for this one; high and narrow letters, because it is long. Its name comes with its hat.
-    pen.save(); pen.translate(x, 430); pen.scale(0.84, 1); pair(pen, commas(next[0] - score), `TO ${other ? next[1] : 'NEXT RANK'}`, '#ffffff', 0, 0, { size: 62, room: (wide + 14) / 0.84, first: '#ffd84a', bold: 0.03 }); pen.restore();
+    // One sentence, so that nobody takes the next rank for this one; high and narrow letters, because it is long.
+    pen.save(); pen.translate(x, 430); pen.scale(0.76, 1); pair(pen, commas(next[0] - score), `TO ${next[1]}`, '#ffffff', 0, 0, { size: 62, room: (wide + 14) / 0.76, first: '#ffd84a', bold: 0.03 }); pen.restore();
     if (other) { shine(pen, x + wide, 538, 90, 'rgba(120,170,255,0.6)'); drawHat(pen, next[2], x + wide + 2, 540 + Math.sin(time * 3) * 3, 0.5, -0.06 + Math.sin(time * 2.1) * 0.05); } // now and then, the hat that waits at the end of it
   } else { // there is no higher rank than this
     const x = 56 + slide(0.2); say(pen, 'TOP RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, 'NOTHING LEFT', x, 472, 60, '#ffffff', { weight: 0.24 }); say(pen, 'TO STEAL!', x, 548, 60, '#ffd84a', { weight: 0.24 });
   }
   const press = Math.max(0, Math.sin(time * 4)) * 5;
-  const keyX = 190 + slide(0.1); shine(pen, keyX, 716, 220, 'rgba(255,170,30,0.45)', 1, 0.5); putSign(pen, 'key', keyX, 712 + press, 0, 1.12, 1.03); say(pen, 'SPACE', keyX, 689 + press, 44, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
   const turns = fresh && Math.floor(Math.max(0, age - 2) / 1.3) % 2; // now and then it says why
-  if (turns) say(pen, `NEW FLOOR${fresh > 1 ? 'S' : ''}!`, 354, 688, 38, '#6ff2ff', { weight: 0.24 }); else say(pen, 'AGAIN!', 356 + slide(0.1), 682, 60, '#ffffff', { weight: 0.24 });
+  const offer = turns ? `SPACE: NEW FLOOR${fresh > 1 ? 'S' : ''}!` : 'SPACE: AGAIN!'; const fit = Math.min(58, (58 * 462) / measure(offer, 58, 0.25)); const keyX = 321 + slide(0.1);
+  shine(pen, keyX, 702, 330, 'rgba(255,170,30,0.45)', 1, 0.4); putSign(pen, 'key-wide', keyX, 698 + press, 0, 1.03, 1.3); say(pen, offer, keyX, 692 - fit / 2 + press, fit, '#3a1238', { align: 0.5, thicker: 0, weight: 0.25 });
   // over the photograph: how it ended, and a moment later what the last bite took
   const lift = (1 - settle((age - 0.1) / 0.24)) * -240; const [small, big] = cost ? [40, 66] : [33, 70];
   const [first, last] = cost ? [FATES[by], `${commas(lost)} LOST!`] : caught ? ['CAUGHT BY', `${CULPRITS[by]}!`] : ['NOBODY SAW', 'A THING!'];
