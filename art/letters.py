@@ -91,18 +91,21 @@ def sushi_letter(letter, high=1.7, fat=0.43):
 
 
 def roll_letter(r=1.27):
-    """The O is what the cat came for: a whole fat roll, end on, the same one that rides the belts."""
+    """The O is what the cat came for: a whole fat roll, end on. Its egg is a ring as thick as the other letters, so that it stays a letter."""
     root = empty('O')
     dice = random.Random(79)
     solid('nori', lambda w: drum(w, r, -0.62, 0.7, 0.13), paint('nori'), root)
     solid('bed', lambda w: drum(w, r * 0.885, -0.7, 0.2, 0.1), paint('rice'), root)
+    middle, thick = r * 0.55, r * 0.285
+    ring = [Vector((math.sin(TAU * i / 64) * middle, 0, math.cos(TAU * i / 64) * middle)) for i in range(65)]
+    melted(root, 'slab', [ring], thick, paint('gold'), (0, -0.74, 0))
+    solid('heart', lambda w: drum(w, middle - thick * 0.72, -0.86, -0.1, 0.08), paint('nori'), root)
     places = []
-    for i in range(640):
-        a, far = i * 2.39996, math.sqrt((i + 0.5) / 640) * r * 0.85
-        if far > r * 0.42:
-            places.append((math.cos(a) * far, -0.7 - dice.random() * 0.07, math.sin(a) * far))
+    for i in range(760):
+        a, far = i * 2.39996, math.sqrt((i + 0.5) / 760) * r * 0.86
+        if far > middle + thick * 0.72:
+            places.append((math.cos(a) * far, -0.72 - dice.random() * 0.07, math.sin(a) * far))
     grains_over(root, places, dice, size=0.92)
-    solid('yolk', lambda w: drum(w, r * 0.45, -0.8, -0.1, 0.2), paint('gold'), root)
     root.rotation_euler = (0.16, 0, -0.3)
     return root
 
