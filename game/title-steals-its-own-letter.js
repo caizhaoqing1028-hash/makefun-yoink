@@ -25,7 +25,7 @@ const REACH_LINE = [[1006, 830], [984, 722], [936, 652], [850, 608], [740, 588],
 const BITES = new Set(Object.values(FLOORS).map((floor) => floor.brings).filter((what) => what !== 'turns'));
 const IN_THE_HOUSE = [[RUN_SECONDS, 'SECONDS'], [LEVELS.length, 'LEVELS, EACH FASTER'], [BITES.size, 'HAZARDS'], [Object.keys(TOYS).length, 'POWER-UPS']];
 /** The whole rule, one step under the other: where, what, how big. */
-const RULE = [[324, 'HOLD TO', 36, '#ffffff'], [367, 'STEAL', 36, '#ffffff'], [410, 'SUSHI', 36, '#ffffff'], [464, 'LET GO', 44, '#ffd84a'], [516, 'BEFORE', 44, '#ffd84a'], [568, 'THE BITE!', 44, '#ff765a']];
+const RULE = [[324, 'HOLD TO', 36, '#ffffff'], [367, 'STEAL', 36, '#ffffff'], [410, 'SUSHI', 36, '#ffffff'], [464, 'LET GO', 44, '#ffd84a'], [516, 'BEFORE', 44, '#ffd84a'], [570, 'MAMA BITES!', 40, '#ff765a']];
 const LETTERS = [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]];
 /** Mama fills the room between the sign and the counter; the arm crosses the dark between her two rows of teeth. */
 const MAMA_AT = [592, 474]; const MAMA_SIZE = 0.74; const BITE_AT = 0.17;
