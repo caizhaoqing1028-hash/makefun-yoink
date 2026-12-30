@@ -48,17 +48,3 @@ def counter():
     solid('board', lambda w: slab_mesh(w, 6.9, -1.0, 0.4, -0.75, -0.02, 0.12), top, root)
     tube('light', [[(-7, -1.02, -0.05), (7, -1.02, -0.05)]], 0.028, lamp_stuff('counter light', '#a9b8ff', 3), root)
     return root
-
-
-def no_cats():
-    """A neon sign: no cats. Our hero has not read it."""
-    root = empty('no cats')
-    ring = [(math.cos(a) * 0.86, 0, math.sin(a) * 0.86) for a in [TAU * k / 72 for k in range(73)]]
-    pinkish = lamp_stuff('sign ring', '#ff4fd8', 1.6)
-    tube('ring', [ring], 0.06, pinkish, root)
-    tube('slash', [[(-0.61, -0.08, 0.61), (0.61, -0.08, -0.61)]], 0.06, pinkish, root)
-    cat = smooth_line([(-0.42, 0, -0.18), (-0.46, 0, 0.14), (-0.44, 0, 0.5), (-0.2, 0, 0.28), (0, 0, 0.25), (0.2, 0, 0.28), (0.44, 0, 0.5), (0.46, 0, 0.14), (0.42, 0, -0.18), (0.2, 0, -0.44), (-0.2, 0, -0.44)], True, 8)
-    tube('cat', [cat + [cat[0]]], 0.042, lamp_stuff('sign cat', '#8fe9ff', 1.7), root)
-    for s in (-1, 1):
-        solid('eye', lambda w: ball(w, (s * 0.17, 0, 0.02), (0.055, 0.05, 0.085)), lamp_stuff('sign eye', '#8fe9ff', 1.7), root)
-    return root

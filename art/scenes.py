@@ -73,7 +73,6 @@ add('bar-belt', bar.belt_tile, (-0.74, 0.48, 0.74, -0.48))
 add('bar-arrow', bar.arrow, (-0.5, 0.35, 0.5, -0.35))
 add('bar-wall', bar.wall, (-2.75, 4.0, 2.75, -4.0), light=9, power=1.6)
 add('bar-counter', bar.counter, (-6.4, 0.1, 6.4, -0.6), light=9, power=2.0)
-add('bar-no-cats', bar.no_cats, (-1.1, 1.1, 1.1, -1.1))
 
 import station
 

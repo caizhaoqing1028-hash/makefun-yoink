@@ -178,14 +178,11 @@ function edgeOf(name, size, tube) {
   edges.set(key, sheet); return sheet;
 }
 
-const shaded = new Map();
-/** A picture that sinks into the dark from the height `from` down to `to`, both counted from its middle. */
-export function putShaded(pen, name, x, y, turn, wide, tall, [from, to, dark]) {
-  const [left, top, width, height] = frames[name]; let sheet = shaded.get(name);
-  if (!sheet) {
-    const image = pictures.get(name); if (!image) return; sheet = newSheet(image.width, image.height); const brush = sheet.getContext('2d'); const high = image.height / height; brush.drawImage(image, 0, 0); brush.globalCompositeOperation = 'source-atop';
-    const shade = brush.createLinearGradient(0, (from - top) * high, 0, (to - top) * high); shade.addColorStop(0, dark.replace(/[\d.]+\)$/, '0)')); shade.addColorStop(1, dark); brush.fillStyle = shade; brush.fillRect(0, 0, sheet.width, sheet.height); shaded.set(name, sheet);
-  }
+const shades = new Map();
+/** A picture that is hardly more than a shape in the dark: draw its neon edge first. */
+export function putDark(pen, name, x, y, turn, wide, tall, dark) {
+  const [left, top, width, height] = frames[name]; let sheet = shades.get(name);
+  if (!sheet) { const image = pictures.get(name); if (!image) return; sheet = newSheet(image.width, image.height); const brush = sheet.getContext('2d'); brush.drawImage(image, 0, 0); brush.globalCompositeOperation = 'source-atop'; brush.fillStyle = dark; brush.fillRect(0, 0, sheet.width, sheet.height); shades.set(name, sheet); }
   pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); pen.drawImage(sheet, left, top, width, height); pen.restore();
 }
 

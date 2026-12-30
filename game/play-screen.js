@@ -338,8 +338,8 @@ export function twinkle(pen, x, y, time) {
   pen.restore();
 }
 
-/** The haul sits on the arm as a tidy row, shoulder to shoulder, each piece near the belt it came from. */
-const ON_ARM = 0.72 * BIG; // a little smaller than on the belt, so that there is dark between one piece and the next
+/** The haul sits on top of the arm as a tidy row, each piece near the belt it came from. It is smaller than on the belt, so that the whole arm shows from the shoulder to the paw. */
+const ON_ARM = 0.62 * BIG; const SEAT = 24;
 function rowOf(load, paw) {
   const row = load.map((piece) => ({ piece, x: piece.x })).sort((a, b) => a.x - b.x); const from = Math.min(paw + 96, BELT_RIGHT - 50); const to = BELT_RIGHT + 6;
   const gap = Math.min(116, (to - from) / Math.max(1, row.length - 1));
@@ -355,9 +355,9 @@ function drawHaul(pen, run, view) {
     const age = run.moved - piece.stuckAt; const pop = 1 + 0.3 * Math.max(0, 1 - age / 0.1); // it snaps on: three frames and it lies there
     piece.at = piece.at === undefined || run.arm.phase === 'yoink' ? goal : piece.at + (goal - piece.at) * 0.22; const x = piece.at;
     const height = armHeightAt(view.line, x) + (piece.y - ARM_Y) * Math.max(0, 1 - age / 0.045);
-    if (piece.kind === 'bomb') { drawBomb(pen, x, height - 4, 0.72 * BIG * pop, view.time, { left: Math.max(0, (piece.fuse ?? 9) / fuseSeconds(run)) > 1 ? 1 : Math.max(0, piece.fuse / fuseSeconds(run)), id: piece.look }); continue; }
-    if (GLOWS[piece.kind]) shine(pen, x, height, 100, GLOWS[piece.kind]);
-    putCutout(pen, pictureFor(piece), x, height - 2, Math.sin(piece.stuckAt * 40) * 0.09, ON_ARM * pop * sizeOf(piece), ON_ARM * (2 - pop) * sizeOf(piece));
+    if (piece.kind === 'bomb') { drawBomb(pen, x, height - SEAT, 0.68 * BIG * pop, view.time, { left: Math.max(0, (piece.fuse ?? 9) / fuseSeconds(run)) > 1 ? 1 : Math.max(0, piece.fuse / fuseSeconds(run)), id: piece.look }); continue; }
+    if (GLOWS[piece.kind]) shine(pen, x, height - SEAT, 100, GLOWS[piece.kind]);
+    putCutout(pen, pictureFor(piece), x, height - SEAT, Math.sin(piece.stuckAt * 40) * 0.09, ON_ARM * pop * sizeOf(piece), ON_ARM * (2 - pop) * sizeOf(piece));
   }
 }
 
@@ -472,7 +472,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.mama) drawMamaEyes(pen, run.mama, view.time, run.arm.paw);
   const face = run.mama ? faceOf(run.mama) : 0; // while she wakes nothing else matters, and nothing else is seen
   pen.save(); pen.globalAlpha = 1 - 0.96 * face; drawTrails(pen, run); if (run.row) drawGoldRow(pen, run, view); drawRiders(pen, run, view); pen.restore();
-  if (run.mama) drawMamaLook(pen, run.mama, view.time);
+  if (run.mama) drawMamaLook(pen, run.mama, view.time, run.arm.paw);
   const iced = run.toys.on === 'ice' ? (run.toys.left < 1 ? 2 : 1) : 0;
   const near = (rider) => !iced && rider.kind === 'snapper' && Math.abs(rider.y - ARM_Y) < 150 * BIG && armCrosses(run.arm, beltX(rider.belt)) || rider.bit;
   for (const rider of run.riders) if (rider.kind === 'snapper' && !near(rider)) { pen.save(); if (rider.done || face && bitesIn(run, rider) > wakesIn(run) + 0.1) pen.globalAlpha = 1 - 0.96 * face; for (const layer of ['fish', 'teeth']) drawSnapper(pen, rider, run.belts[rider.belt].way, run.moved, view.time, layer, iced); pen.restore(); }
@@ -484,7 +484,8 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.mama) drawMamaAwake(pen, run.mama, view.time);
   const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
-  if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8);
+  if (face) { pen.fillStyle = `rgba(6,2,30,${0.86 * face})`; pen.fillRect(840, 80, 480, 720); } // she stirs, and the lights go out in the whole bar
+  if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8 * (1 - 0.8 * face));
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });
   const hot = heatOnArm(run, view.golden);
   if (face) shadeUnderArm(pen, view.line, face * 1.6);
