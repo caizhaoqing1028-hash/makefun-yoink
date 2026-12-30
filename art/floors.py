@@ -282,7 +282,7 @@ def fins(root, skin):
     blob('fins', fin, skin, root, 0.06, 6)
 
 
-def mama(awake=False, part='face', lashes=True):
+def mama(awake=False, part='face', lashes=True, eyes=True):
     """Mama Snapper, as wide as all the belts, with curlers in. Asleep she is one great dark hill; awake she is all jaws."""
     root = empty('mama')
     if awake:
@@ -311,7 +311,7 @@ def mama(awake=False, part='face', lashes=True):
             y = deep(x, z)
             solid('eye lump', lambda w: ball(w, (x, y + 0.55, z), (1.22, 1.1, 1.12), rings=48), skin, root)
             lid = lambda px, pz: y + 0.55 - 1.1 * math.sqrt(max(0.02, 1 - ((px - x) / 1.22) ** 2 - ((pz - z) / 1.12) ** 2))
-            if awake:
+            if awake and eyes:
                 solid('eye', lambda w: ball(w, (x, y - 0.12, z), (0.98, 0.72, 0.92), rings=48), paint('white'), root)
                 solid('iris', lambda w: ball(w, (x - s * 0.22, y - 0.76, z - 0.1), (0.42, 0.14, 0.44), rings=32), stuff('iris', '#ff3a10', rough=0.15, coat=1.0, glow=0.8, glow_color='#ff2a08'), root)
                 solid('pupil', lambda w: ball(w, (x - s * 0.22, y - 0.87, z - 0.1), (0.15, 0.08, 0.3), rings=24), paint('ink'), root)
@@ -321,7 +321,7 @@ def mama(awake=False, part='face', lashes=True):
                 for a, long in ((-0.16, 0.66), (0.19, 0.86), (0.54, 0.92)) if lashes else ():
                     foot, tip = (x + s * math.cos(a) * 0.94, y - 0.42, z + math.sin(a) * 0.88), (x + s * math.cos(a + 0.16) * (0.98 + long), y - 0.5, z + math.sin(a + 0.16) * (0.92 + long))
                     blob('lash', lambda w: horn(w, foot, tip, 0.135, 0.03, 1.0, 40, bend=(s * 0.05, 0, -0.07)), mascara, root, 0.022, 4)
-            else:
+            elif not awake:
                 line = [(x + math.cos(a) * 0.95, z - 0.12 + math.sin(a) * 0.5) for a in [math.pi + math.pi * k / 30 for k in range(31)]]
                 lash = stuff('lash', '#12031c', rough=0.5, coat=0.3)
                 tube('lid line', [[(px, lid(px, pz) - 0.02, pz) for px, pz in line]], 0.06, lash, root)

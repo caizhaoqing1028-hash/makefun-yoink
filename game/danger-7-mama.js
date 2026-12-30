@@ -65,8 +65,8 @@ export const faceOf = (mama) => ease(stirs(mama) * 2.2);
 const growOf = (mama) => [0.85 + 0.05 * stirs(mama), 0.96 + 0.05 * stirs(mama)];
 const faceAt = (mama, time) => heightOf(mama, time) - 14;
 
-/** Before she bites her jaws go this much wider still than in her portrait: room for everything that is on the arm. */
-const GAPE = 0.36; const JAW = 118; const LIPS = [292, 168];
+/** Before she bites her jaws go this much wider still than in her portrait, and the lower one goes further: room for the arm, for all that is on it, and for the price of it. */
+const GAPE = 0.6; const DROP = 1.35; const JAW = 118; const LIPS = [292, 168];
 /** Her lips and the dark behind them, `shut` from 0 (as in the portrait) to 1. Below 0 she opens even wider. */
 export function drawMouth(pen, x, y, shut, turn, wide, tall = wide) {
   const way = JAW * shut; if (Math.abs(way) < 2) return; pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall);
@@ -75,7 +75,7 @@ export function drawMouth(pen, x, y, shut, turn, wide, tall = wide) {
     pen.beginPath(); mouth(0, 4); pen.clip();
     for (const up of [way, -way]) { pen.beginPath(); pen.rect(-330, -40, 660, 380); mouth(up); pen.fillStyle = '#5c0820'; pen.fill('evenodd'); pen.beginPath(); mouth(up); pen.strokeStyle = '#ff4a34'; pen.lineWidth = 12; pen.stroke(); }
   } else {
-    const round = (up) => pen.ellipse(0, MOUTH_LOW, LIPS[0] + up * 0.25, LIPS[1] + up, 0, 0, Math.PI * 2);
+    const round = (up) => pen.ellipse(0, MOUTH_LOW + Math.max(0, up) * (DROP - 1) / 2, LIPS[0] + up * 0.25, LIPS[1] + (up > 0 ? up * (DROP + 1) / 2 : up), 0, 0, Math.PI * 2);
     pen.beginPath(); round(-way); pen.moveTo(LIPS[0] - 12, MOUTH_LOW); round(-12); pen.fillStyle = '#14020f'; pen.fill('evenodd');
     pen.beginPath(); round(-way); pen.strokeStyle = '#d3201c'; pen.lineWidth = 15; pen.stroke(); pen.strokeStyle = 'rgba(255,120,90,0.8)'; pen.lineWidth = 3; pen.stroke();
   }
@@ -83,17 +83,18 @@ export function drawMouth(pen, x, y, shut, turn, wide, tall = wide) {
 }
 /** Both rows of teeth, which go wherever the lips go. */
 export function drawTeeth(pen, x, y, shut, turn, wide, tall = wide) {
-  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); put(pen, 'mama-teeth-low', 0, -JAW * shut); put(pen, 'mama-teeth-up', 0, JAW * shut); pen.restore();
+  pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall); put(pen, 'mama-teeth-low', 0, -JAW * shut * (shut < 0 ? DROP : 1)); put(pen, 'mama-teeth-up', 0, JAW * shut); pen.restore();
 }
 function drawJaws(pen, x, y, shut, turn, wide, tall = wide) { drawMouth(pen, x, y, shut, turn, wide, tall); drawTeeth(pen, x, y, shut, turn, wide, tall); }
 
+const GLOOM = 'rgba(14,0,28,0.58)';
 /**
  * She lies in wait in the dark: a rim of neon, two lamps and her teeth, so that the brightest thing is the arm between them.
  * `gloom` is 1 as long as she waits. At the bite it is 0, and her whole red face lights up.
  */
 export function drawHead(pen, x, y, turn, wide, tall = wide, gloom = 1) {
-  putDanger(pen, 'mama-awake', x, y, turn, wide, tall, { size: 0.5 }); if (gloom <= 0) return;
-  pen.save(); pen.globalAlpha *= Math.min(1, gloom); putDark(pen, 'mama-awake', x, y, turn, wide, tall, 'rgba(14,0,28,0.94)'); pen.restore();
+  if (gloom < 1) putDanger(pen, 'mama-awake', x, y, turn, wide, tall, { size: 0.5 }); if (gloom <= 0) return;
+  pen.save(); pen.globalAlpha *= Math.min(1, gloom); putDanger(pen, 'mama-dark', x, y, turn, wide, tall, { size: 0.5 }); putDark(pen, 'mama-dark', x, y, turn, wide, tall, GLOOM); pen.restore();
 }
 
 /** Two lamps in the dark. `open` and `glance` (left -1, right 1) are plain; with `rage` they tilt, and above 1 she frowns. */
@@ -112,7 +113,7 @@ const follow = (paw) => Math.max(-1, Math.min(1, (paw - MIDDLE) / 360));
 
 function drawFace(pen, mama, time, paw) {
   const wakes = stirs(mama); const [wide, tall] = growOf(mama); const at = faceAt(mama, time); const turn = Math.sin(time * 31) * 0.008; const shut = Math.max(1 - (1 + GAPE) * ease(wakes * 2.1), (0.5 + GAPE) * ease((wakes - 0.9) / 0.1) - GAPE);
-  drawHead(pen, MIDDLE, at, turn, wide, tall); drawEyes(pen, MIDDLE, at - EYE_HIGH * tall, 0.9, 0.72 + 0.1 * wakes, 1.9, follow(paw)); drawJaws(pen, MIDDLE, at, shut, turn, wide, tall);
+  drawHead(pen, MIDDLE, at, turn, wide, tall); drawEyes(pen, MIDDLE, at - (EYE_HIGH + 14) * tall, 0.74, 0.72 + 0.1 * wakes, 1.9, follow(paw)); drawJaws(pen, MIDDLE, at, shut, turn, wide, tall);
 }
 
 /** Asleep: a hill in the dark, seen through the belts. When she stirs the hill turns into a face. */
