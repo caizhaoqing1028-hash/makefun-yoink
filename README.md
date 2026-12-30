@@ -75,7 +75,7 @@ to pudding on Mama's night table, and the vault has everything.
 - Leave the title alone for twelve seconds and the house plays by itself, a different floor each time: bitten once, away
   by a hair the next time, home with all the gold, while the key on the counter goes down and up with it.
 
-![The end of the same night: it held on, and Mama took the 57,600. A new best score all the same; the sign the cat has to hold says SNACK SNATCHER, and SUSHI BANDIT was only 38,100 away](screenshots/3-game-over.jpg)
+![The end of the same night: it held on, and Mama took the 57,600. A new best score all the same; the sign the cat has to hold says SNACK SNATCHER, and the next rank, SUSHI BANDIT, was only 38,100 away](screenshots/3-game-over.jpg)
 
 ## How it is made
 

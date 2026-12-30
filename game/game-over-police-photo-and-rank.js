@@ -45,11 +45,11 @@ function culpritPicture(pen, danger, x, y, time) {
 }
 
 /** A quiet word and the loud one that answers it, never wider than `room`. */
-function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556, first = '#a9deff' } = {}) {
-  const long = (tall) => measure(quiet, tall, 0.2) + tall * 0.62 + measure(loud, tall * 1.1, 0.23);
+function pair(pen, quiet, loud, color, x, y, { size = 40, room = 556, first = '#a9deff', bold = 0 } = {}) {
+  const thin = 0.2 + bold; const fat = 0.23 + bold; const long = (tall) => measure(quiet, tall, thin) + tall * 0.62 + measure(loud, tall * 1.1, fat);
   const tall = Math.min(size, (size * room) / long(size)); const low = y + (size - tall) / 2;
-  say(pen, quiet, x, low, tall, first, { weight: first === '#a9deff' ? 0.2 : 0.23 });
-  say(pen, loud, x + measure(quiet, tall, 0.2) + tall * 0.62, low - tall * 0.05, tall * 1.1, color, { weight: 0.23 });
+  say(pen, quiet, x, low, tall, first, { weight: first === '#a9deff' ? thin : fat });
+  say(pen, loud, x + measure(quiet, tall, thin) + tall * 0.62, low - tall * 0.05, tall * 1.1, color, { weight: fat });
 }
 
 /** `age` counts from the moment the picture was taken. */
@@ -59,6 +59,7 @@ export function drawGameOver(pen, result, age, time) {
   const drop = (1 - settle(age / 0.34)) * 240;
   drawCat(pen, PHOTO_X, PHOTO_Y + drop + lifted(fatness(eaten)) * PHOTO_SIZE, PHOTO_SIZE, caught ? { ...FEELINGS.dizzy } : { ...FEELINGS.star, look: [0, 0] }, time, { tilt: Math.sin(time * 1.6) * 0.035, fat: fatness(eaten), hat: hatFor(score) });
   if (!caught) put(pen, 'shades', PHOTO_X, PHOTO_Y - 13 + drop, Math.sin(time * 1.6) * 0.035, 0.97);
+  const nosy = settle((age - 3.4) / 0.4); if (caught && nosy > 0) culpritPicture(pen, by, 1252, 920 - 210 * nosy, time); // after a while whoever did it has a look, too, from behind the board
   // the board in its paws: who it is
   const by_ = 668 + drop * 1.4; const rank = rankOf(score); const name = RANKS[rank][1];
   put(pen, 'slate', PHOTO_X, by_, 0.02, 1.16, 1.2);
@@ -68,7 +69,6 @@ export function drawGameOver(pen, result, age, time) {
   words.forEach((word, line) => say(pen, word, 0, -40 + line * 60, tall, line ? '#ffd84a' : '#ffffff', { align: 0.5, weight: 0.26 }));
   pen.restore();
   put(pen, 'cat-grip', PHOTO_X - 178, by_ - 92, -0.12, 0.74); put(pen, 'cat-grip', PHOTO_X + 178, by_ - 90, 0.12, 0.74);
-  const nosy = settle((age - 3.4) / 0.4); if (caught && nosy > 0) culpritPicture(pen, by, 1252, 920 - 210 * nosy, time); // after a while whoever did it has a look, too
   // what it came to
   pen.fillStyle = gradient(pen, 0, 0, 660, 0, 'rgba(5,8,44,0.93)', [0.82, 'rgba(5,10,48,0.8)'], [1, 'rgba(5,14,54,0)']); pen.fillRect(0, 0, 664, HIGH);
   const slide = (delay) => (1 - settle((age - delay) / 0.24)) * -640;
@@ -82,7 +82,8 @@ export function drawGameOver(pen, result, age, time) {
     const wide = 530; const from = RANKS[rank][0]; const share = clamp((score - from) / (next[0] - from)) * clamp((age - 0.3) / 0.4); const x = 56 + slide(0.2);
     const had = cost ? share + (clamp((score + lost - from) / (next[0] - from)) - share) * clamp((age - COST_AT) / 0.25) : 0; // in red: how far the haul would have taken it that the last bite took
     for (const [grow, color, long] of [[6, '#0a0530', wide], [0, '#2c3a86', wide], [0, '#ff2f45', wide * had], [0, '#ffc21a', Math.max(36, wide * share)]]) { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x - grow, 520 - grow, long + grow * 2, 36 + grow * 2, 18 + grow); pen.fill(); }
-    pair(pen, commas(next[0] - score), `TO ${next[1]}`, '#ffffff', x, 446, { size: 43, room: wide + 6, first: '#ffd84a' }); // one sentence, so that nobody takes the next rank for this one
+    // One sentence, so that nobody takes the next rank for this one; high and narrow letters, because it is long. Its name comes with its hat.
+    pen.save(); pen.translate(x, 430); pen.scale(0.84, 1); pair(pen, commas(next[0] - score), `TO ${other ? next[1] : 'NEXT RANK'}`, '#ffffff', 0, 0, { size: 62, room: (wide + 14) / 0.84, first: '#ffd84a', bold: 0.03 }); pen.restore();
     if (other) { shine(pen, x + wide, 538, 90, 'rgba(120,170,255,0.6)'); drawHat(pen, next[2], x + wide + 2, 540 + Math.sin(time * 3) * 3, 0.5, -0.06 + Math.sin(time * 2.1) * 0.05); } // now and then, the hat that waits at the end of it
   } else { // there is no higher rank than this
     const x = 56 + slide(0.2); say(pen, 'TOP RANK', x, 424, 40, '#a9deff', { weight: 0.21 }); say(pen, 'NOTHING LEFT', x, 472, 60, '#ffffff', { weight: 0.24 }); say(pen, 'TO STEAL!', x, 548, 60, '#ffd84a', { weight: 0.24 });
