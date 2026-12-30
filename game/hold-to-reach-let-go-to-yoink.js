@@ -18,7 +18,7 @@ import { START_SECONDS, drawTitle } from './title-steals-its-own-letter.js';
 import { newRun, stepRun } from './a-60-second-run.js';
 import { LESSONS } from './a-close-call-doubles-the-haul.js';
 import { dangerIn, drawPlay, newView, ringTheBell, stepView } from './play-screen.js';
-import { drawGameOver } from './game-over-police-photo-and-rank.js';
+import { drawGameOver } from './game-over-who-got-you-score-rank-again.js';
 import { listen } from './one-key.js';
 import { floorsOf, newBelts } from './5-levels-each-faster-new-dangers.js';
 import { HIGH, WIDE } from './sushi-bar.js';
@@ -66,7 +66,7 @@ function finish() {
   if (record) { game.best = run.score; keep(BEST_KEY, run.score); }
   game.night += 1; keep(NIGHT_KEY, game.night);
   game.next = tonight(); const fresh = game.next.floors.filter((floor) => !run.floors.includes(floor)).length;
-  game.result = { fresh, score: run.score, best: game.best, record, eaten: run.eaten, bestHaul: run.bestHaul, bestCount: run.bestCount, how: run.over, by: run.by, lost: run.lost };
+  game.result = { fresh, score: run.score, best: game.best, record, eaten: run.eaten, bestHaul: run.bestHaul, bestCount: run.bestCount, how: run.over, by: run.by, lost: run.lost, level: run.level + 1, seconds: Math.floor(run.clock) };
   go('over'); hear({ type: 'photo', how: run.over, record }); playMusic('later');
   tell(`Game over. Score ${run.score}. Best ${game.best}. ${fresh ? `The next night has ${fresh} new floors. ` : ''}Press Space to play again.`);
 }

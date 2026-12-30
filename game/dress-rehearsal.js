@@ -5,7 +5,7 @@ import { FIRST_NIGHT, SECOND_NIGHT } from './5-levels-each-faster-new-dangers.js
 import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { PICTURES, drawPlay, newView, stepView } from './play-screen.js';
 import { putCutout, allPictures, put, putDanger } from './neon-ink.js';
-import { drawGameOver } from './game-over-police-photo-and-rank.js';
+import { drawGameOver } from './game-over-who-got-you-score-rank-again.js';
 import { drawTitle } from './title-steals-its-own-letter.js';
 import { drawShow, newShow } from './nobody-plays-so-the-cat-does.js';
 
@@ -28,7 +28,7 @@ export async function rehearse(pen, loading) {
       if (second % 6 === 5) { loading((night + (second + 1) / RUN_SECONDS) / 2); await nextFrame(); }
     }
   }
-  for (const by of ['snapper', 'swordfish', 'octopus', 'chef', 'bomb', 'searchlight', 'mama', '']) drawGameOver(pen, { score: 1234567890, best: 1234567890, record: !by, eaten: 5, bestHaul: 100, how: by ? 'caught' : 'time', by }, 1, 1);
+  for (const by of ['snapper', 'swordfish', 'octopus', 'chef', 'bomb', 'searchlight', 'mama', '']) drawGameOver(pen, { score: 1234567890, best: 1234567890, record: !by, eaten: 5, bestHaul: 100, how: by ? 'caught' : 'time', by, level: 5, seconds: 60 }, 1, 1);
   const show = newShow(0); show.since = 1; drawShow(pen, show); for (const best of [0, 5000000]) drawTitle(pen, { time: 0, best, belts: show.run.belts });
   loading(1); await nextFrame();
 }

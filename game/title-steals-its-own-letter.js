@@ -6,11 +6,11 @@ import { COUNTER_Y, PLACES, drawBelts, drawCounter, drawTower } from './8-floors
 import { armLine, drawArm, drawPaw } from './the-arm.js';
 import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, MOUTH_AT, drawRiders, lightTheWall } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
-import { frameOf, newSheet, pictureOf, put, putSign, shine, walk } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, put, putDanger, putSign, shine, walk } from './neon-ink.js';
 import { measure, say } from './labels.js';
 import { hatFor } from './ranks.js';
 import { drawPoster } from './wanted-poster.js';
-import { drawEyes, drawHead, drawMouth, drawTeeth } from './danger-7-mama.js';
+import { drawMouth, drawTeeth } from './danger-7-mama.js';
 import { LEVELS } from './5-levels-each-faster-new-dangers.js';
 
 /** Seconds from the key to the first moment of play. */
@@ -22,14 +22,14 @@ const IN_THE_HOUSE = [[RUN_SECONDS, 'SECONDS'], [LEVELS.length, 'LEVELS, EACH FA
 /** The whole rule, one step under the other: where, what, how big. */
 const RULE = [[324, 'HOLD TO', 36, '#ffffff'], [367, 'STEAL', 36, '#ffffff'], [410, 'SUSHI', 36, '#ffffff'], [464, 'LET GO', 44, '#ffd84a'], [516, 'BEFORE', 44, '#ffd84a'], [570, 'MAMA BITES!', 40, '#ff765a']];
 /** Mama lies in wait between the sign and the counter; the arm crosses the dark between her two rows of teeth and takes the O by its lower edge. */
-const MAMA_SIZE = 0.74; const BITE_AT = 0.17;
+const BITE_AT = 0.17;
 const FIRST_NIGHT = {
-  size: 1.1, letters: [['y', 212, 182, -0.07], ['i', 613, 180, 0.05], ['n', 784, 173, -0.03], ['k', 989, 180, 0.05], ['bang', 1141, 171, 0.13]], o: [410, 226], mama: [632, 488],
-  reach: [[1006, 830], [984, 726], [940, 660], [860, 618], [760, 600], [640, 594], [520, 580], [436, 538], [394, 468], [390, 392]],
+  size: 1, letters: [['y', 226, 156, -0.07], ['i', 594, 154, 0.05], ['n', 750, 148, -0.03], ['k', 936, 154, 0.05], ['bang', 1076, 146, 0.13]], o: [408, 198], mama: [630, 478, 0.86],
+  reach: [[1006, 830], [984, 726], [940, 660], [860, 618], [760, 602], [640, 598], [520, 588], [436, 552], [370, 484], [346, 388]],
 };
 /** Whoever has been here before is wanted: the sign makes room for the poster. */
 const WANTED = {
-  size: 1, letters: [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]], o: [346, 216], mama: [592, 474],
+  size: 1, letters: [['y', 166, 172, -0.07], ['i', 530, 170, 0.05], ['n', 686, 164, -0.03], ['k', 872, 170, 0.05], ['bang', 1010, 162, 0.13]], o: [346, 216], mama: [592, 474, 0.74],
   reach: [[1006, 830], [984, 722], [936, 652], [850, 608], [740, 588], [600, 582], [462, 568], [374, 524], [332, 452], [328, 372]],
 };
 
@@ -75,12 +75,12 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   if (left > 0) { drawFarSushi(pen, belts, left); shine(pen, 250, 590, 500, 'rgba(5,2,34,0.94)', left, 0.56, 'source-over'); }
   const seat = ease(clamp(gone / 0.42)); const between = (from, to) => from + (to - from) * seat;
   lightTheWall(pen, between(1100, CAT_AT[0]), between(540, CAT_AT[1]), between(430, 370), between(1, 0.8)); // the sign itself stays in the dark
-  if (left > 0) { pen.fillStyle = `rgba(6,2,30,${0.7 * left})`; pen.fillRect(0, 0, 1280, 800); } // no lights until the first plate is out
+  if (left > 0) { pen.fillStyle = `rgba(6,2,30,${0.55 * left})`; pen.fillRect(0, 0, 1280, 800); } // no lights until the first plate is out
   if (left > 0 && best) { pen.save(); pen.globalAlpha = left; drawPoster(pen, best, 1166, 20 - (1 - left) * 330, time); pen.restore(); }
   const tremble = waiting ? 1 : 0;
-  const sink = Math.max(0, gone - 0.27); const [mx, my, turn] = [mama[0] + Math.sin(time * 47) * 2 * tremble, mama[1] + sink * sink * 5200, 0.01 + Math.sin(time * 31) * 0.004 * tremble];
+  const sink = Math.max(0, gone - 0.27); const MAMA_SIZE = mama[2]; const [mx, my, turn] = [mama[0] + Math.sin(time * 47) * 2 * tremble, mama[1] + sink * sink * 5200, 0.01 + Math.sin(time * 31) * 0.004 * tremble];
   const shut = -0.14 + 1.14 * clamp((gone - BITE_AT) / 0.05);
-  if (my < 1100) { shine(pen, mx, my, 440, 'rgba(255,50,20,0.6)'); drawHead(pen, mx, my, turn, MAMA_SIZE, MAMA_SIZE, 1 - shut); if (shut < 0.5) drawEyes(pen, mx, my - 100 * MAMA_SIZE, MAMA_SIZE * 0.86, 0.72, 1.9, -0.8); drawMouth(pen, mx, my, shut, turn, MAMA_SIZE); }
+  if (my < 1100) { shine(pen, mx, my, 440, 'rgba(255,50,20,0.2)'); putDanger(pen, 'mama-plain', mx, my, turn, MAMA_SIZE, MAMA_SIZE, { size: 0.5 }); drawMouth(pen, mx, my, shut, turn, MAMA_SIZE); }
   for (let index = 0; index < letters.length; index += 1) {
     const [name, x, y, turn] = letters[index]; const late = Math.max(0, gone - 0.05 * index); const fall = 2600 * late * late - 260 * late; const hang = waiting ? Math.sin(time * 1.7 + index * 1.1) * 3 : 0;
     if (y + fall > 1000) continue;

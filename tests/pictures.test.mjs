@@ -24,6 +24,7 @@ test('and the police photograph is the end of that same night', () => {
   assert.equal(run.over, 'caught'); assert.equal(run.by, 'mama'); assert.ok(run.clock - NIGHT.shutter < 0.6, 'it did not let go'); assert.equal(commas(run.score), '361,900', 'so the haul is lost');
   assert.equal(commas(run.lost), '57,600', 'as much as the picture before it promised'); assert.ok(run.lost > 400000 - run.score, 'it would have been enough for the next rank');
   assert.equal(commas(run.bestHaul), '135,000');
-  const rank = rankOf(run.score); assert.equal(RANKS[rank][1], 'SNACK SNATCHER'); assert.equal(`${commas(RANKS[rank + 1][0] - run.score)} TO NEXT RANK`, '38,100 TO NEXT RANK'); assert.equal(RANKS[rank + 1][1], 'SUSHI BANDIT');
+  const rank = rankOf(run.score); assert.equal(RANKS[rank][1], 'SNACK SNATCHER'); assert.equal(`${commas(RANKS[rank + 1][0] - run.score)} TO ${RANKS[rank + 1][1]}`, '38,100 TO SUSHI BANDIT');
+  assert.equal(`LEVEL ${run.level + 1} OF 5, ${Math.floor(run.clock)} SEC`, 'LEVEL 3 OF 5, 29 SEC'); assert.equal(commas(run.lost), '57,600');
   assert.equal(floorsOf(1, 7).filter((floor) => !run.floors.includes(floor)).length, 3, 'and the second night has new floors');
 });

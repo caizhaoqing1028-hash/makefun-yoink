@@ -266,7 +266,23 @@ MAMA_MOUTH = (-1.42, 2.95, 1.5)  # its middle, half its width, half its height
 MAMA_GAPE = (-1.47, 2.95, 1.7)  # awake: as wide open as it goes, so that a whole arm fits in without touching a tooth
 
 
-def mama(awake=False, part='face'):
+def curlers(root, awake):
+    curler = stuff('curler', '#ff5a9a' if awake else '#7a3ac0', rough=0.45, coat=0.3, edge='#ffd0e4' if awake else '#c08aff', edge_power=0.8, edge_from=0.5)
+    band = stuff('curler band', '#ffd6e6' if awake else '#a070e0', rough=0.4, coat=0.4)
+    for k in range(1, 4) if awake else range(5):  # awake she is so close that the outer two would only be in the way
+        a = math.pi * (0.5 + (k - 2) * 0.17)
+        hold = empty('curler')
+        hold.parent, hold.location, hold.rotation_euler = root, (math.cos(a) * 3.55, -0.5, -0.3 + math.sin(a) * 3.0), (0, math.pi / 2 - a, 0)
+        solid('roll', lambda w: slab_mesh(w, 0.62, -0.4, 0.4, -0.36, 0.36, 0.34), curler, hold)
+        tube('ridges', [[(x, -0.42 + 0.1 * abs(x) ** 3, -0.3), (x, -0.44 + 0.1 * abs(x) ** 3, 0), (x, -0.42 + 0.1 * abs(x) ** 3, 0.3)] for x in (-0.44, -0.22, 0, 0.22, 0.44)], 0.045, band, hold)
+
+
+def fins(root, skin):
+    fin = lambda w: [horn(w, (s * 3.6, 0, -0.4 + up), (s * 4.12, 0, 0.1 + up * 1.4), 0.6, 0.14, 0.4) for s in (-1, 1) for up in (0, -0.6)]
+    blob('fins', fin, skin, root, 0.06, 6)
+
+
+def mama(awake=False, part='face', lashes=True):
     """Mama Snapper, as wide as all the belts, with curlers in. Asleep she is one great dark hill; awake she is all jaws."""
     root = empty('mama')
     if awake:
@@ -302,7 +318,7 @@ def mama(awake=False, part='face'):
                 solid('spark', lambda w: ball(w, (x - s * 0.22 + 0.13, y - 0.95, z + 0.12), (0.09, 0.04, 0.1), rings=16), paint('spark'), root)
                 tube('brow', [smooth_line([(x + s * 1.2, y - 0.2, z + 1.0), (x + s * 0.4, y - 0.8, z + 0.82), (x - s * 0.95, y - 0.75, z + 0.12)])], 0.3, skin, root)
                 mascara = stuff('mascara', '#1a0420', rough=0.25, coat=0.8, edge='#c04aa0', edge_power=1.6, edge_from=0.6)
-                for a, long in ((-0.16, 0.66), (0.19, 0.86), (0.54, 0.92)):
+                for a, long in ((-0.16, 0.66), (0.19, 0.86), (0.54, 0.92)) if lashes else ():
                     foot, tip = (x + s * math.cos(a) * 0.94, y - 0.42, z + math.sin(a) * 0.88), (x + s * math.cos(a + 0.16) * (0.98 + long), y - 0.5, z + math.sin(a + 0.16) * (0.92 + long))
                     blob('lash', lambda w: horn(w, foot, tip, 0.135, 0.03, 1.0, 40, bend=(s * 0.05, 0, -0.07)), mascara, root, 0.022, 4)
             else:
@@ -312,16 +328,8 @@ def mama(awake=False, part='face'):
                 for a in (1.1, 1.3, 1.5, 1.7, 1.9):
                     px, pz = x + math.cos(math.pi * a) * 0.95, z - 0.12 + math.sin(math.pi * a) * 0.5
                     solid('lash', lambda w: horn(w, (px, lid(px, pz) - 0.03, pz), (x + math.cos(math.pi * a) * 1.32, lid(px, pz) - 0.22, z - 0.16 + math.sin(math.pi * a) * 0.84), 0.055, 0.012, 1.0, 10), lash, root)
-        curler = stuff('curler', '#ff5a9a' if awake else '#7a3ac0', rough=0.45, coat=0.3, edge='#ffd0e4' if awake else '#c08aff', edge_power=0.8, edge_from=0.5)
-        band = stuff('curler band', '#ffd6e6' if awake else '#a070e0', rough=0.4, coat=0.4)
-        for k in range(1, 4) if awake else range(5):  # awake she is so close that the outer two would only be in the way
-            a = math.pi * (0.5 + (k - 2) * 0.17)
-            hold = empty('curler')
-            hold.parent, hold.location, hold.rotation_euler = root, (math.cos(a) * 3.55, -0.5, -0.3 + math.sin(a) * 3.0), (0, math.pi / 2 - a, 0)
-            solid('roll', lambda w: slab_mesh(w, 0.62, -0.4, 0.4, -0.36, 0.36, 0.34), curler, hold)
-            tube('ridges', [[(x, -0.42 + 0.1 * abs(x) ** 3, -0.3), (x, -0.44 + 0.1 * abs(x) ** 3, 0), (x, -0.42 + 0.1 * abs(x) ** 3, 0.3)] for x in (-0.44, -0.22, 0, 0.22, 0.44)], 0.045, band, hold)
-        fin = lambda w: [horn(w, (s * 3.6, 0, -0.4 + up), (s * 4.12, 0, 0.1 + up * 1.4), 0.6, 0.14, 0.4) for s in (-1, 1) for up in (0, -0.6)]
-        blob('fins', fin, skin, root, 0.06, 6)
+        curlers(root, awake)
+        fins(root, skin)
     else:
         def teeth(w):
             count, side, fat = (9, 1, 0.26) if part == 'up' else (7, -1, 0.3)
@@ -332,4 +340,54 @@ def mama(awake=False, part='face'):
                 long = (0.62 if part == 'up' else 0.8) - abs(t) * 0.2  # both rows stay clear of the arm and the food on it
                 horn(w, (x, deep(x, z) - 0.12, z + side * 0.06), (x * 0.96, deep(x, z) - 0.5, z - side * long), fat, 0.02, 1.0, 40)
         solid('teeth', teeth, paint('white'), root)
+    return root
+
+
+def mama_full(part='face'):
+    """Mama Snapper after her supper: cheeks like balloons, her teeth shut on what is left of it, and very pleased with herself."""
+    root, skin = empty('mama full'), paint('red')
+    lumps = [((0, 0, -0.3), (3.95, 2.6, 3.0))] + [((s * 2.5, -0.95, -1.2), (1.72, 1.75, 1.5)) for s in (-1, 1)]
+
+    def front(x, z):
+        """How far forward her skin is there."""
+        insides = [(y, ry, 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2) for (cx, y, cz), (rx, ry, rz) in lumps]
+        return min(y - ry * math.sqrt(inside) for y, ry, inside in insides if inside > 0)
+
+    half = 2.05
+    smile = lambda x: -1.62 + 0.13 * x * x
+    gape = lambda x: 0.56 * math.sqrt(max(0.0, 1 - (x / half) ** 2)) + 0.03
+    skin_at = lambda x, z, off: (x, front(x, z) - off, z)
+    steps = [half * (i / 24 - 1) for i in range(49)]
+
+    def row(w, count, side, fat, reach):
+        for i in range(count):
+            x = (i - (count - 1) / 2) / ((count - 1) / 2) * half * (0.86 if side > 0 else 0.78)
+            foot, tip = smile(x) + side * (gape(x) + 0.08), smile(x) - side * gape(x) * reach
+            horn(w, skin_at(x, foot, 0.12), (x, front(x, smile(x)) - (0.4 if side > 0 else 0.3), tip), fat, 0.05, 0.8, 30)
+
+    if part == 'teeth':  # only the upper ones: they close in front of whatever hangs out of her mouth
+        solid('teeth', lambda w: row(w, 9, 1, 0.27, 0.62), paint('white'), root)
+        return root
+    blob('face', lambda w: [ball(w, middle, radii, rings=64) for middle, radii in lumps], skin, root, 0.06, 8)
+    solid('gap', lambda w: [ball(w, (x, front(x, smile(x)) + 0.1, smile(x)), (0.16, 0.24, gape(x)), rings=20) for x in steps], paint('throat'), root)
+    lip = [skin_at(x, smile(x) + gape(x) + 0.1, 0.02) for x in steps] + [skin_at(x, smile(x) - gape(x) - 0.1, 0.02) for x in reversed(steps)]
+    tube('lip', [lip + [lip[0]]], 0.17, skin, root)
+    solid('low teeth', lambda w: row(w, 8, -1, 0.27, 0.62), paint('white'), root)
+    solid('teeth', lambda w: row(w, 9, 1, 0.27, 0.62), paint('white'), root)
+    mascara = stuff('mascara', '#1a0420', rough=0.25, coat=0.8, edge='#c04aa0', edge_power=1.6, edge_from=0.6)
+    for s in (-1, 1):
+        x, z = s * MAMA_EYE[0], MAMA_EYE[1] + 0.1
+        y = -2.6 * math.sqrt(max(0.02, 1 - (x / 3.95) ** 2 - ((z + 0.3) / 3.0) ** 2))
+        solid('eye lump', lambda w: ball(w, (x, y + 0.45, z), (1.26, 1.15, 1.12), rings=48), skin, root)
+        lid = lambda px, pz: y + 0.45 - 1.15 * math.sqrt(max(0.02, 1 - ((px - x) / 1.26) ** 2 - ((pz - z) / 1.12) ** 2))
+        arc = [(x + math.cos(a) * 0.8, z - 0.32 + math.sin(a) * 0.72) for a in [math.pi * (0.04 + 0.92 * k / 30) for k in range(31)]]
+        tube('closed eye', [[(px, lid(px, pz) - 0.05, pz) for px, pz in arc]], 0.15, mascara, root)
+        for a, long in ((0.02, 0.5), (0.2, 0.62), (0.38, 0.6)):
+            foot = (x + s * math.cos(a) * 0.8, z - 0.32 + math.sin(a) * 0.72)
+            tip = (x + s * (math.cos(a) * 0.8 + long * math.cos(a * 0.8)), z - 0.32 + math.sin(a) * 0.72 + long * math.sin(a * 0.8 + 0.15))
+            solid('lash', lambda w: horn(w, (foot[0], lid(*foot) - 0.05, foot[1]), (tip[0], lid(*foot) - 0.12, tip[1]), 0.12, 0.03, 1.0, 24), mascara, root)
+    grains = ((-2.72, -0.72, 0.5), (-2.2, -2.1, -0.4), (2.45, -0.62, -0.7), (2.86, -1.5, 0.3), (0.62, -2.62, 1.2))
+    solid('rice', lambda w: [ball(w, skin_at(gx, gz, 0.05), (0.09, 0.08, 0.17), turn, 20) for gx, gz, turn in grains], paint('white'), root)
+    curlers(root, True)
+    fins(root, skin)
     return root

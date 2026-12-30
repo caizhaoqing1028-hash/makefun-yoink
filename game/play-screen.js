@@ -105,6 +105,14 @@ function drawRing(pen, run, view) {
   if (!view.lesson && !mustHide(run)) shout(pen, `×${nextTimes(run)}`, Math.min(1190, Math.max(62, now.x)), y + now.side * (ringOf(1) + 42), golden ? 74 : 54, { ...(golden ? { face: '#ffe36a', side: '#b85a00' } : { face: '#ffffff', side: '#3a22d8' }), grow: 1 + 0.5 * pop, turn: -0.05, alpha: Math.min(1, (RING.beats - now.left) * 2.2) });
 }
 
+/** With the lights out a paw is hard to find: a tag above it says which one is yours. */
+function drawYou(pen, run, view, seen) {
+  const x = Math.max(92, run.arm.paw - 8); const y = armHeightAt(view.line, run.arm.paw) - 136 + Math.sin(view.time * 9) * 4;
+  pen.save(); pen.globalAlpha = seen; shout(pen, 'YOU', x, y - 69, 70, { face: '#9ff6ff', side: '#0b6fd0' });
+  pen.beginPath(); pen.moveTo(x - 20, y - 24); pen.lineTo(x + 20, y - 24); pen.lineTo(x, y); pen.closePath(); pen.lineJoin = 'round';
+  pen.strokeStyle = '#1a0a50'; pen.lineWidth = 18; pen.stroke(); pen.strokeStyle = pen.fillStyle = '#7df0ff'; pen.lineWidth = 6; pen.stroke(); pen.fill(); pen.restore();
+}
+
 /** The first time, everything else goes dark and the words stand right next to it. */
 function drawLesson(pen, hot, view) {
   const spot = hot.find((one) => one.golden); if (!spot || !view.lesson) return;
@@ -504,6 +512,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
   if (!mustHide(run)) drawLesson(pen, hot, view);
   if (!behind) drawRing(pen, run, view);
+  if (face) drawYou(pen, run, view, face);
   if (run.chef) drawChef(pen, run.chef, view.time);
   if (mustHide(run)) shoutHide(pen, run, view);
   drawCounter(pen, view.place);

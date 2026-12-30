@@ -66,7 +66,7 @@ const growOf = (mama) => [0.85 + 0.05 * stirs(mama), 0.96 + 0.05 * stirs(mama)];
 const faceAt = (mama, time) => heightOf(mama, time) - 14;
 
 /** Before she bites her jaws go this much wider still than in her portrait: room for everything that is on the arm. */
-const GAPE = 0.2; const JAW = 118; const LIPS = [292, 168];
+const GAPE = 0.36; const JAW = 118; const LIPS = [292, 168];
 /** Her lips and the dark behind them, `shut` from 0 (as in the portrait) to 1. Below 0 she opens even wider. */
 export function drawMouth(pen, x, y, shut, turn, wide, tall = wide) {
   const way = JAW * shut; if (Math.abs(way) < 2) return; pen.save(); pen.translate(x, y); pen.rotate(turn); pen.scale(wide, tall);

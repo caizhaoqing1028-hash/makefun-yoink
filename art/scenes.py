@@ -76,8 +76,6 @@ add('bar-counter', bar.counter, (-6.4, 0.1, 6.4, -0.6), light=9, power=2.0)
 
 import station
 
-add('slate', station.slate, (-2.1, 0.95, 2.1, -0.95))
-add('cap', station.cap, (-1.4, 1.3, 1.4, -0.4))
 add('shades', station.shades, (-2.35, 1.0, 2.35, -0.9))
 
 import floors
@@ -113,8 +111,11 @@ add('bedroom-belt', floors.bed_belt, BELT)
 add('bedroom-wall', floors.bedroom, WALL, light=9, power=1.4)
 add('mama-asleep', floors.mama, MAMA, light=8, power=1.3)
 add('mama-awake', lambda: floors.mama(True), (-4.25, 3.4, 4.25, -3.8), light=8, power=1.6)
+add('mama-plain', lambda: floors.mama(True, lashes=False), (-4.25, 3.4, 4.25, -3.8), light=8, power=1.6)  # for the title, where a paw and an ear would leave only ends of her lashes
 add('mama-teeth-up', lambda: floors.mama(True, 'up'), (-3.1, 0.8, 3.1, -1.3), light=8, power=1.6)
 add('mama-teeth-low', lambda: floors.mama(True, 'low'), (-3.1, -1.6, 3.1, -3.7), light=8, power=1.6)
+add('mama-full', floors.mama_full, (-4.4, 3.4, 4.4, -3.6), light=8, power=1.6)
+add('mama-full-teeth', lambda: floors.mama_full('teeth'), (-2.3, -0.2, 2.3, -2.5), light=8, power=1.6)
 add('level-beam', levels.beam, (-6.4, 0.68, 6.4, -0.68), light=9, power=1.6)
 
 import toys
