@@ -1,4 +1,4 @@
-// YOINK! One key. Title, 60 seconds of play, police photo, and the same key starts again.
+// YOINK! One key. Title, 60 seconds of play, the report of the night, and the same key starts again.
 // The rules, in the order to read them:
 import './longer-arm-bigger-haul-bigger-risk.js';
 import './a-close-call-doubles-the-haul.js';

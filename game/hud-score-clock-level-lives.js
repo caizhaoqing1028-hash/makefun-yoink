@@ -72,11 +72,11 @@ export function drawHud(pen, run, shown, { hop = 0, time = 0, lost = 0, healed =
   levelLamps(pen, 702, 7, run.level, 54, 38);
   say(pen, `LEVEL ${run.level + 1}/${LEVELS.length}`, 700, 55, 47, HEAT[run.level], { weight: 0.22 });
   const [first, high, step] = HEARTS_AT; const alarm = lives === 1 ? 0.1 * Math.max(0, Math.sin(time * 9)) ** 2 : 0; // the last one beats harder
-  const last = lives === 1 && !lost; // two words say more than two hollow hearts
-  if (last) for (const [word, y] of [['LAST', 12], ['LIFE!', 60]]) say(pen, word, first + 50, y, 41, '#ffffff', { weight: 0.24 });
-  for (let index = 0; index < (last ? 1 : LIVES); index += 1) {
-    const beat = index === lives && lost > 0 ? lost * 0.6 : index === lives - 1 && healed > 0 ? Math.sin(healed * Math.PI) * 0.5 : alarm + 0.03 * Math.sin(time * 6 + index);
-    heart(pen, first + index * step, high, last ? 1.5 : 1.24, index < lives, beat);
+  const last = lives === 1 && !lost; // then all three move up a little and make room for two words
+  if (last) say(pen, 'LAST LIFE!', 1146, 76, 35, '#ffffff', { align: 0.5, weight: 0.24 });
+  for (let index = 0; index < LIVES; index += 1) {
+    const beat = index === lives && lost > 0 ? lost * 0.6 : index === lives - 1 && healed > 0 ? Math.sin(healed * Math.PI) * 0.5 : index < lives ? alarm + 0.03 * Math.sin(time * 6 + index) : 0;
+    heart(pen, first + index * step, last ? 38 : high, last ? 1.04 : 1.24, index < lives, beat);
   }
   pen.restore();
 }

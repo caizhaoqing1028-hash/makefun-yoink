@@ -10,7 +10,7 @@ A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and
 touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there are. The
 longer the arm, the bigger the haul, and the more of it there is to bite.
 
-![Mama wakes behind the belts with her jaws wide open: the arm is out at full stretch between her teeth with six pieces of sushi on it, a thick golden ring round the paw says now, letting go is worth 57,600, it is the last life, and the red strip counts down to her bite: 0.4 seconds](screenshots/2-gameplay.jpg)
+![Mama wakes in the dark, her jaws wide open from the top of the wall to the counter. The arm is out at full stretch between her teeth: a tag over the paw says YOU, a golden ring round it says now, six pieces of sushi lie on the arm, and under them stands what they are worth, 57,600. LET GO! OR LOSE IT! It is level 3 of 5 and the last of three lives, and the red strip counts down to her bite: 0.4 seconds](screenshots/2-gameplay.jpg)
 
 ![The title screen: the cat's long arm runs right across Mama's open jaws and pulls the O, a giant sushi roll, out of the word YOINK!](screenshots/1-title-screen.jpg)
 
@@ -66,16 +66,16 @@ to pudding on Mama's night table, and the vault has everything.
   whole of her, and a red strip along the counter counts down to her bite, as it does for the chef. For somebody new
   the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
-- Every night ends in a police photograph with a rank, from HUNGRY KITTEN to SUSHI LEGEND, or in a shower of food if nobody
-  caught you. It says what the last bite took, and the bar to the next rank shows in red how far that would have gone. When
-  the pretend players in `tests/` are caught, it would have been enough more than one time in four.
-- Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets there, now
-  and then the photograph shows the next one, and on the title the cat wears the best it has ever had. The sign over its head, a crossed-out cat,
-  gives way to a WANTED poster then, with your best score as the reward.
+- Every night ends on one report. Whoever caught you is in the picture, with the arm still in its mouth; if nobody did, it
+  rains food. The report says the score, the level and the second, what the last bite took, and your rank, from HUNGRY
+  KITTEN to SUSHI LEGEND. The bar to the next rank shows in red how far the lost haul would have gone. When the pretend
+  players in `tests/` are caught, it would have been enough more than one time in four.
+- Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets there. On the
+  title the cat wears the best it has ever had, beside a WANTED poster with your best score as the reward.
 - Leave the title alone for twelve seconds and the house plays by itself, a different floor each time: bitten once, away
   by a hair the next time, home with all the gold, while the key on the counter goes down and up with it.
 
-![The end of the same night: it held on, and Mama took the 57,600. A new best score all the same; the sign the cat has to hold says SNACK SNATCHER, and the next rank, SUSHI BANDIT, was only 38,100 away](screenshots/3-game-over.jpg)
+![The end of the same night: it held on. MAMA GOT YOU! Her cheeks full and her eyes shut with joy, she slurps the arm in like a noodle. The report says 361,900 and a new best score all the same, level 3 of 5 after 29 seconds, 57,600 eaten by Mama, rank SNACK SNATCHER, and only 38,100 to SUSHI BANDIT](screenshots/3-game-over.jpg)
 
 ## How it is made
 

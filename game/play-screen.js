@@ -107,8 +107,9 @@ function drawRing(pen, run, view) {
 
 /** With the lights out a paw is hard to find: a tag above it says which one is yours. */
 function drawYou(pen, run, view, seen) {
+  const far = Math.min(1, Math.max(0, (720 - run.arm.paw) / 100)); if (!far) return; // at home everybody can see whose paw it is
   const x = Math.max(92, run.arm.paw - 8); const y = armHeightAt(view.line, run.arm.paw) - 136 + Math.sin(view.time * 9) * 4;
-  pen.save(); pen.globalAlpha = seen; shout(pen, 'YOU', x, y - 69, 70, { face: '#9ff6ff', side: '#0b6fd0' });
+  pen.save(); pen.globalAlpha = seen * far; shout(pen, 'YOU', x, y - 69, 70, { face: '#9ff6ff', side: '#0b6fd0' });
   pen.beginPath(); pen.moveTo(x - 20, y - 24); pen.lineTo(x + 20, y - 24); pen.lineTo(x, y); pen.closePath(); pen.lineJoin = 'round';
   pen.strokeStyle = '#1a0a50'; pen.lineWidth = 18; pen.stroke(); pen.strokeStyle = pen.fillStyle = '#7df0ff'; pen.lineWidth = 6; pen.stroke(); pen.fill(); pen.restore();
 }
@@ -376,8 +377,10 @@ const fitGold = (text, wish) => Math.min(wish, (392 * 100) / goldWidth(text, 100
 /** The chef is about to chop everything, or Mama to see everything: there is one thing to do, and no other word on the screen. */
 const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down && chopsIn(run.chef) > 0 || run.mama?.wakes < Infinity);
 function shoutHide(pen, run, view) {
-  const pop = view.golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.12) : 0; // white and red, so that nobody takes it for part of the prize
-  shout(pen, run.arm.phase === 'reach' ? 'LET GO!' : 'HIDE!', PRICE_X, 214, 80, { face: '#ffffff', side: '#e01230', grow: 1.02 + 0.03 * Math.sin(view.time * 30) + 0.35 * pop, turn: -0.03 });
+  if (view.sums.length) return; // the money is on its way to the score: that comes first
+  const pop = view.golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.12) : 0; const look = { face: '#ffffff', side: '#e01230', turn: -0.03 }; // white and red, so that nobody takes it for part of the prize
+  if (run.arm.load.length) shout(pen, 'OR LOSE IT!', PRICE_X - 12, 306, 46, look);
+  shout(pen, run.arm.phase === 'reach' ? 'LET GO!' : 'HIDE!', PRICE_X - 12, 214, 80, { ...look, grow: 1.02 + 0.03 * Math.sin(view.time * 30) + 0.16 * pop });
 }
 
 function drawStake(pen, run, view) {
@@ -393,7 +396,7 @@ function drawStake(pen, run, view) {
   for (const sum of view.sums) { // on its way to the score
     const t = Math.min(1, Math.max(0, (sum.age - 0.2) / 0.42)); const ease = t * t * (3 - 2 * t);
     const text = `+${commas(sum.paid)}`; const high = fitGold(text, 132) * (1 + 0.16 * Math.max(0, 1 - sum.age / 0.12)) * (1 - 0.62 * ease);
-    const from = 226 + 60 * view.alarm; gold(pen, text, PRICE_X + (190 - PRICE_X) * ease, from + (78 - from) * ease - Math.sin(Math.PI * ease) * 60, high, { hop: (index) => Math.max(0, Math.sin(sum.age * 26 - index * 0.7)) * 10 * (1 - t) });
+    const from = 226; gold(pen, text, PRICE_X + (190 - PRICE_X) * ease, from + (78 - from) * ease - Math.sin(Math.PI * ease) * 60, high, { hop: (index) => Math.max(0, Math.sin(sum.age * 26 - index * 0.7)) * 10 * (1 - t) });
   }
 }
 
