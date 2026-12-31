@@ -14,7 +14,7 @@ import './danger-6-searchlight.js';
 import './danger-7-mama.js';
 import { jolt } from './hit-stop-squash-flying-rice.js';
 // and what this file needs to run them:
-import { START_SECONDS, drawTitle } from './title-steals-its-own-letter.js';
+import { START_SECONDS, drawTitle } from './title-steals-from-mamas-mouth.js';
 import { newRun, stepRun } from './a-60-second-run.js';
 import { LESSONS } from './a-close-call-doubles-the-haul.js';
 import { dangerIn, drawPlay, newView, ringTheBell, stepView } from './play-screen.js';

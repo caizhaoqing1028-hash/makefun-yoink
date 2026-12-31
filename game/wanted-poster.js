@@ -1,5 +1,5 @@
-// Whoever has played before finds a poster where the sign used to hang: the thief in its best hat, and what it has got
-// away with so far as the reward.
+// Whoever has played before finds a poster on the title: the thief in its best hat, and what it has got away with so far
+// as the reward.
 import { FEELINGS, drawCat } from './cat.js';
 import { put, gradient, shine } from './neon-ink.js';
 import { commas, measure } from './labels.js';

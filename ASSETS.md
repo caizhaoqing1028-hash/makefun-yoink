@@ -12,4 +12,5 @@ Nothing in this game was downloaded. Everything was made for it, by the code in 
 `vendor/makefun-game.ts` is make.fun's own library, unchanged. `serve.ts` and the checks in `main.ts` come from make.fun's
 starter kit (MIT).
 
-To render the pictures again: `blender -b --factory-startup -P art/render.py -- all`
+To render the pictures again: `blender -b --factory-startup -P art/render.py -- all`, and for the big scenes of the title and
+of Mama's supper, which have a camera of their own: `blender -b --factory-startup -P art/title.py`

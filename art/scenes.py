@@ -112,7 +112,9 @@ add('bedroom-wall', floors.bedroom, WALL, light=9, power=1.4)
 add('mama-asleep', floors.mama, MAMA, light=8, power=1.3)
 add('mama-awake', lambda: floors.mama(True), (-4.25, 3.4, 4.25, -3.8), light=8, power=1.6)
 add('mama-dark', lambda: floors.mama(True, eyes=False), (-4.25, 3.4, 4.25, -3.8), light=8, power=1.6)  # while she waits: the game puts two lamps into the sockets
-add('mama-plain', lambda: floors.mama(True, lashes=False), (-4.25, 3.4, 4.25, -3.8), light=8, power=1.6)  # for the title, where a paw and an ear would leave only ends of her lashes
+add('mama-wide', lambda: floors.mama(True, wide_open=True), (-4.25, 3.4, 4.25, -4.8), light=8, power=1.6)  # at her widest: the last seconds before she bites
+add('mama-wide-teeth', lambda: floors.mama(True, 'fangs', wide_open=True), (-4.25, 3.4, 4.25, -4.8), light=8, power=1.6)
+add('mama-iris', lambda: floors.iris(floors.empty('iris'), 0, 0, 0), (-0.5, 0.5, 0.5, -0.5), light=8, power=1.6)
 add('mama-teeth-up', lambda: floors.mama(True, 'up'), (-3.1, 0.8, 3.1, -1.3), light=8, power=1.6)
 add('mama-teeth-low', lambda: floors.mama(True, 'low'), (-3.1, -1.6, 3.1, -3.7), light=8, power=1.6)
 add('mama-full', floors.mama_full, (-4.4, 3.4, 4.4, -3.6), light=8, power=1.6)

@@ -264,6 +264,7 @@ def bedroom():
 MAMA_EYE = (1.62, 0.92)
 MAMA_MOUTH = (-1.42, 2.95, 1.5)  # its middle, half its width, half its height
 MAMA_GAPE = (-1.47, 2.95, 1.7)  # awake: as wide open as it goes, so that a whole arm fits in without touching a tooth
+MAMA_WIDE = (-1.62, 3.08, 2.52)  # waiting for it: wider than that, and the lower jaw goes further
 
 
 def curlers(root, awake):
@@ -282,43 +283,114 @@ def fins(root, skin):
     blob('fins', fin, skin, root, 0.06, 6)
 
 
-def mama(awake=False, part='face', lashes=True, eyes=True):
+def lining(front='#ff2458', back='#3a0020', near=-2.3, far=0.5):
+    """The inside of a mouth: red where the light gets in, black where it does not."""
+    mat = stuff('lining', front, rough=0.55, coat=0.15)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    place, split, fade, mix = nodes.new('ShaderNodeTexCoord'), nodes.new('ShaderNodeSeparateXYZ'), nodes.new('ShaderNodeMapRange'), nodes.new('ShaderNodeMix')
+    fade.inputs['From Min'].default_value, fade.inputs['From Max'].default_value = near, far
+    mix.data_type = 'RGBA'
+    mix.inputs[6].default_value, mix.inputs[7].default_value = (*rgb(front), 1), (*rgb(back), 1)
+    links.new(place.outputs['Object'], split.inputs[0])
+    links.new(split.outputs[1], fade.inputs['Value'])
+    links.new(fade.outputs[0], mix.inputs[0])
+    links.new(mix.outputs[2], nodes['Principled BSDF'].inputs['Base Color'])
+    return mat
+
+
+lipstick = lambda: stuff('lips', '#ff1f4e', rough=0.12, coat=1.0, edge='#ff9ab0', edge_power=1.4, edge_from=0.55, glow=0.12, glow_color='#ff1040')
+gums = lambda: stuff('gums', '#ff4a78', rough=0.22, coat=1.0, edge='#ffb0c4', edge_power=0.8, edge_from=0.6)
+wet_tongue = lambda: stuff('tongue', '#ff5c8a', rough=0.26, coat=1.0, edge='#ffc0d4', edge_power=0.7, edge_from=0.6, glow=0.08, glow_color='#ff2a60')
+enamel = lambda: stuff('teeth', '#fffdf4', rough=0.14, coat=1.0, glow=0.3, glow_color='#fff0e4')
+
+
+def tongue(w, low, reach=3.3):
+    """Out of the throat and, with all of its `reach`, over the lower lip; a groove runs down the middle. `low` is the floor of the mouth."""
+    for i in range(40):
+        t = i / 39
+        fat = 1.75 * math.sqrt(max(0.05, 1 - max(0, (t - 0.55) / 0.52) ** 2))
+        for s in (-1, 1):
+            ball(w, (s * fat * 0.44, 0.4 - reach * t, low + 0.42 * math.sin(math.pi * min(1, t * 1.15)) + 0.1 * t), (fat * 0.6, 0.42, 0.34), rings=20)
+
+
+def fangs(w, deep, mid, wide, tall, uppers=10, lowers=8, long=0.78, even=False, grow=(1.0, 1.0)):
+    """Two rows with their roots behind the lip. Unless they are to be `even`, two of every row are longer than the rest."""
+    for side, count, fat in ((1, uppers, 0.3), (-1, lowers, 0.33)):
+        for i in range(count):
+            t = (i - (count - 1) / 2) / ((count - 1) / 2)
+            x = t * wide * 0.88
+            z = side * tall * math.sqrt(max(0, 1 - (x / wide) ** 2)) * 0.97 + mid
+            size = 1.0 - 0.45 * t * t if even else 1.18 if abs(abs(t) - (0.33 if side > 0 else 0.43)) < 0.12 else 0.92 - 0.2 * abs(t)
+            horn(w, (x * 0.97, deep(x, z) + 0.24, z - side * 0.12), (x * 0.93, deep(x, z) - 0.16, z - side * (0.14 + long * size)), fat * grow[side < 0] * (0.7 + 0.3 * size), 0.022, 0.9, 44, bend=(0, -0.1, 0))
+
+
+def palate(root, mid, wide, tall):
+    """The ridges at the roof of her mouth."""
+    for k in range(4):
+        y, r = -1.75 + 0.42 * k, 1.0
+        inside = math.sqrt(max(0.05, 1 - ((y + 1.75) / 2.6) ** 2))
+        tube('ridge', [[(math.cos(a) * wide * inside * 0.93, y + 0.15 * math.sin(a), math.sin(a) * tall * inside * 0.95 + mid) for a in [math.pi * (0.16 + 0.68 * i / 40) for i in range(41)]]], 0.09, stuff('ridge', '#a80a3c', rough=0.3, coat=0.8, edge='#ff5a80', edge_power=0.8, edge_from=0.6), root, fine=8)
+
+
+def brow(root, x, y, z, s):
+    """One great frown over an eye at (x, y, z); s is the side it is on."""
+    line = smooth_line([(x + s * 1.02, y - 0.2, z + 0.98), (x + s * 0.3, y - 0.6, z + 0.76), (x - s * 0.98, y - 0.66, z + 0.1)], steps=12)
+    fat = [0.55 + 0.5 * math.sin(math.pi * min(1, 0.12 + 0.8 * i / (len(line) - 1))) for i in range(len(line))]
+    blob('brow', lambda w: [ball(w, p, (0.3 * f, 0.4 * f, 0.3 * f), rings=16) for p, f in zip(line, fat)], stuff('brow', '#b3061f', rough=0.25, coat=0.9, edge='#ff6a4a', edge_power=1.6, edge_from=0.55), root, 0.05, 6)
+
+
+def iris(root, x, y, z):
+    solid('iris', lambda w: ball(w, (x, y, z), (0.42, 0.14, 0.44), rings=32), stuff('iris', '#ff3a10', rough=0.15, coat=1.0, glow=0.8, glow_color='#ff2a08'), root)
+    solid('pupil', lambda w: ball(w, (x, y - 0.11, z), (0.15, 0.08, 0.3), rings=24), paint('ink'), root)
+    solid('spark', lambda w: ball(w, (x + 0.13, y - 0.19, z + 0.22), (0.09, 0.04, 0.1), rings=16), paint('spark'), root)
+
+
+def freckles(root, skull):
+    """What is left of her youth."""
+    spots = stuff('spots', '#ff7a3a', rough=0.3, coat=0.8, glow=0.12)
+    for x, z, r in ((0.0, 2.3, 0.17), (0.52, 2.36, 0.11), (-0.5, 2.34, 0.12), (0.22, 1.9, 0.09), (-0.24, 1.92, 0.08)):
+        patch('spot', [(x + math.cos(a) * r, z + math.sin(a) * r) for a in [TAU * k / 20 for k in range(20)]], skull, spots, 0.0, 0.05, parent=root)
+
+
+def mama(awake=False, part='face', eyes=True, wide_open=False):
     """Mama Snapper, as wide as all the belts, with curlers in. Asleep she is one great dark hill; awake she is all jaws."""
     root = empty('mama')
     if awake:
         skin = paint('red')
     else:
         skin = stuff('mama asleep', '#4a1048', rough=0.4, coat=0.4, edge='#ff3f6e', edge_power=1.5, edge_from=0.5, second=('#22083a', 0.4, -0.6))
-    mid, wide, tall = MAMA_GAPE if awake else MAMA_MOUTH
-    middle, high = (-0.48, 3.22) if awake else (-0.3, 3.0)  # her jaw drops
+    mid, wide, tall = MAMA_WIDE if wide_open else MAMA_GAPE if awake else MAMA_MOUTH
+    middle, high = (-0.88, 3.72) if wide_open else (-0.48, 3.22) if awake else (-0.3, 3.0)  # her jaw drops
     deep = lambda x, z: -2.6 * math.sqrt(max(0.02, 1 - (x / 3.95) ** 2 - ((z - middle) / high) ** 2))
-    if part == 'face':
+    if part in ('face', 'fangs'):
         face = solid('face', lambda w: ball(w, (0, 0, middle), (3.95, 2.6, high), rings=72), skin, root)
         if awake:
-            hole = solid('hole', lambda w: ball(w, (0, -2.1, mid), (wide, 2.2, tall), rings=48), paint('throat'), root)
+            hole = solid('hole', lambda w: ball(w, (0, -1.75, mid), (wide, 2.6, tall), rings=64), lining('#8a1038', '#12000c', -2.4, -0.4) if wide_open else lining(), root)
             cut = face.modifiers.new('mouth', 'BOOLEAN')
             cut.object, cut.operation, cut.material_mode = hole, 'DIFFERENCE', 'TRANSFER'
             hole.hide_render = True
-            solid('throat', lambda w: ball(w, (0, 0.2, mid), (wide * 0.98, 0.6, tall * 0.98), rings=40), paint('throat'), root)
-            solid('tongue', lambda w: ball(w, (0.2, -1.0, mid - tall * 0.8), (1.5, 0.9, 0.42), rings=32), stuff('mama tongue', '#8a1440', rough=0.35, coat=0.6), root)
-            tube('lip', [[(math.cos(a) * wide, deep(math.cos(a) * wide, math.sin(a) * tall + mid) - 0.04, math.sin(a) * tall + mid) for a in [TAU * i / 96 for i in range(97)]]], 0.2, skin, root)
+            rim = lambda a, grow=1.0: (math.cos(a) * wide * grow, math.sin(a) * tall * grow + mid)
+            tube('lip', [[(x, deep(x, z) - 0.05, z) for x, z in [rim(TAU * i / 128) for i in range(129)]]], 0.21, lipstick(), root, fine=12)
+            tube('gums', [[(x, deep(x, z) + 0.16, z) for x, z in [rim(TAU * i / 128, 0.95) for i in range(129)]]], 0.2, gums(), root, fine=12)
+            blob('tongue', lambda w: tongue(w, mid - tall * (0.7 if wide_open else 0.92), 1.5 if wide_open else 3.3), wet_tongue(), root, 0.055, 8)
+            if wide_open:
+                palate(root, mid, wide, tall)
         else:
             mouth = smooth_line([(-1.5, 0, -1.3), (-0.9, 0, -1.52), (-0.3, 0, -1.4), (0.35, 0, -1.54), (1.0, 0, -1.42), (1.6, 0, -1.2)])
             tube('mouth', [[(x, deep(x, z) - 0.03, z) for x, _, z in mouth]], 0.07, stuff('mama mouth', '#16041e', rough=0.6), root)
             solid('teeth', lambda w: [horn(w, (x, deep(x, z) - 0.04, z), (x, deep(x, z) - 0.2, z - long), 0.12, 0.02, 1.0, 14) for x, z, long in ((-1.05, -1.42, 0.36), (-0.55, -1.42, 0.24), (0.75, -1.42, 0.3), (1.2, -1.34, 0.38))], stuff('dim tooth', '#8a7ad0', rough=0.25, coat=0.8), root)
         for s in (-1, 1):
-            x, z = s * MAMA_EYE[0], MAMA_EYE[1]
-            y = deep(x, z)
+            x, z = s * MAMA_EYE[0], 1.34 if wide_open else MAMA_EYE[1]
+            y = deep(x, z) + (0.25 if wide_open else 0)
             solid('eye lump', lambda w: ball(w, (x, y + 0.55, z), (1.22, 1.1, 1.12), rings=48), skin, root)
             lid = lambda px, pz: y + 0.55 - 1.1 * math.sqrt(max(0.02, 1 - ((px - x) / 1.22) ** 2 - ((pz - z) / 1.12) ** 2))
             if awake and eyes:
                 solid('eye', lambda w: ball(w, (x, y - 0.12, z), (0.98, 0.72, 0.92), rings=48), paint('white'), root)
-                solid('iris', lambda w: ball(w, (x - s * 0.22, y - 0.76, z - 0.1), (0.42, 0.14, 0.44), rings=32), stuff('iris', '#ff3a10', rough=0.15, coat=1.0, glow=0.8, glow_color='#ff2a08'), root)
-                solid('pupil', lambda w: ball(w, (x - s * 0.22, y - 0.87, z - 0.1), (0.15, 0.08, 0.3), rings=24), paint('ink'), root)
-                solid('spark', lambda w: ball(w, (x - s * 0.22 + 0.13, y - 0.95, z + 0.12), (0.09, 0.04, 0.1), rings=16), paint('spark'), root)
-                tube('brow', [smooth_line([(x + s * 1.2, y - 0.2, z + 1.0), (x + s * 0.4, y - 0.8, z + 0.82), (x - s * 0.95, y - 0.75, z + 0.12)])], 0.3, skin, root)
+                if not wide_open:  # with her mouth wide open her eyes follow the paw: the game puts the irises in
+                    iris(root, x - s * 0.22, y - 0.76, z - 0.1)
+                brow(root, x, y, z, s)
                 mascara = stuff('mascara', '#1a0420', rough=0.25, coat=0.8, edge='#c04aa0', edge_power=1.6, edge_from=0.6)
-                for a, long in ((-0.16, 0.66), (0.19, 0.86), (0.54, 0.92)) if lashes else ():
+                for a, long in ((-0.16, 0.66), (0.19, 0.86), (0.54, 0.92)) if not wide_open else ():
                     foot, tip = (x + s * math.cos(a) * 0.94, y - 0.42, z + math.sin(a) * 0.88), (x + s * math.cos(a + 0.16) * (0.98 + long), y - 0.5, z + math.sin(a + 0.16) * (0.92 + long))
                     blob('lash', lambda w: horn(w, foot, tip, 0.135, 0.03, 1.0, 40, bend=(s * 0.05, 0, -0.07)), mascara, root, 0.022, 4)
             elif not awake:
@@ -328,18 +400,24 @@ def mama(awake=False, part='face', lashes=True, eyes=True):
                 for a in (1.1, 1.3, 1.5, 1.7, 1.9):
                     px, pz = x + math.cos(math.pi * a) * 0.95, z - 0.12 + math.sin(math.pi * a) * 0.5
                     solid('lash', lambda w: horn(w, (px, lid(px, pz) - 0.03, pz), (x + math.cos(math.pi * a) * 1.32, lid(px, pz) - 0.22, z - 0.16 + math.sin(math.pi * a) * 0.84), 0.055, 0.012, 1.0, 10), lash, root)
+        if awake:
+            freckles(root, skin_of(face))
         curlers(root, awake)
         fins(root, skin)
+        if part == 'fangs':  # nothing but her teeth, cut off where her lips are in front of them
+            for thing in root.children_recursive:
+                thing.is_holdout = True
+            solid('teeth', lambda w: fangs(w, deep, mid, wide, tall, 7, 6, 1.0, grow=(1.45, 1.12)), enamel(), root)
     else:
         def teeth(w):
-            count, side, fat = (9, 1, 0.26) if part == 'up' else (7, -1, 0.3)
+            count, side, fat = (7, 1, 0.4) if part == 'up' else (6, -1, 0.34)
             for i in range(count):
                 t = (i - (count - 1) / 2) / ((count - 1) / 2)
                 x = t * wide * 0.86
                 z = side * tall * math.sqrt(max(0, 1 - (x / wide) ** 2)) + mid
-                long = (0.62 if part == 'up' else 0.8) - abs(t) * 0.2  # both rows stay clear of the arm and the food on it
-                horn(w, (x, deep(x, z) - 0.12, z + side * 0.06), (x * 0.96, deep(x, z) - 0.5, z - side * long), fat, 0.02, 1.0, 40)
-        solid('teeth', teeth, paint('white'), root)
+                long = (0.78 if part == 'up' else 0.8) - abs(t) * 0.2  # both rows stay clear of the arm and the food on it
+                horn(w, (x * 0.97, deep(x, z) + 0.1, z - side * 0.08), (x * 0.95, deep(x, z) - 0.4, z - side * (0.08 + long)), fat * (1 - 0.16 * abs(t)), 0.02, 0.9, 44, bend=(0, -0.1, 0))
+        solid('teeth', teeth, enamel(), root)
     return root
 
 
@@ -366,14 +444,14 @@ def mama_full(part='face'):
             horn(w, skin_at(x, foot, 0.12), (x, front(x, smile(x)) - (0.4 if side > 0 else 0.3), tip), fat, 0.05, 0.8, 30)
 
     if part == 'teeth':  # only the upper ones: they close in front of whatever hangs out of her mouth
-        solid('teeth', lambda w: row(w, 9, 1, 0.27, 0.62), paint('white'), root)
+        solid('teeth', lambda w: row(w, 9, 1, 0.27, 0.62), enamel(), root)
         return root
     blob('face', lambda w: [ball(w, middle, radii, rings=64) for middle, radii in lumps], skin, root, 0.06, 8)
     solid('gap', lambda w: [ball(w, (x, front(x, smile(x)) + 0.1, smile(x)), (0.16, 0.24, gape(x)), rings=20) for x in steps], paint('throat'), root)
-    lip = [skin_at(x, smile(x) + gape(x) + 0.1, 0.02) for x in steps] + [skin_at(x, smile(x) - gape(x) - 0.1, 0.02) for x in reversed(steps)]
-    tube('lip', [lip + [lip[0]]], 0.17, skin, root)
-    solid('low teeth', lambda w: row(w, 8, -1, 0.27, 0.62), paint('white'), root)
-    solid('teeth', lambda w: row(w, 9, 1, 0.27, 0.62), paint('white'), root)
+    round_ = [(half * 1.05 * math.cos(a), 0.7 * math.sin(a)) for a in [TAU * i / 96 for i in range(97)]]
+    tube('lip', [[skin_at(x, smile(x) + up, 0.02) for x, up in round_]], 0.19, lipstick(), root, fine=12)
+    solid('low teeth', lambda w: row(w, 8, -1, 0.27, 0.62), enamel(), root)
+    solid('teeth', lambda w: row(w, 9, 1, 0.27, 0.62), enamel(), root)
     mascara = stuff('mascara', '#1a0420', rough=0.25, coat=0.8, edge='#c04aa0', edge_power=1.6, edge_from=0.6)
     for s in (-1, 1):
         x, z = s * MAMA_EYE[0], MAMA_EYE[1] + 0.1

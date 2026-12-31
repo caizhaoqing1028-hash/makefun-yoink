@@ -90,8 +90,13 @@ export const lifted = (fat) => fat * 62;
 export const drawHat = (pen, hat, x, y, size, turn = 0) => { pen.save(); pen.translate(x, y); pen.rotate(turn); put(pen, `hat-${hat}`, 0, 222 * size, 0, size); pen.restore(); };
 
 /** Head and body. (x, y) is the middle of the head; size 1 is a head about 480 wide. `air` is how far the hat is off the head, `flip` how far it has turned there. */
+const SCREAM = 1.1; // that one was painted smaller than the others, and with its hair on end it is wider
 export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, tall = 1, body = true, lean = 0, fat = 0, hat = '', air = 0, flip = 0 } = {}) {
   const face = { ...CALM, ...feeling };
+  if (face.scream) { // the face of the title, every hair on end, all in one picture
+    pen.save(); pen.translate(x + Math.sin(time * 61) * 2, y + Math.cos(time * 53) * 2); pen.scale(size, size); pen.rotate(tilt); pen.scale(wide * (1 + fat * 0.3), tall);
+    put(pen, 'cat-scream', 22, 0, 0, SCREAM); if (hat) drawHat(pen, hat, 22, -222 - air, 1, flip); pen.restore(); return;
+  }
   pen.save();
   pen.translate(x, y); pen.scale(size, size);
   if (body) put(pen, 'cat-body', 0, fat * -66, 0, 1 + (1 - tall) * 0.3 + face.cheeks * 0.05 + fat * 0.85, 1 + fat * 0.14);
@@ -117,7 +122,7 @@ export const FEELINGS = {
   hunting: { mouth: 'smirk', pupil: 1.18, brow: 0.1, browTilt: -0.55 },
   greedy: { mouth: 'greedy', pupil: 1.42, brow: 0.7, browTilt: 0.25 },
   alarmed: { ears: 'back', mouth: 'teeth', pupil: 0.82, brow: 0.6, browTilt: 0.8, sweat: 1 },
-  terror: { ears: 'back', mouth: 'scream', pupil: 0.46, brow: 0.9, browTilt: 1, sweat: 1 },
+  terror: { scream: true },
   fire: { ears: 'back', mouth: 'scream', pupil: 0.62, brow: 0.8, browTilt: -0.95, cheeks: 1 },
   gulp: { mouth: 'scream', pupil: 1.5, brow: 0.8, browTilt: 0.2 },
   full: { mouth: 'full', eyes: 'joy', cheeks: 1 },

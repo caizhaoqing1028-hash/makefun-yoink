@@ -1,6 +1,6 @@
 // The long arm: one slice of the modelled arm, laid along a bending line hundreds of times.
 import { ARM_Y, BELT_RIGHT, PAW_HOME } from './sushi-bar.js';
-import { frameOf, newSheet, pictureOf, put, shine, smooth, walk } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, putDanger, shine, smooth, walk } from './neon-ink.js';
 
 let slice = null;
 /** The colours across the arm, one picture column wide. */
@@ -86,10 +86,11 @@ export function armHeightAt(line, x) {
   return best[1];
 }
 
-export function drawPaw(pen, line, { grab = 0, size = 1 } = {}) {
+/** `lit` is how much it glows in the dark, in the colour of the arm's own edge. */
+export function drawPaw(pen, line, { grab = 0, size = 1, lit = 0 } = {}) {
   const [x, y] = line[line.length - 1]; const [bx, by] = line[Math.max(0, line.length - 8)];
   const turn = Math.atan2(by - y, bx - x);
-  put(pen, 'cat-paw-left', x - 8, y, turn * 0.8, size * (1 - grab * 0.14), size * (1 + grab * 0.06));
+  putDanger(pen, 'cat-paw-left', x - 8, y, turn * 0.8, size * (1 - grab * 0.14), size * (1 + grab * 0.06), { size: 1, hot: lit, tube: 'cyan' });
 }
 /** Gold fire round the paw for as long as close call follows close call: every one more makes it taller. `drift` is how far it is blown aside. */
 export function drawFire(pen, line, heat, time, drift = 0) {

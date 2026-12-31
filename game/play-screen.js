@@ -94,7 +94,7 @@ function drawRing(pen, run, view) {
   const golden = Boolean(view.golden); const pop = golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.07) : 0; const y = armHeightAt(view.line, now.x); const whole = now.by === 'mama'; // she wants the whole arm: the ring goes with the paw
   const circle = (size, lines) => { for (const [color, width] of lines) { pen.strokeStyle = color; pen.lineWidth = width; pen.beginPath(); pen.arc(0, 0, whole ? size + 68 : size, 0, Math.PI * 2); pen.stroke(); } };
   pen.save(); if (whole) pen.translate(run.arm.paw - 8, armHeightAt(view.line, run.arm.paw)); else pen.translate(now.x, y);
-  if (golden && whole) { shine(pen, 0, 0, 290, 'rgba(255,176,24,0.95)', 1, 1, 'source-over'); shine(pen, 0, 0, 200, 'rgba(255,226,120,0.8)'); circle(ringOf(now.left) + 34 * pop, [['rgba(60,10,60,0.6)', 34], ['#ffb81e', 24], ['#fff3b0', 11]]); } // the paw stands in the light: this is you, and now
+  if (golden && whole) { shine(pen, 0, 0, 230, 'rgba(255,176,24,0.6)', 1, 1, 'source-over'); circle(ringOf(now.left) + 34 * pop, [['rgba(60,10,60,0.6)', 22], ['#ffb81e', 13], ['#fff3b0', 5]]); } // the paw stands in the light: now
   else if (golden) circle(ringOf(now.left) + 34 * pop, [['rgba(60,20,90,0.55)', 20], ['#ffcf38', 13], ['#fffbe0', 5]]);
   else {
     pen.globalAlpha = Math.min(1, (RING.beats - now.left) * 2.2);
@@ -105,13 +105,17 @@ function drawRing(pen, run, view) {
   if (!view.lesson && !mustHide(run)) shout(pen, `×${nextTimes(run)}`, Math.min(1190, Math.max(62, now.x)), y + now.side * (ringOf(1) + 42), golden ? 74 : 54, { ...(golden ? { face: '#ffe36a', side: '#b85a00' } : { face: '#ffffff', side: '#3a22d8' }), grow: 1 + 0.5 * pop, turn: -0.05, alpha: Math.min(1, (RING.beats - now.left) * 2.2) });
 }
 
-/** With the lights out a paw is hard to find: a tag above it says which one is yours. */
-function drawYou(pen, run, view, seen) {
-  const far = Math.min(1, Math.max(0, (720 - run.arm.paw) / 100)); if (!far) return; // at home everybody can see whose paw it is
-  const x = Math.max(92, run.arm.paw - 8); const y = armHeightAt(view.line, run.arm.paw) - 136 + Math.sin(view.time * 9) * 4;
-  pen.save(); pen.globalAlpha = seen * far; shout(pen, 'YOU', x, y - 69, 70, { face: '#9ff6ff', side: '#0b6fd0' });
-  pen.beginPath(); pen.moveTo(x - 20, y - 24); pen.lineTo(x + 20, y - 24); pen.lineTo(x, y); pen.closePath(); pen.lineJoin = 'round';
-  pen.strokeStyle = '#1a0a50'; pen.lineWidth = 18; pen.stroke(); pen.strokeStyle = pen.fillStyle = '#7df0ff'; pen.lineWidth = 6; pen.stroke(); pen.fill(); pen.restore();
+/** With Mama in the room there are two faces, and in the dark a paw is hard to find: tags say which of them are yours. */
+function drawYou(pen, run, view, seen, where) {
+  const tag = (x, y, high, up) => {
+    const side = up ? -1 : 1; const tip = y + side * (high * 0.5 + 46); shout(pen, 'YOU', x, y, high, { face: '#9ff6ff', side: '#0b6fd0' });
+    pen.beginPath(); pen.moveTo(x - 20, tip - side * 24); pen.lineTo(x + 20, tip - side * 24); pen.lineTo(x, tip); pen.closePath(); pen.lineJoin = 'round';
+    pen.strokeStyle = '#1a0a50'; pen.lineWidth = 18; pen.stroke(); pen.strokeStyle = pen.fillStyle = '#7df0ff'; pen.lineWidth = 6; pen.stroke(); pen.fill();
+  };
+  const bob = Math.sin(view.time * 9) * 4; pen.save(); pen.globalAlpha = seen;
+  if (where === 'cat') tag(CAT_AT[0] - 26, 775 + bob * 0.5, 46, true);
+  else { pen.globalAlpha *= Math.min(1, Math.max(0, (720 - run.arm.paw) / 100)); tag(Math.max(92, run.arm.paw - 8), armHeightAt(view.line, run.arm.paw) - 209 + bob, 66, false); } // at home everybody can see whose paw it is
+  pen.restore();
 }
 
 /** The first time, everything else goes dark and the words stand right next to it. */
@@ -286,7 +290,7 @@ function faceNow(view, run) {
   let mood = 'hunting';
   if (view.time < view.moodUntil) mood = view.mood === 'scream' ? 'terror' : view.mood;
   else if (!out && run.mama?.stares > 0) mood = 'innocent';
-  else if (out && soon < 0.3) mood = 'terror';
+  else if (out && (soon < 0.3 || run.mama?.wakes < 1.5)) mood = 'terror';
   else if (out && soon < 0.75) mood = 'alarmed';
   else if (out && arm.load.length >= 2) mood = 'greedy';
   else if (!out) mood = 'calm';
@@ -347,8 +351,8 @@ export function twinkle(pen, x, y, time) {
   pen.restore();
 }
 
-/** The haul sits on top of the arm as a tidy row, each piece near the belt it came from. It is smaller than on the belt, so that the whole arm shows from the shoulder to the paw. */
-const ON_ARM = 0.62 * BIG; const SEAT = 24;
+/** The haul rides on top of the arm as a tidy row, each piece near the belt it came from. It is smaller than on the belt and sits high, so that the whole arm shows, all the way from the shoulder to the paw. */
+const ON_ARM = 0.57 * BIG; const SEAT = 50;
 function rowOf(load, paw) {
   const row = load.map((piece) => ({ piece, x: piece.x })).sort((a, b) => a.x - b.x); const from = Math.min(paw + 96, BELT_RIGHT - 50); const to = BELT_RIGHT + 6;
   const gap = Math.min(116, (to - from) / Math.max(1, row.length - 1));
@@ -379,19 +383,17 @@ const mustHide = (run) => !run.over && Boolean(run.chef && !run.chef.down && cho
 function shoutHide(pen, run, view) {
   if (view.sums.length) return; // the money is on its way to the score: that comes first
   const pop = view.golden ? Math.max(0, 1 - (run.moved - view.goldSince) / 0.12) : 0; const look = { face: '#ffffff', side: '#e01230', turn: -0.03 }; // white and red, so that nobody takes it for part of the prize
-  if (run.arm.load.length) shout(pen, 'OR LOSE IT!', PRICE_X - 12, 306, 46, look);
-  shout(pen, run.arm.phase === 'reach' ? 'LET GO!' : 'HIDE!', PRICE_X - 12, 214, 80, { ...look, grow: 1.02 + 0.03 * Math.sin(view.time * 30) + 0.16 * pop });
+  shout(pen, run.arm.phase === 'reach' ? 'LET GO!' : 'HIDE!', PRICE_X - 12, 199, 80, { ...look, grow: 1.02 + 0.03 * Math.sin(view.time * 30) + 0.16 * pop });
+  if (run.arm.load.length) { const words = `OR LOSE ${commas(atStake(run))}!`; shout(pen, words, PRICE_X - 6, 291, Math.min(46, (46 * 376) / measure(words, 46, 0.27)), look); }
 }
 
 function drawStake(pen, run, view) {
   const { load } = run.arm; const stake = atStake(run);
-  if (load.length && armIsOut(run.arm) && !view.sums.some((sum) => sum.age < 0.34)) {
-    const fear = view.danger?.soon < 0.6 ? 5 : 0; const text = `+${commas(stake)}`;
-    const high = fitGold(text, 88 + load.length * 5 + 10 * view.alarm) * (0.8 + 0.2 * view.stake.at); const hide = mustHide(run); // then the strip below says who bites and when, and what there is to win hangs right under it in the dark
-    const under = hide ? view.alarm : 0; const x = PRICE_X + ((Math.max(run.arm.paw, 108) + 800) / 2 - PRICE_X) * under + Math.sin(view.time * 67) * fear;
-    if (!hide && view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
-    else if (!hide) say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
-    const usual = view.jackpot < 1.1 ? 246 : 240; gold(pen, text, x, usual + ((under ? 552 : 286) - usual) * view.alarm, under ? Math.min(high, 100) : high);
+  if (load.length && armIsOut(run.arm) && view.alarm < 1 && !view.sums.some((sum) => sum.age < 0.34)) { // when there is nothing for it but to let go, shoutHide says what is at stake
+    const fear = view.danger?.soon < 0.6 ? 5 : 0; const text = `+${commas(stake)}`; const high = fitGold(text, 88 + load.length * 5) * (0.8 + 0.2 * view.stake.at); pen.save(); pen.globalAlpha = 1 - view.alarm;
+    if (view.jackpot < 1.1) shout(pen, 'JACKPOT!', PRICE_X, 164, 52, { face: '#ffe36a', side: '#b85a00', turn: -0.03, grow: 1 + 0.4 * Math.max(0, 1 - view.jackpot / 0.14) + 0.03 * Math.sin(view.time * 30) });
+    else say(pen, view.golden ? 'LET GO NOW!' : run.arm.phase === 'reach' ? isSafe(run) ? `ALL OF IT ×${nextTimes(run)}` : 'LET GO FOR' : 'YOINK!', PRICE_X, 146, view.golden ? 42 : 36, view.golden ? '#ffe36a' : '#ffffff', { align: 0.5, weight: 0.21 });
+    gold(pen, text, PRICE_X + Math.sin(view.time * 67) * fear, view.jackpot < 1.1 ? 246 : 240, high); pen.restore();
   }
   for (const sum of view.sums) { // on its way to the score
     const t = Math.min(1, Math.max(0, (sum.age - 0.2) / 0.42)); const ease = t * t * (3 - 2 * t);
@@ -496,15 +498,15 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   const behind = view.ring?.by === 'mama'; if (behind) drawRing(pen, run, view);
   const squash = view.squash.at;
   if (face) { pen.fillStyle = `rgba(6,2,30,${0.86 * face})`; pen.fillRect(840, 80, 480, 720); } // she stirs, and the lights go out in the whole bar
-  if (cat) lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8 * (1 - 0.8 * face));
-  if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm, CAT_SIZE * (1 + 0.08 * view.fat), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });
+  if (cat) { lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8 * (1 - 0.8 * face)); if (face) shine(pen, CAT_AT[0] + 6, CAT_AT[1] - 26, 300, 'rgba(236,40,200,1)', 0.85 * face); } // and only the cat keeps its light
+  if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm * (1 - face) - 34 * face, CAT_SIZE * (1 + 0.08 * view.fat) * (1 + 0.5 * face * (1 - face)), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });
   const hot = heatOnArm(run, view.golden);
   if (face) shadeUnderArm(pen, view.line, face * 1.6);
   drawArm(pen, view.line, 1.2, hot, 1 + 2.4 * face); if (face) shine(pen, run.arm.paw - 30, armHeightAt(view.line, run.arm.paw), 190, 'rgba(46,230,255,0.85)', face);
   drawHaul(pen, run, view);
   heatGlow(pen, hot, view);
   drawFire(pen, view.line, Math.min(4, view.fire) * (1 + 0.5 * view.flare) * (run.mama ? 1 - 0.55 * faceOf(run.mama) : 1), view.time, view.drift);
-  drawPaw(pen, view.line, { size: 1.1, grab: run.arm.phase === 'yoink' ? 1 : 0 });
+  drawPaw(pen, view.line, { size: 1.1, grab: run.arm.phase === 'yoink' ? 1 : 0, lit: face });
   if (view.film > 0.02) { pen.save(); pen.globalAlpha = view.film; drawBubbles(pen, view.line, view.time); pen.restore(); }
   if (view.thrust > 0.02) drawRocket(pen, view.line, run.arm.phase, view.time, view.thrust);
   if (view.pull > 0.02) drawMagnet(pen, view.line, run.arm.paw, view.time, view.pull);
@@ -515,11 +517,11 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (run.sword) drawSwordfish(pen, run.sword, view.time);
   if (!mustHide(run)) drawLesson(pen, hot, view);
   if (!behind) drawRing(pen, run, view);
-  if (face) drawYou(pen, run, view, face);
+  if (face) drawYou(pen, run, view, face, 'paw');
   if (run.chef) drawChef(pen, run.chef, view.time);
   if (mustHide(run)) shoutHide(pen, run, view);
   drawCounter(pen, view.place);
-  drawPlate(pen, view);
+  drawPlate(pen, view); if (face) drawYou(pen, run, view, face, 'cat');
   put(pen, 'cat-grip', GRIP_AT[0], GRIP_AT[1], 0, GRIP_SIZE);
   drawBits(pen, feel);
   drawCulprit(pen, view);

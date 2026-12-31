@@ -10,9 +10,9 @@ A sixty-second arcade game for one key. You are a cat in a neon sushi tower, and
 touches sticks to it. Let go and the whole haul flies into the cat: the worth of the pieces, times how many there are. The
 longer the arm, the bigger the haul, and the more of it there is to bite.
 
-![Mama wakes in the dark, her jaws wide open from the top of the wall to the counter. The arm is out at full stretch between her teeth: a tag over the paw says YOU, a golden ring round it says now, six pieces of sushi lie on the arm, and under them stands what they are worth, 57,600. LET GO! OR LOSE IT! It is level 3 of 5 and the last of three lives, and the red strip counts down to her bite: 0.4 seconds](screenshots/2-gameplay.jpg)
+![Mama is awake, and her jaws stand open from the top of the wall to the counter. The arm is out at full stretch between her teeth with six pieces of sushi on it. One tag says YOU over the paw and another under the cat, which is screaming, and a golden ring round the paw says now. LET GO! OR LOSE 57,600! It is level 3 of 5 and the last of three lives, 31 seconds are left, and the red strip counts down to her bite: 0.4 seconds](screenshots/2-gameplay.jpg)
 
-![The title screen: the cat's long arm runs right across Mama's open jaws and pulls the O, a giant sushi roll, out of the word YOINK!](screenshots/1-title-screen.jpg)
+![The title screen: YOINK! Mama, a red snapper as tall as the wall, has her jaws wide open. The cat, with every hair on end, screams and pulls a piece of salmon from between her teeth with an arm as long as the picture. HOLD TO STEAL SUSHI, LET GO BEFORE MAMA BITES! PRESS SPACE. 60 seconds, 5 levels](screenshots/1-title-screen.jpg)
 
 ## Play it
 
@@ -67,15 +67,16 @@ to pudding on Mama's night table, and the vault has everything.
   the first two rings go by in slow motion.
 - Any bite costs the whole haul and one of three lives. A lost life comes riding by a little later, with a snapper after it.
 - Every night ends on one report. Whoever caught you is in the picture, with the arm still in its mouth; if nobody did, it
-  rains food. The report says the score, the level and the second, what the last bite took, and your rank, from HUNGRY
-  KITTEN to SUSHI LEGEND. The bar to the next rank shows in red how far the lost haul would have gone. When the pretend
-  players in `tests/` are caught, it would have been enough more than one time in four.
-- Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets there. On the
-  title the cat wears the best it has ever had, beside a WANTED poster with your best score as the reward.
+  rains food. The report says the score, the level and the second, what the last bite took, and how much is missing to the
+  next rank, from HUNGRY KITTEN up to SUSHI LEGEND. The bar shows in red how far the lost haul would have gone. When the
+  pretend players in `tests/` are caught, it would have been enough more than one time in four.
+- Each of the seven ranks above the first has its hat: it drops on the cat's head the moment the score gets there. For
+  whoever has played before, a WANTED poster hangs on the title: the cat in the best hat it has ever had, with your best
+  score as the reward.
 - Leave the title alone for twelve seconds and the house plays by itself, a different floor each time: bitten once, away
   by a hair the next time, home with all the gold, while the key on the counter goes down and up with it.
 
-![The end of the same night: it held on. MAMA GOT YOU! Her cheeks full and her eyes shut with joy, she slurps the arm in like a noodle. The report says 361,900 and a new best score all the same, level 3 of 5 after 29 seconds, 57,600 eaten by Mama, rank SNACK SNATCHER, and only 38,100 to SUSHI BANDIT](screenshots/3-game-over.jpg)
+![The end of the same night: it held on. GAME OVER, SLURPED! Her cheeks full and her eyes shut with joy, Mama slurps the arm in like a noodle while the cat sees stars. MAMA ATE 57,600. The report says 361,900, a new best score all the same, level 3 of 5 after 29 seconds, and only 38,100 to SUSHI BANDIT. SPACE: AGAIN!](screenshots/3-game-over.jpg)
 
 ## How it is made
 

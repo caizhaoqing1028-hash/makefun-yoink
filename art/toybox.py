@@ -5,8 +5,10 @@ perspective, so at(x, y) turns a place on the picture into a place in the scene.
 """
 import bmesh
 import bpy
+import json
 import math
 import numpy
+import os
 import re
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -91,6 +93,18 @@ def lamp_stuff(name, color, strength=3.0):
     light.inputs['Strength'].default_value = strength
     mat.node_tree.links.new(light.outputs[0], nodes['Material Output'].inputs['Surface'])
     return mat
+
+
+def list_pictures(folder, frames):
+    """frames.json tells the game which pictures there are and where they belong: these go in, those that are gone go out."""
+    path = os.path.join(folder, 'frames.json')
+    known = {}
+    if os.path.exists(path):
+        with open(path) as note:
+            known = json.load(note)
+    known = {name: frame for name, frame in {**known, **frames}.items() if os.path.exists(os.path.join(folder, name + '.webp'))}
+    with open(path, 'w', newline='\n') as note:
+        note.write('{\n' + ',\n'.join(f'{json.dumps(name)}: {json.dumps(known[name], separators=(",", ":"))}' for name in sorted(known)) + '\n}\n')
 
 
 # ---------------------------------------------------------------- shapes

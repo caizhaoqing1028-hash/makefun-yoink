@@ -6,7 +6,7 @@ import { RUN_SECONDS } from './last-10-seconds-pay-double.js';
 import { PICTURES, drawPlay, newView, stepView } from './play-screen.js';
 import { putCutout, allPictures, put, putDanger } from './neon-ink.js';
 import { drawGameOver } from './game-over-who-got-you-score-rank-again.js';
-import { drawTitle } from './title-steals-its-own-letter.js';
+import { drawTitle } from './title-steals-from-mamas-mouth.js';
 import { drawShow, newShow } from './nobody-plays-so-the-cat-does.js';
 
 const nextFrame = () => new Promise((done) => { window.requestAnimationFrame(done); });
@@ -19,7 +19,7 @@ export async function rehearse(pen, loading) {
   for (const [night, floors] of [FIRST_NIGHT, SECOND_NIGHT].entries()) {
     const run = newRun(8, 0, floors); const view = newView();
     for (let second = 0; second < RUN_SECONDS; second += 1) {
-      if (run.mama && second % 4 === 3) run.mama.wakes = run.mama.takes = 0.5; // she has to get up at least once
+      if (run.mama && second % 4 === 3) run.mama.wakes = run.mama.takes = 0.8; // she has to get up at least once, and be seen with her mouth open before that
       for (let step = 0; step < 120; step += 1) {
         run.lives = 2; stepRun(run, 1 / 120, step % 90 < 62);
         if (step % 4 === 3) stepView(view, run, 1 / 30);

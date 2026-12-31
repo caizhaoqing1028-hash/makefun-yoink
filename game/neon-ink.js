@@ -160,7 +160,7 @@ export function put(pen, name, x = 0, y = 0, turn = 0, wide = 1, tall = wide) {
 
 // ---- the neon edge: the cat's is cyan, everything that bites burns red, and the signs of the house are pink
 const EDGE = 5.5; const GLOW = 26;
-const TUBES = { red: ['#ff2010', '#ff3d22', '#ffc2a6'], pink: ['#ff10b0', '#ff2fc4', '#ffd0f2'] }; // the light, the glass, the hot middle
+const TUBES = { red: ['#ff2010', '#ff3d22', '#ffc2a6'], pink: ['#ff10b0', '#ff2fc4', '#ffd0f2'], cyan: ['#0a86ff', '#2be4ff', '#d6fbff'] }; // the light, the glass, the hot middle
 const edges = new Map();
 
 /** The outline of a picture as a burning tube with its light, painted once for the size it is shown at. */

@@ -1,6 +1,6 @@
 """blender -b --factory-startup -P art/render.py -- [--scale 1.5] [--samples 64] [--to folder] name name ...
 Models the named pictures and saves each one as a see-through WebP. Without names it lists them; `all` makes every one
-and writes frames.json, the list of pictures and their places that the game loads."""
+and writes frames.json, the list of pictures and their places that the game loads. The title has a camera of its own: title.py."""
 import json
 import os
 import sys
@@ -47,5 +47,4 @@ for name in names:
             note.write(json.dumps(frames[name]))
     print(f'MADE {name} {round(wide)}x{round(high)} model {made - start:.1f}s render {time.time() - made:.1f}s {os.path.getsize(os.path.join(folder, name + ".webp")) // 1024} KB', flush=True)
 if everything:
-    with open(os.path.join(folder, 'frames.json'), 'w') as note:
-        note.write('{\n' + ',\n'.join(f'{json.dumps(name)}: {json.dumps(frames[name])}' for name in sorted(frames)) + '\n}\n')
+    list_pictures(folder, frames)
