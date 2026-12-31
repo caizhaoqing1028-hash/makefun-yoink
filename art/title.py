@@ -36,7 +36,7 @@ def turned(root, place, yaw=0.0, roll=0.0, nod=0.0, size=1.0):
     return root
 
 
-def snapper(gape=1.0):
+def snapper(gape=0.88):
     """Mama at her nearest: gums, a tongue, a palate, and all her teeth. `gape` is how far her jaw has dropped."""
     root, skin = empty('snapper'), paint('red')
     between = lambda shut, open_: shut + (open_ - shut) * gape
@@ -51,11 +51,12 @@ def snapper(gape=1.0):
     edge = [rim(TAU * i / 128) for i in range(129)]
     tube('lip', [[(x, deep(x, z) - 0.05, z) for x, z in edge]], 0.22, floors.lipstick(), root, fine=12)
     tube('gums', [[(x, deep(x, z) + 0.16, z) for x, z in [rim(TAU * i / 128, 0.95) for i in range(129)]]], 0.2, floors.gums(), root, fine=12)
-    if gape > 0.8:
+    if gape:
         floors.palate(root, mid, wide, tall)
-        blob('tongue', lambda w: floors.tongue(w, mid - tall * 0.92), floors.wet_tongue(), root, 0.055, 8)
+        tongue = blob('tongue', lambda w: floors.tongue(w, mid - tall * 0.92), floors.wet_tongue(), root, 0.055, 8)
+        tongue.location, tongue.scale = (0, 1.3, 0), (0.85,) * 3  # she has drawn it in: she is about to bite
 
-    solid('teeth', lambda w: floors.fangs(w, deep, mid, wide, tall, *((8, 6, 1.06, False, (1.4, 1.2)) if gape > 0.8 else (10, 9, 0.64, True))), floors.enamel(), root)
+    solid('teeth', lambda w: floors.fangs(w, deep, mid, wide, tall, *((7, 6, 1.3, False, (1.5, 1.5)) if gape else (10, 9, 0.64, True))), floors.enamel(), root)
     for s in (-1, 1):
         x, z = s * 1.72, 1.3
         y = deep(x, z)
@@ -143,7 +144,7 @@ def arm(points, fat=0.31):
 
 
 def grab(place, roll=0.0, size=1.0):
-    """The paw at the end of that arm has got hold of something: three toes over it, and every claw out."""
+    """The paw at the end of that arm has got hold of something: three toes over it."""
     root = empty('grab')
     toes = ((0.34, 0.36), (0.44, 0.0), (0.34, -0.36))
     def build(w):
@@ -155,7 +156,6 @@ def grab(place, roll=0.0, size=1.0):
     front = skin_of(skin)
     for z in (0.17, -0.17):
         tube('toe line', [[(x, front(x, z) - 0.004, z) for x in [0.0 + 0.6 * k / 12 for k in range(13)]]], 0.032, paint('cat light'), root, thin=lambda t: math.sin(math.pi * (0.15 + 0.8 * t)))
-    solid('claws', lambda w: [horn(w, (x + 0.2, -0.52, z), (x + 0.56, -0.66, z - 0.06), 0.11, 0.015, 1.0, 16) for x, z in toes], paint('white'), root)
     root.location, root.scale, root.rotation_euler = place, (size,) * 3, (0, roll, 0)
     return root
 
@@ -168,7 +168,7 @@ def drops(places):
         root.location, root.scale, root.rotation_euler = (x, y, z), (size,) * 3, (0, turn, 0)
 
 
-def cast(gape=1.0, look=(0.5, 0.3)):
+def cast(gape=0.88, look=(0.5, 0.3)):
     """Everybody in their places: {who: everything that belongs to them}."""
     before, groups = set(), {}
 
@@ -177,13 +177,14 @@ def cast(gape=1.0, look=(0.5, 0.3)):
         groups[name] = [thing for thing in now - before if thing.type not in ('EMPTY', 'LIGHT', 'CAMERA')]
         before.update(now)
     before.update(bpy.data.objects)
-    turned(snapper(gape), (4.2, 1.5, 1.25), yaw=-0.42, roll=0.2, nod=0.1, size=0.92)
+    turned(snapper(gape), (4.3, 1.5, 1.2), yaw=-0.42, roll=0.2, nod=0.1, size=1.02)
     group('mama')
-    if gape == 1:
-        reach = arm([(-2.6, -1.2, -3.8), (-1.85, -1.5, -3.2), (-1.0, -1.7, -2.5), (0.1, -1.5, -1.68), (1.15, -1.0, -1.02), (2.05, -0.6, -0.56)], 0.4)
-        grab((2.46, -0.66, -0.47), -0.3, 1.12)
+    if gape:
+        shoulder, wrist = (-2.62, -1.2, -3.86), (1.6, -1.65, -0.66)  # it is pulled as tight as it goes
+        reach = arm([tuple(p + (q - p) * t + bow * math.sin(math.pi * t) for p, q, bow in zip(shoulder, wrist, (0, -0.5, 0))) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)], 0.42)
+        grab((2.01, -1.71, -0.57), -0.42, 1.25)
         fish = sushi.salmon()
-        fish.location, fish.scale, fish.rotation_euler = (3.86, -0.42, -0.34), (2.3,) * 3, (0.3, -0.2, 0.06)
+        fish.location, fish.scale, fish.rotation_euler = (3.42, -1.47, -0.44), (2.0,) * 3, (0.42, -0.2, 0.06)
         group('arm')
         eye = bpy.context.scene.camera
         flat = [world_to_camera_view(bpy.context.scene, eye, p) for p in reach[::12] + reach[-1:]]
@@ -215,17 +216,19 @@ def alone(look):
     return {'scream': [thing for thing in set(bpy.data.objects) - before if thing.type not in ('EMPTY', 'LIGHT', 'CAMERA')]}
 
 
-def lights(salmon):
+def lights(salmon, hero):
     area('key', (-6, -14, 11), (2, 0, 0), '#fff4e8', 2100, 8)
     area('fill', (9, -13, -5), (2, 0, 0), '#8fa0ff', 620, 10)
     area('left', (-11, 6, 6), (1, 0, 0), '#36d8ff', 3600, 7)
     area('right', (13, 7, 5), (3, 0, 0), '#ff4ad0', 3600, 7)
+    if hero:  # it stands in the best light there is
+        area('hero', (-7.5, -11, 4.5), (-3.4, -1.5, -1.6), '#8fb4ff', 700, 3.2)
     if not salmon:
         return
-    glow = bpy.data.lights.new('glow', 'POINT')  # what lies on her tongue is worth it
-    glow.energy, glow.color, glow.shadow_soft_size = 55, rgb('#ffe9d8'), 0.6
+    glow = bpy.data.lights.new('glow', 'POINT')  # what lies between her teeth is worth it
+    glow.energy, glow.color, glow.shadow_soft_size = 12, rgb('#ffe9d8'), 0.6
     thing = bpy.data.objects.new('glow', glow)
-    thing.location = (3.7, -2.0, -0.5)
+    thing.location = (3.0, -2.8, -0.6)
     bpy.context.scene.collection.objects.link(thing)
 
 
@@ -271,11 +274,11 @@ def look(clear):
 
 LAYERS = {  # name: who is in it, who stands in front, how open her mouth is, where the cat looks, and its box on the screen
     'title-bar': (None, (), 1, None, (-40, -25, 1320, 825)),
-    'title-mama': ('mama', (), 1.0, None, (660, -15, 1340, 690)),
+    'title-mama': ('mama', (), 0.88, None, (660, -15, 1340, 690)),
     'title-mama-shut': ('mama', (), 0.0, None, (660, -15, 1340, 690)),
-    'title-arm': ('arm', ('mama',), 1.0, None, (350, 320, 1240, 830)),
-    'title-cat': ('cat', (), 1.0, (0.5, 0.3), (-20, 340, 580, 850)),
-    'title-cat-eyes': ('cat', (), 1.0, (0.02, -0.06), (-20, 340, 580, 850)),
+    'title-arm': ('arm', ('mama',), 0.88, None, (350, 320, 1240, 830)),
+    'title-cat': ('cat', (), 0.88, (0.5, 0.3), (-20, 340, 580, 850)),
+    'title-cat-eyes': ('cat', (), 0.88, (0.02, -0.06), (-20, 340, 580, 850)),
     'cat-scream': ('scream', (), None, (-0.26, 0.06), (370, 170, 910, 700)),
     'end-mama': ('mama', (), None, None, (590, 20, 1340, 700)),
     'end-teeth': ('teeth', ('rest',), None, None, (590, 20, 1340, 700)),
@@ -295,7 +298,7 @@ for name in names or LAYERS:
         bar()
         area('moon', (0, -6, 8), (0, 20, -2), '#5a5cff', 3400, 12)
     else:
-        lights(gape == 1 or who == 'scream')
+        lights(bool(gape), who in ('cat', 'arm'))
         for group, things in (alone(gaze) if who == 'scream' else ending(who) if gape is None else cast(gape, gaze or (0.5, 0.3))).items():
             for thing in things:
                 if group in front:

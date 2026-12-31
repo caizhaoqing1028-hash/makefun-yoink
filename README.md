@@ -12,7 +12,7 @@ longer the arm, the bigger the haul, and the more of it there is to bite.
 
 ![Mama is awake, and her jaws stand open from the top of the wall to the counter. The arm is out at full stretch between her teeth with six pieces of sushi on it. One tag says YOU over the paw and another under the cat, which is screaming, and a golden ring round the paw says now. LET GO! OR LOSE 57,600! It is level 3 of 5 and the last of three lives, 31 seconds are left, and the red strip counts down to her bite: 0.4 seconds](screenshots/2-gameplay.jpg)
 
-![The title screen: YOINK! Mama, a red snapper as tall as the wall, has her jaws wide open. The cat, with every hair on end, screams and pulls a piece of salmon from between her teeth with an arm as long as the picture. HOLD TO STEAL SUSHI, LET GO BEFORE MAMA BITES! PRESS SPACE. 60 seconds, 5 levels](screenshots/1-title-screen.jpg)
+![The title screen: YOINK! Mama, a red snapper as tall as the wall, is about to bite: her first tooth strikes sparks from the paw. The cat, with every hair on end, screams and pulls a piece of salmon from between her teeth with an arm as long as the picture. HOLD TO STEAL SUSHI, LET GO BEFORE MAMA BITES! PRESS SPACE. 60 seconds, 5 levels](screenshots/1-title-screen.jpg)
 
 ## Play it
 
