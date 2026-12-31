@@ -61,9 +61,9 @@ const heightOf = (mama, time) => ASLEEP_Y + Math.sin(((mama.breath / BREATH) * 2
 
 /** Her face comes out of the dark while she wakes, 0 to 1. The belts in front of it get out of the way of the light. */
 export const faceOf = (mama) => ease(stirs(mama) * 2.2);
-/** Reared up, narrow and tall with her jaws wide apart, until she strikes. */
+/** Reared up and drawn back to strike, with her jaws wide apart: all of her is in the picture, and there is air between her and whatever is yours. */
 const opens = (mama) => ease(stirs(mama) * 2.1);
-const growOf = (mama) => [0.85 - 0.04 * opens(mama), 0.96 - 0.15 * opens(mama)];
+const growOf = (mama) => [0.85 - 0.15 * opens(mama), 0.96 - 0.26 * opens(mama)];
 const faceAt = (mama, time) => heightOf(mama, time) - 14 + 12 * opens(mama);
 
 /** Before she bites her jaws go this much wider still than in her portrait, and the lower one goes further: room for the arm, for all that is on it, and for the price of it. */
