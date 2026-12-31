@@ -47,9 +47,9 @@ def eye_glass():
 
 
 MIX = {
-    'fur': lambda: stuff('fur', '#231a8c', rough=0.36, coat=0.3, edge=CAT_LIGHT, edge_power=6.0, edge_from=0.56),
-    'arm fur': lambda: stuff('arm fur', '#2c22a8', rough=0.34, coat=0.35, edge=CAT_LIGHT, edge_power=7.5, edge_from=0.36, glow=0.1, glow_color='#3a30d8'),
-    'stripe': lambda: stuff('stripe', '#5a58ff', rough=0.4, coat=0.2, glow=0.5),
+    'fur': lambda: stuff('fur', '#3229cf', rough=0.36, coat=0.3, edge=CAT_LIGHT, edge_power=6.0, edge_from=0.56),
+    'arm fur': lambda: stuff('arm fur', '#443af2', rough=0.34, coat=0.35, edge=CAT_LIGHT, edge_power=7.5, edge_from=0.36, glow=0.1, glow_color='#3a30d8'),
+    'stripe': lambda: stuff('stripe', '#7f80ff', rough=0.4, coat=0.2, glow=0.5),
     'pink': lambda: stuff('pink', '#ff86c8', rough=0.35, coat=0.6, glow=0.35),
     'inner ear': lambda: stuff('inner ear', '#9a4dff', rough=0.5, coat=0.2, glow=0.45),
     'white': lambda: stuff('white', '#ffffff', rough=0.2, coat=0.8, glow=0.42, glow_color='#e4eaff'),

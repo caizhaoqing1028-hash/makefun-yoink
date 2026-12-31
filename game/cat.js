@@ -1,5 +1,5 @@
 // The thief, put together from its modelled parts: any ears, any eyes, any mouth, and pupils that go where they are told.
-import { frameOf, newSheet, pictureOf, put, smooth } from './neon-ink.js';
+import { frameOf, newSheet, pictureOf, put, putDanger, smooth } from './neon-ink.js';
 
 const TAU = Math.PI * 2;
 export const CAT_LIGHT = '#41f3ff';
@@ -95,7 +95,7 @@ export function drawCat(pen, x, y, size, feeling, time, { tilt = 0, wide = 1, ta
   const face = { ...CALM, ...feeling };
   if (face.scream) { // the face of the title, every hair on end, all in one picture
     pen.save(); pen.translate(x + Math.sin(time * 61) * 2, y + Math.cos(time * 53) * 2); pen.scale(size, size); pen.rotate(tilt); pen.scale(wide * (1 + fat * 0.3), tall);
-    put(pen, 'cat-scream', 22, 0, 0, SCREAM); if (hat) drawHat(pen, hat, 22, -222 - air, 1, flip); pen.restore(); return;
+    putDanger(pen, 'cat-scream', 22, 0, 0, SCREAM, SCREAM, { size: 0.8, tube: 'cyan' }); if (hat) drawHat(pen, hat, 22, -222 - air, 1, flip); pen.restore(); return;
   }
   pen.save();
   pen.translate(x, y); pen.scale(size, size);

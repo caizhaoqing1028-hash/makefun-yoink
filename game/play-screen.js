@@ -267,7 +267,7 @@ export function stepView(view, run, dt, hear = () => {}) {
   view.fire += (run.dares - view.fire) * Math.min(1, dt * (run.dares > view.fire ? 14 : 7)); view.flare = Math.max(0, view.flare - dt * 2.4);
   const pace = (run.arm.paw - view.paw) / Math.max(dt, 0.001); view.paw = run.arm.paw; view.drift += (Math.max(-120, Math.min(50, -pace * 0.05)) - view.drift) * Math.min(1, dt * 20);
   const { toys } = run; const drawn = (at, on, pace) => at + ((on ? 1 : 0) - at) * Math.min(1, dt * pace);
-  if (mustHide(run)) view.strikes = run.chef && !run.chef.down ? ['THE CHEF CHOPS IN', chopsIn(run.chef)] : ['MAMA BITES IN', wakesIn(run)];
+  if (mustHide(run)) view.strikes = run.chef && !run.chef.down ? ['CHEF CHOPS', chopsIn(run.chef)] : ['MAMA BITES', wakesIn(run)];
   view.alarm = drawn(view.alarm, mustHide(run), 16); view.cold = drawn(view.cold, toys.on === 'ice', 9); view.film = drawn(view.film, toys.bubble, 12); view.pull = drawn(view.pull, toys.on === 'magnet', 12); view.thrust = drawn(view.thrust, toys.on === 'rocket', 12); view.blaze = Math.min(1, view.blaze + dt / 0.75);
   view.fresh = Math.max(0, view.fresh - dt * 1.1); view.jackpot += dt; view.rich += ((run.row ? 1 : 0) - view.rich) * Math.min(1, dt * 6);
   view.fat += (fatness(run.eaten) - view.fat) * Math.min(1, dt * 5);
@@ -434,15 +434,14 @@ function drawStrip(pen, fill, edge) {
   pen.fillStyle = fill; pen.fill(); pen.strokeStyle = edge; pen.lineWidth = 6; pen.stroke();
 }
 
-/** Who is about to strike, and in how many seconds. What it costs is up there beside the last heart. */
+/** Who is about to strike whom, and in how many seconds. What it costs is up there beside the last heart. */
 function drawStrikes(pen, view) {
-  const [who, left] = view.strikes; const long = measure(who, 48, 0.27); const size = Math.min(1.24, 860 / (long + 246)); // a long name shrinks until it fits
-  const wide = long * size; const end = 28 + wide + 246 * size; const count = Math.max(0, left).toFixed(1); const beat = 1 + 0.14 * (1 - (left * 5) % 1);
-  pen.save(); pen.translate(-(1 - view.alarm) * 940, 0);
-  pen.beginPath(); pen.moveTo(-10, 732); pen.lineTo(end + 30, 726); pen.lineTo(end + 4, 802); pen.lineTo(-10, 802); pen.closePath(); pen.fillStyle = '#8c0524'; pen.fill(); pen.strokeStyle = '#ff6a50'; pen.lineWidth = 6; pen.stroke();
-  shout(pen, who, 28 + wide / 2, 760, 48 * size, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
-  shout(pen, count, 28 + wide + 78 * size, 758, 62 * size, { face: '#ffe36a', side: '#b85a00', turn: -0.006, grow: beat });
-  shout(pen, 'SEC', 28 + wide + 196 * size, 759, 40 * size, { face: '#ffffff', side: '#4a0014', turn: -0.006 });
+  const [who, left] = view.strikes; const count = Math.max(0, left).toFixed(1); const beat = 1 + 0.14 * (1 - (left * 5) % 1); const gap = 26; const hot = { face: '#ffffff', side: '#4a0014' };
+  const words = [[who, 48, hot], ['YOU', 52, { face: '#9ff6ff', side: '#0b6fd0' }], ['IN', 48, hot], [count, 62, { face: '#ffe36a', side: '#b85a00', grow: beat }], ['SEC', 40, hot]];
+  const wides = words.map(([text, high]) => measure(text, high, 0.27)); const long = wides.reduce((sum, wide) => sum + wide + gap, 0); const size = Math.min(1.24, 880 / long); let at = 28;
+  pen.save(); pen.translate(-(1 - view.alarm) * 980, 0); const end = 28 + long * size;
+  pen.beginPath(); pen.moveTo(-10, 732); pen.lineTo(end + 20, 726); pen.lineTo(end - 6, 802); pen.lineTo(-10, 802); pen.closePath(); pen.fillStyle = '#8c0524'; pen.fill(); pen.strokeStyle = '#ff6a50'; pen.lineWidth = 6; pen.stroke();
+  for (const [index, [text, high, look]] of words.entries()) { const wide = wides[index] * size; shout(pen, text, at + wide / 2, 760, high * size, { ...look, turn: -0.006 }); at += wide + gap * size; }
   pen.restore();
 }
 
@@ -501,7 +500,7 @@ export function drawPlay(pen, run, view, { hud = 1, hint = '', cat = true } = {}
   if (cat) { lightTheWall(pen, CAT_AT[0], CAT_AT[1], 370, 0.8 * (1 - 0.8 * face)); if (face) shine(pen, CAT_AT[0] + 6, CAT_AT[1] - 26, 300, 'rgba(236,40,200,1)', 0.85 * face); } // and only the cat keeps its light
   if (cat) drawCat(pen, CAT_AT[0] - 14 * view.fat, CAT_AT[1] + 26 * view.alarm * (1 - face) - 34 * face, CAT_SIZE * (1 + 0.08 * view.fat) * (1 + 0.5 * face * (1 - face)), faceNow(view, run), view.time, { tilt: -0.05 + view.tilt.at * 0.05, tall: squash, wide: 2 - squash, fat: view.fat, hat: RANKS[view.rank][2], ...hatInTheAir(view) });
   const hot = heatOnArm(run, view.golden);
-  if (face) shadeUnderArm(pen, view.line, face * 1.6);
+  if (face) shadeUnderArm(pen, view.line, face * 3);
   drawArm(pen, view.line, 1.2, hot, 1 + 2.4 * face); if (face) shine(pen, run.arm.paw - 30, armHeightAt(view.line, run.arm.paw), 190, 'rgba(46,230,255,0.85)', face);
   drawHaul(pen, run, view);
   heatGlow(pen, hot, view);

@@ -7,7 +7,7 @@ import { PLACES, drawCounter, drawTower } from './8-floors-from-sushi-bar-to-gol
 import { armLine, drawArm, drawPaw } from './the-arm.js';
 import { CAT_AT, CAT_SIZE, GRIP_AT, GRIP_SIZE, drawRiders, lightTheWall } from './play-screen.js';
 import { FEELINGS, drawCat } from './cat.js';
-import { gradient, put, putSign, roundGradient, shine } from './neon-ink.js';
+import { gradient, put, putDanger, putSign, roundGradient, shine } from './neon-ink.js';
 import { measure, say } from './labels.js';
 import { drawPoster } from './wanted-poster.js';
 import { LEVELS } from './5-levels-each-faster-new-dangers.js';
@@ -76,7 +76,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
   // her jaws tremble, a hair away; then she bites, and falls out of the picture with the taste of nothing
   const strain = waiting ? 1 : 0; const lean = waiting ? Math.sin(time * 1.5) * 5 : 0; const sink = Math.max(0, gone - FALL_AT); const jolt = gone >= BITE_AT ? Math.max(0, 1 - (gone - BITE_AT) / 0.12) : 0;
   const mx = lean + Math.sin(time * 47) * 1.3 * strain - jolt * 14; const my = lean * 0.6 + Math.cos(time * 41) * 1.1 * strain + jolt * 18 + sink * sink * 6200;
-  if (my < 820) put(pen, gone >= BITE_AT ? 'title-mama-shut' : 'title-mama', mx, my);
+  if (my < 820) putDanger(pen, gone >= BITE_AT ? 'title-mama-shut' : 'title-mama', mx, my, 0, 1, 1, { size: 1 });
   if (gone < BITE_AT) drawDark(pen, 1048 + mx, 478 + my);
   if (jolt > 0) shine(pen, 985, 440, 460, 'rgba(255,226,200,0.9)', jolt);
   if (waiting) { pen.save(); pen.translate(mx, my); drawTorn(pen); drawClash(pen, 858, 398, time); put(pen, 'title-arm'); pen.restore(); }
@@ -88,7 +88,7 @@ export function drawTitle(pen, { time, gone = -1, best = 0, belts, run, sound = 
 
   if (left > 0) shine(pen, CAT[0], CAT[1] + 28, 400, 'rgba(236,40,200,1)', 0.75 * left);
   if (waiting) {
-    const glance = Math.sin(time * 0.9 + 2.2) > 0.6; put(pen, glance ? 'title-cat-eyes' : 'title-cat', Math.sin(time * 33) * 1.6, Math.cos(time * 29) * 1.4 - Math.sin(time * 1.5) * 3); // now and then a glance at whoever is watching
+    const glance = Math.sin(time * 0.9 + 2.2) > 0.6; putDanger(pen, glance ? 'title-cat-eyes' : 'title-cat', Math.sin(time * 33) * 1.6, Math.cos(time * 29) * 1.4 - Math.sin(time * 1.5) * 3, 0, 1, 1, { size: 1, tube: 'cyan' }); // now and then a glance at whoever is watching
   } else { // the arm draws together at both ends: the salmon comes to the cat, and the cat flies to its place at the bar
     const jump = ease(clamp(gone / 0.44)); const between = (from, to) => from + (to - from) * jump; const cx = between(CAT[0], CAT_AT[0]); const cy = between(CAT[1], CAT_AT[1]) - Math.sin(Math.PI * clamp((jump - 0.15) / 0.85)) * 140; const size = between(CAT[2], CAT_SIZE);
     if (gone < GULP_AT) {
